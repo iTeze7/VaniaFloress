@@ -1,5 +1,5 @@
 import React, { createContext, useContext, ReactNode } from 'react';
-import { useCart, CartItem } from '@/hooks/useCart';
+import { useCart, CartItem, ShippingInfo } from '@/hooks/useCart';
 
 interface CartContextType {
   items: CartItem[];
@@ -7,6 +7,7 @@ interface CartContextType {
   removeItem: (id: number) => void;
   updateQuantity: (id: number, quantity: number) => void;
   clearCart: () => void;
+  subtotal: number;
   total: number;
   itemCount: number;
   isOpen: boolean;
@@ -14,6 +15,8 @@ interface CartContextType {
   closeCart: () => void;
   toggleCart: () => void;
   getWhatsAppMessage: () => string;
+  shipping: ShippingInfo | null;
+  updateShipping: (info: ShippingInfo | null) => void;
 }
 
 const CartContext = createContext<CartContextType | undefined>(undefined);

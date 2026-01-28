@@ -1,5 +1,11 @@
-import { X, Minus, Plus, Trash2, ShoppingBag, MessageCircle } from 'lucide-react';
+import { useState } from 'react';
+import { X, Minus, Plus, Trash2, ShoppingBag, CreditCard, Truck, MapPin, AlertCircle, Check } from 'lucide-react';
 import { useCartContext } from '@/contexts/CartContext';
+import { calculateShipping, formatCep } from '@/utils/shipping';
+import { Input } from '@/components/ui/input';
+
+// Link de pagamento do Mercado Pago (configure aqui)
+const MERCADO_PAGO_LINK = 'https://link.mercadopago.com.br/vaniaflores';
 
 const Cart = () => {
   const {
@@ -7,11 +13,17 @@ const Cart = () => {
     removeItem,
     updateQuantity,
     clearCart,
+    subtotal,
     total,
     isOpen,
     closeCart,
-    getWhatsAppMessage,
+    shipping,
+    updateShipping,
   } = useCartContext();
+
+  const [cep, setCep] = useState(shipping?.cep || '');
+  const [shippingError, setShippingError] = useState<string | null>(null);
+  const [isCalculating, setIsCalculating] = useState(false);
 
   const formatPrice = (price: number) => {
     return price.toLocaleString('pt-BR', {
@@ -20,10 +32,39 @@ const Cart = () => {
     });
   };
 
+  const handleCepChange = (value: string) => {
+    const formatted = formatCep(value);
+    setCep(formatted);
+    setShippingError(null);
+  };
+
+  const handleCalculateShipping = () => {
+    setIsCalculating(true);
+    
+    // Simula um pequeno delay para UX
+    setTimeout(() => {
+      const result = calculateShipping(cep);
+      
+      if (result.success && result.region) {
+        updateShipping({
+          cep: cep,
+          regionName: result.region.name,
+          price: result.region.price,
+          estimatedDays: result.region.estimatedDays,
+        });
+        setShippingError(null);
+      } else {
+        updateShipping(null);
+        setShippingError(result.error || 'Erro ao calcular frete');
+      }
+      
+      setIsCalculating(false);
+    }, 500);
+  };
+
   const handleCheckout = () => {
-    const message = getWhatsAppMessage();
-    // Replace with actual WhatsApp number
-    window.open(`https://wa.me/5511999999999?text=${message}`, '_blank');
+    // Abre o link do Mercado Pago
+    window.open(MERCADO_PAGO_LINK, '_blank');
   };
 
   if (!isOpen) return null;
@@ -37,10 +78,10 @@ const Cart = () => {
       />
 
       {/* Cart Panel */}
-      <div className="fixed top-0 right-0 h-full w-full sm:w-[420px] bg-card z-50 shadow-2xl slide-in-right">
+      <div className="fixed top-0 right-0 h-full w-full sm:w-[450px] bg-card z-50 shadow-2xl slide-in-right overflow-hidden">
         <div className="flex flex-col h-full">
           {/* Header */}
-          <div className="flex items-center justify-between p-5 border-b border-border">
+          <div className="flex items-center justify-between p-5 border-b border-border shrink-0">
             <div className="flex items-center gap-3">
               <ShoppingBag className="text-primary" size={24} />
               <h2 className="font-serif text-2xl font-bold">Seu Carrinho</h2>
@@ -125,25 +166,92 @@ const Cart = () => {
             )}
           </div>
 
-          {/* Footer */}
+          {/* Footer with Shipping & Checkout */}
           {items.length > 0 && (
-            <div className="p-5 border-t border-border space-y-4">
-              {/* Total */}
-              <div className="flex items-center justify-between">
-                <span className="text-muted-foreground">Total</span>
-                <span className="text-2xl font-bold text-primary">
-                  {formatPrice(total)}
-                </span>
+            <div className="p-5 border-t border-border space-y-4 shrink-0 bg-card">
+              {/* CEP Input */}
+              <div className="space-y-3">
+                <div className="flex items-center gap-2 text-sm font-medium">
+                  <MapPin size={16} className="text-primary" />
+                  Calcular Frete
+                </div>
+                <div className="flex gap-2">
+                  <Input
+                    type="text"
+                    placeholder="00000-000"
+                    value={cep}
+                    onChange={(e) => handleCepChange(e.target.value)}
+                    maxLength={9}
+                    className="flex-1"
+                  />
+                  <button
+                    onClick={handleCalculateShipping}
+                    disabled={cep.length < 8 || isCalculating}
+                    className="px-4 py-2 bg-secondary text-secondary-foreground rounded-lg font-medium hover:bg-secondary/80 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                  >
+                    {isCalculating ? '...' : 'Calcular'}
+                  </button>
+                </div>
+
+                {/* Shipping Error */}
+                {shippingError && (
+                  <div className="flex items-start gap-2 text-sm text-destructive bg-destructive/10 p-3 rounded-lg">
+                    <AlertCircle size={16} className="mt-0.5 shrink-0" />
+                    {shippingError}
+                  </div>
+                )}
+
+                {/* Shipping Success */}
+                {shipping && (
+                  <div className="flex items-start gap-2 text-sm bg-primary/10 p-3 rounded-lg">
+                    <Truck size={16} className="text-primary mt-0.5 shrink-0" />
+                    <div className="flex-1">
+                      <div className="flex items-center justify-between">
+                        <span className="font-medium">{shipping.regionName}</span>
+                        <span className="font-bold text-primary">{formatPrice(shipping.price)}</span>
+                      </div>
+                      <span className="text-muted-foreground text-xs">
+                        Prazo: {shipping.estimatedDays}
+                      </span>
+                    </div>
+                    <Check size={16} className="text-primary shrink-0" />
+                  </div>
+                )}
+              </div>
+
+              {/* Totals */}
+              <div className="space-y-2 pt-2 border-t border-border">
+                <div className="flex items-center justify-between text-sm">
+                  <span className="text-muted-foreground">Subtotal</span>
+                  <span>{formatPrice(subtotal)}</span>
+                </div>
+                <div className="flex items-center justify-between text-sm">
+                  <span className="text-muted-foreground">Frete</span>
+                  <span>{shipping ? formatPrice(shipping.price) : '-'}</span>
+                </div>
+                <div className="flex items-center justify-between pt-2 border-t border-border">
+                  <span className="font-medium">Total</span>
+                  <span className="text-2xl font-bold text-primary">
+                    {formatPrice(total)}
+                  </span>
+                </div>
               </div>
 
               {/* Actions */}
               <button
                 onClick={handleCheckout}
-                className="w-full btn-primary flex items-center justify-center gap-2 text-lg"
+                disabled={!shipping}
+                className="w-full btn-primary flex items-center justify-center gap-2 text-lg disabled:opacity-50 disabled:cursor-not-allowed"
               >
-                <MessageCircle size={20} />
-                Finalizar via WhatsApp
+                <CreditCard size={20} />
+                Pagar com Mercado Pago
               </button>
+
+              {!shipping && (
+                <p className="text-xs text-center text-muted-foreground">
+                  Calcule o frete para finalizar a compra
+                </p>
+              )}
 
               <button
                 onClick={clearCart}
