@@ -8,20 +8,38 @@ export interface CartItem {
   quantity: number;
 }
 
+export interface ShippingInfo {
+  cep: string;
+  regionName: string;
+  price: number;
+  estimatedDays: string;
+}
+
 const CART_KEY = 'vaniaflores_cart';
+const SHIPPING_KEY = 'vaniaflores_shipping';
 
 export const useCart = () => {
   const [items, setItems] = useState<CartItem[]>([]);
   const [isOpen, setIsOpen] = useState(false);
+  const [shipping, setShipping] = useState<ShippingInfo | null>(null);
 
-  // Load cart from localStorage on mount
+  // Load cart and shipping from localStorage on mount
   useEffect(() => {
-    const saved = localStorage.getItem(CART_KEY);
-    if (saved) {
+    const savedCart = localStorage.getItem(CART_KEY);
+    if (savedCart) {
       try {
-        setItems(JSON.parse(saved));
+        setItems(JSON.parse(savedCart));
       } catch {
         setItems([]);
+      }
+    }
+
+    const savedShipping = localStorage.getItem(SHIPPING_KEY);
+    if (savedShipping) {
+      try {
+        setShipping(JSON.parse(savedShipping));
+      } catch {
+        setShipping(null);
       }
     }
   }, []);
@@ -30,6 +48,15 @@ export const useCart = () => {
   useEffect(() => {
     localStorage.setItem(CART_KEY, JSON.stringify(items));
   }, [items]);
+
+  // Save shipping to localStorage whenever it changes
+  useEffect(() => {
+    if (shipping) {
+      localStorage.setItem(SHIPPING_KEY, JSON.stringify(shipping));
+    } else {
+      localStorage.removeItem(SHIPPING_KEY);
+    }
+  }, [shipping]);
 
   const addItem = useCallback((product: Omit<CartItem, 'quantity'>) => {
     setItems(prev => {
@@ -63,9 +90,16 @@ export const useCart = () => {
 
   const clearCart = useCallback(() => {
     setItems([]);
+    setShipping(null);
   }, []);
 
-  const total = items.reduce((sum, item) => sum + item.price * item.quantity, 0);
+  const updateShipping = useCallback((info: ShippingInfo | null) => {
+    setShipping(info);
+  }, []);
+
+  const subtotal = items.reduce((sum, item) => sum + item.price * item.quantity, 0);
+  const shippingCost = shipping?.price || 0;
+  const total = subtotal + shippingCost;
   const itemCount = items.reduce((sum, item) => sum + item.quantity, 0);
 
   const openCart = useCallback(() => setIsOpen(true), []);
@@ -82,11 +116,19 @@ export const useCart = () => {
       message += `• ${item.name} x${item.quantity} - R$ ${(item.price * item.quantity).toFixed(2).replace('.', ',')}\n`;
     });
     
-    message += `\n*Total: R$ ${total.toFixed(2).replace('.', ',')}*\n`;
-    message += '\nGostaria de finalizar meu pedido! 💐';
+    message += `\n*Subtotal: R$ ${subtotal.toFixed(2).replace('.', ',')}*`;
+    
+    if (shipping) {
+      message += `\n*Frete (${shipping.regionName}): R$ ${shipping.price.toFixed(2).replace('.', ',')}*`;
+      message += `\n*CEP: ${shipping.cep}*`;
+      message += `\n*Prazo: ${shipping.estimatedDays}*`;
+    }
+    
+    message += `\n\n*TOTAL: R$ ${total.toFixed(2).replace('.', ',')}*`;
+    message += '\n\nGostaria de finalizar meu pedido! 💐';
     
     return encodeURIComponent(message);
-  }, [items, total]);
+  }, [items, subtotal, shipping, total]);
 
   return {
     items,
@@ -94,6 +136,7 @@ export const useCart = () => {
     removeItem,
     updateQuantity,
     clearCart,
+    subtotal,
     total,
     itemCount,
     isOpen,
@@ -101,5 +144,7 @@ export const useCart = () => {
     closeCart,
     toggleCart,
     getWhatsAppMessage,
+    shipping,
+    updateShipping,
   };
 };

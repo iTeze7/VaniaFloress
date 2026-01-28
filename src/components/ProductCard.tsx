@@ -1,5 +1,6 @@
-import { Plus, Check } from 'lucide-react';
+import { Plus, Check, Eye } from 'lucide-react';
 import { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { Product } from '@/data/products';
 import { useCartContext } from '@/contexts/CartContext';
 
@@ -11,8 +12,10 @@ interface ProductCardProps {
 const ProductCard = ({ product, index }: ProductCardProps) => {
   const { addItem } = useCartContext();
   const [isAdded, setIsAdded] = useState(false);
+  const navigate = useNavigate();
 
-  const handleAddToCart = () => {
+  const handleAddToCart = (e: React.MouseEvent) => {
+    e.stopPropagation();
     addItem({
       id: product.id,
       name: product.name,
@@ -24,6 +27,10 @@ const ProductCard = ({ product, index }: ProductCardProps) => {
     setTimeout(() => setIsAdded(false), 1500);
   };
 
+  const handleViewDetails = () => {
+    navigate(`/produto/${product.id}`);
+  };
+
   const formatPrice = (price: number) => {
     return price.toLocaleString('pt-BR', {
       style: 'currency',
@@ -33,8 +40,9 @@ const ProductCard = ({ product, index }: ProductCardProps) => {
 
   return (
     <article 
-      className="card-product group"
+      className="card-product group cursor-pointer"
       style={{ animationDelay: `${index * 100}ms` }}
+      onClick={handleViewDetails}
     >
       {/* Product Image */}
       <div className="relative aspect-square overflow-hidden">
@@ -51,6 +59,14 @@ const ProductCard = ({ product, index }: ProductCardProps) => {
           {product.category === 'cestas' && '🎁 Cestas'}
           {product.category === 'presentes' && '🎀 Presentes'}
         </span>
+
+        {/* View Details Overlay */}
+        <div className="absolute inset-0 bg-foreground/0 group-hover:bg-foreground/20 transition-colors flex items-center justify-center opacity-0 group-hover:opacity-100">
+          <span className="bg-card/95 backdrop-blur-sm px-4 py-2 rounded-full text-sm font-medium flex items-center gap-2">
+            <Eye size={16} />
+            Ver detalhes
+          </span>
+        </div>
       </div>
 
       {/* Product Info */}
