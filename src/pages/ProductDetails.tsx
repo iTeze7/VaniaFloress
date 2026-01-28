@@ -2,13 +2,12 @@ import { useParams, useNavigate } from 'react-router-dom';
 import { ArrowLeft, ShoppingBag, Ruler, Palette, Heart, Clock, Check } from 'lucide-react';
 import { getProductById } from '@/data/products';
 import { useCartContext } from '@/contexts/CartContext';
-import { CartProvider } from '@/contexts/CartContext';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
 import Cart from '@/components/Cart';
 import { toast } from 'sonner';
 
-const ProductDetailsContent = () => {
+const ProductDetails = () => {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
   const { addItem, openCart } = useCartContext();
@@ -186,14 +185,6 @@ const ProductDetailsContent = () => {
       <Footer />
       <Cart />
     </div>
-  );
-};
-
-const ProductDetails = () => {
-  return (
-    <CartProvider>
-      <ProductDetailsContent />
-    </CartProvider>
   );
 };
 
