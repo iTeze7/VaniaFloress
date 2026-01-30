@@ -1,119 +1,279 @@
-import { useState } from 'react';
-import { ShoppingBag, Menu, X, Instagram, Phone } from 'lucide-react';
+import { useState, useRef, useEffect } from 'react';
+import { ShoppingBag, Menu, X, Search, User, ChevronDown, LogOut, Heart } from 'lucide-react';
 import { useCartContext } from '@/contexts/CartContext';
+import { useAuth } from '@/contexts/AuthContext';
+import { mainCategories, flowerTypes } from '@/data/categories';
+import AuthModal from './AuthModal';
 
 const Header = () => {
   const { itemCount, openCart } = useCartContext();
+  const { user, isAuthenticated, logout } = useAuth();
   const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
+  const [isProfileOpen, setIsProfileOpen] = useState(false);
+  const [isCategoriesOpen, setIsCategoriesOpen] = useState(false);
+  const [isFlowersOpen, setIsFlowersOpen] = useState(false);
+  const [searchQuery, setSearchQuery] = useState('');
+  
+  const profileRef = useRef<HTMLDivElement>(null);
+  const categoriesRef = useRef<HTMLDivElement>(null);
+  const flowersRef = useRef<HTMLDivElement>(null);
 
-  const scrollToSection = (id: string) => {
-    const element = document.getElementById(id);
+  // Close dropdowns when clicking outside
+  useEffect(() => {
+    const handleClickOutside = (event: MouseEvent) => {
+      if (profileRef.current && !profileRef.current.contains(event.target as Node)) {
+        setIsProfileOpen(false);
+      }
+      if (categoriesRef.current && !categoriesRef.current.contains(event.target as Node)) {
+        setIsCategoriesOpen(false);
+      }
+      if (flowersRef.current && !flowersRef.current.contains(event.target as Node)) {
+        setIsFlowersOpen(false);
+      }
+    };
+
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => document.removeEventListener('mousedown', handleClickOutside);
+  }, []);
+
+  const scrollToProducts = (category?: string) => {
+    const element = document.getElementById('produtos');
     if (element) {
       element.scrollIntoView({ behavior: 'smooth' });
     }
+    // You could dispatch an event here to filter by category
     setIsMenuOpen(false);
+    setIsCategoriesOpen(false);
+    setIsFlowersOpen(false);
+  };
+
+  const handleSearch = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (searchQuery.trim()) {
+      // Scroll to products and trigger search
+      const element = document.getElementById('produtos');
+      if (element) {
+        element.scrollIntoView({ behavior: 'smooth' });
+      }
+      // Could dispatch a search event here
+    }
+  };
+
+  const handleLogout = () => {
+    logout();
+    setIsProfileOpen(false);
   };
 
   return (
-    <header className="fixed top-0 left-0 right-0 z-50 glass-effect border-b border-border">
-      <div className="container mx-auto px-4">
-        <div className="flex items-center justify-between h-20">
-          {/* Logo */}
-          <div className="flex items-center gap-2">
-            <span className="text-3xl">🌸</span>
-            <h1 className="text-2xl md:text-3xl font-serif font-bold text-primary">
-              Vânia Flores
-            </h1>
-          </div>
-
-          {/* Desktop Navigation */}
-          <nav className="hidden md:flex items-center gap-8">
-            <button 
-              onClick={() => scrollToSection('produtos')} 
-              className="nav-link"
-            >
-              Produtos
-            </button>
-            <button 
-              onClick={() => scrollToSection('contato')} 
-              className="nav-link"
-            >
-              Contato
-            </button>
-            <a 
-              href="https://instagram.com" 
-              target="_blank" 
-              rel="noopener noreferrer"
-              className="text-foreground hover:text-primary transition-colors"
-            >
-              <Instagram size={20} />
+    <>
+      <header className="fixed top-0 left-0 right-0 z-50 glass-effect border-b border-border">
+        <div className="container mx-auto px-4">
+          <div className="flex items-center justify-between h-20 gap-4">
+            {/* Logo */}
+            <a href="/" className="flex items-center gap-2 shrink-0">
+              <span className="text-3xl">🌸</span>
+              <h1 className="text-xl md:text-2xl font-serif font-bold text-primary">
+                Vânia Flores
+              </h1>
             </a>
-          </nav>
 
-          {/* Cart & Mobile Menu */}
-          <div className="flex items-center gap-4">
-            <button
-              onClick={openCart}
-              className="relative p-2 hover:bg-accent rounded-full transition-colors"
-              aria-label="Abrir carrinho"
-            >
-              <ShoppingBag size={24} className="text-foreground" />
-              {itemCount > 0 && (
-                <span className="badge-cart">{itemCount}</span>
-              )}
-            </button>
-
-            <button
-              onClick={() => setIsMenuOpen(!isMenuOpen)}
-              className="md:hidden p-2 hover:bg-accent rounded-full transition-colors"
-              aria-label="Menu"
-            >
-              {isMenuOpen ? <X size={24} /> : <Menu size={24} />}
-            </button>
-          </div>
-        </div>
-
-        {/* Mobile Menu */}
-        {isMenuOpen && (
-          <nav className="md:hidden pb-4 fade-in">
-            <div className="flex flex-col gap-4">
-              <button 
-                onClick={() => scrollToSection('produtos')} 
-                className="text-left py-2 text-lg font-medium hover:text-primary transition-colors"
-              >
-                Produtos
-              </button>
-              <button 
-                onClick={() => scrollToSection('contato')} 
-                className="text-left py-2 text-lg font-medium hover:text-primary transition-colors"
-              >
-                Contato
-              </button>
-              <div className="flex items-center gap-4 py-2">
-                <a 
-                  href="https://instagram.com" 
-                  target="_blank" 
-                  rel="noopener noreferrer"
-                  className="flex items-center gap-2 text-foreground hover:text-primary transition-colors"
-                >
-                  <Instagram size={20} />
-                  Instagram
-                </a>
-                <a 
-                  href="https://wa.me/5511999999999" 
-                  target="_blank" 
-                  rel="noopener noreferrer"
-                  className="flex items-center gap-2 text-foreground hover:text-primary transition-colors"
-                >
-                  <Phone size={20} />
-                  WhatsApp
-                </a>
+            {/* Search Bar - Desktop */}
+            <form onSubmit={handleSearch} className="hidden md:flex flex-1 max-w-md mx-4">
+              <div className="relative w-full">
+                <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" size={20} />
+                <input
+                  type="text"
+                  placeholder="Buscar produtos..."
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  className="w-full pl-10 pr-4 py-2.5 rounded-full border border-input bg-background/80 focus:outline-none focus:ring-2 focus:ring-primary/50 transition-all text-sm"
+                />
               </div>
+            </form>
+
+            {/* Desktop Navigation */}
+            <nav className="hidden lg:flex items-center gap-1">
+              {/* Categories Dropdown */}
+              <div ref={categoriesRef} className="relative">
+                <button
+                  onClick={() => setIsCategoriesOpen(!isCategoriesOpen)}
+                  className="flex items-center gap-1 px-3 py-2 rounded-lg hover:bg-accent transition-colors text-sm font-medium"
+                >
+                  Categorias
+                  <ChevronDown size={16} className={`transition-transform ${isCategoriesOpen ? 'rotate-180' : ''}`} />
+                </button>
+                
+                {isCategoriesOpen && (
+                  <div className="absolute top-full left-0 mt-2 bg-card border border-border rounded-xl shadow-xl py-2 min-w-[180px] fade-in">
+                    {mainCategories.map((cat) => (
+                      <button
+                        key={cat.id}
+                        onClick={() => scrollToProducts(cat.id)}
+                        className="flex items-center gap-3 w-full px-4 py-2.5 hover:bg-accent transition-colors text-left"
+                      >
+                        <span>{cat.emoji}</span>
+                        <span>{cat.name}</span>
+                      </button>
+                    ))}
+                  </div>
+                )}
+              </div>
+
+              {/* Flower Types Dropdown */}
+              <div ref={flowersRef} className="relative">
+                <button
+                  onClick={() => setIsFlowersOpen(!isFlowersOpen)}
+                  className="flex items-center gap-1 px-3 py-2 rounded-lg hover:bg-accent transition-colors text-sm font-medium"
+                >
+                  Tipos de Flores
+                  <ChevronDown size={16} className={`transition-transform ${isFlowersOpen ? 'rotate-180' : ''}`} />
+                </button>
+                
+                {isFlowersOpen && (
+                  <div className="absolute top-full left-0 mt-2 bg-card border border-border rounded-xl shadow-xl py-2 min-w-[180px] fade-in">
+                    {flowerTypes.map((flower) => (
+                      <button
+                        key={flower.id}
+                        onClick={() => scrollToProducts(flower.id)}
+                        className="flex items-center gap-3 w-full px-4 py-2.5 hover:bg-accent transition-colors text-left"
+                      >
+                        <span>{flower.emoji}</span>
+                        <span>{flower.name}</span>
+                      </button>
+                    ))}
+                  </div>
+                )}
+              </div>
+            </nav>
+
+            {/* Right Actions */}
+            <div className="flex items-center gap-2">
+              {/* Profile / Login */}
+              <div ref={profileRef} className="relative">
+                <button
+                  onClick={() => isAuthenticated ? setIsProfileOpen(!isProfileOpen) : setIsAuthModalOpen(true)}
+                  className="flex items-center gap-2 p-2 hover:bg-accent rounded-full transition-colors"
+                  aria-label={isAuthenticated ? 'Perfil' : 'Login'}
+                >
+                  <User size={22} className="text-foreground" />
+                  {isAuthenticated && (
+                    <span className="hidden md:block text-sm font-medium max-w-[100px] truncate">
+                      {user?.name.split(' ')[0]}
+                    </span>
+                  )}
+                </button>
+
+                {isProfileOpen && isAuthenticated && (
+                  <div className="absolute top-full right-0 mt-2 bg-card border border-border rounded-xl shadow-xl py-2 min-w-[200px] fade-in">
+                    <div className="px-4 py-3 border-b border-border">
+                      <p className="font-medium text-foreground truncate">{user?.name}</p>
+                      <p className="text-sm text-muted-foreground truncate">{user?.email}</p>
+                    </div>
+                    <button
+                      onClick={handleLogout}
+                      className="flex items-center gap-3 w-full px-4 py-2.5 hover:bg-accent transition-colors text-left text-destructive"
+                    >
+                      <LogOut size={18} />
+                      <span>Sair</span>
+                    </button>
+                  </div>
+                )}
+              </div>
+
+              {/* Cart */}
+              <button
+                onClick={openCart}
+                className="relative p-2 hover:bg-accent rounded-full transition-colors"
+                aria-label="Abrir carrinho"
+              >
+                <ShoppingBag size={22} className="text-foreground" />
+                {itemCount > 0 && (
+                  <span className="badge-cart">{itemCount}</span>
+                )}
+              </button>
+
+              {/* Mobile Menu Toggle */}
+              <button
+                onClick={() => setIsMenuOpen(!isMenuOpen)}
+                className="lg:hidden p-2 hover:bg-accent rounded-full transition-colors"
+                aria-label="Menu"
+              >
+                {isMenuOpen ? <X size={24} /> : <Menu size={24} />}
+              </button>
             </div>
-          </nav>
-        )}
-      </div>
-    </header>
+          </div>
+
+          {/* Mobile Menu */}
+          {isMenuOpen && (
+            <nav className="lg:hidden pb-4 fade-in">
+              {/* Mobile Search */}
+              <form onSubmit={handleSearch} className="mb-4">
+                <div className="relative">
+                  <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" size={20} />
+                  <input
+                    type="text"
+                    placeholder="Buscar produtos..."
+                    value={searchQuery}
+                    onChange={(e) => setSearchQuery(e.target.value)}
+                    className="w-full pl-10 pr-4 py-3 rounded-xl border border-input bg-background focus:outline-none focus:ring-2 focus:ring-primary/50"
+                  />
+                </div>
+              </form>
+
+              {/* Mobile Categories */}
+              <div className="space-y-2">
+                <p className="text-xs uppercase tracking-wider text-muted-foreground font-medium px-2">Categorias</p>
+                <div className="grid grid-cols-3 gap-2">
+                  {mainCategories.map((cat) => (
+                    <button
+                      key={cat.id}
+                      onClick={() => scrollToProducts(cat.id)}
+                      className="flex flex-col items-center gap-1 p-3 rounded-xl bg-accent/50 hover:bg-accent transition-colors"
+                    >
+                      <span className="text-2xl">{cat.emoji}</span>
+                      <span className="text-xs font-medium">{cat.name}</span>
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              {/* Mobile Flower Types */}
+              <div className="space-y-2 mt-4">
+                <p className="text-xs uppercase tracking-wider text-muted-foreground font-medium px-2">Tipos de Flores</p>
+                <div className="flex flex-wrap gap-2">
+                  {flowerTypes.map((flower) => (
+                    <button
+                      key={flower.id}
+                      onClick={() => scrollToProducts(flower.id)}
+                      className="flex items-center gap-2 px-3 py-2 rounded-full bg-accent/50 hover:bg-accent transition-colors text-sm"
+                    >
+                      <span>{flower.emoji}</span>
+                      <span>{flower.name}</span>
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              {/* Mobile Auth */}
+              {!isAuthenticated && (
+                <button
+                  onClick={() => {
+                    setIsMenuOpen(false);
+                    setIsAuthModalOpen(true);
+                  }}
+                  className="w-full mt-4 btn-primary"
+                >
+                  Entrar / Cadastrar
+                </button>
+              )}
+            </nav>
+          )}
+        </div>
+      </header>
+
+      <AuthModal isOpen={isAuthModalOpen} onClose={() => setIsAuthModalOpen(false)} />
+    </>
   );
 };
 
