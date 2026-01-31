@@ -17,6 +17,7 @@ interface CartContextType {
   getWhatsAppMessage: () => string;
   shipping: ShippingInfo | null;
   updateShipping: (info: ShippingInfo | null) => void;
+  isSyncing: boolean;
 }
 
 const CartContext = createContext<CartContextType | undefined>(undefined);
