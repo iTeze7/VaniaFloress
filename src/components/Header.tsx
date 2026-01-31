@@ -1,5 +1,5 @@
 import { useState, useRef, useEffect } from 'react';
-import { ShoppingBag, Menu, X, Search, User, ChevronDown, LogOut, Heart } from 'lucide-react';
+import { ShoppingBag, Menu, X, Search, User, ChevronDown, LogOut } from 'lucide-react';
 import { useCartContext } from '@/contexts/CartContext';
 import { useAuth } from '@/contexts/AuthContext';
 import { mainCategories, flowerTypes } from '@/data/categories';
@@ -7,7 +7,7 @@ import AuthModal from './AuthModal';
 
 const Header = () => {
   const { itemCount, openCart } = useCartContext();
-  const { user, isAuthenticated, logout } = useAuth();
+  const { profile, isAuthenticated, logout } = useAuth();
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
   const [isProfileOpen, setIsProfileOpen] = useState(false);
@@ -157,18 +157,18 @@ const Header = () => {
                   aria-label={isAuthenticated ? 'Perfil' : 'Login'}
                 >
                   <User size={22} className="text-foreground" />
-                  {isAuthenticated && (
+                  {isAuthenticated && profile && (
                     <span className="hidden md:block text-sm font-medium max-w-[100px] truncate">
-                      {user?.name.split(' ')[0]}
+                      {profile.name.split(' ')[0]}
                     </span>
                   )}
                 </button>
 
-                {isProfileOpen && isAuthenticated && (
+                {isProfileOpen && isAuthenticated && profile && (
                   <div className="absolute top-full right-0 mt-2 bg-card border border-border rounded-xl shadow-xl py-2 min-w-[200px] fade-in">
                     <div className="px-4 py-3 border-b border-border">
-                      <p className="font-medium text-foreground truncate">{user?.name}</p>
-                      <p className="text-sm text-muted-foreground truncate">{user?.email}</p>
+                      <p className="font-medium text-foreground truncate">{profile.name}</p>
+                      <p className="text-sm text-muted-foreground truncate">{profile.email}</p>
                     </div>
                     <button
                       onClick={handleLogout}

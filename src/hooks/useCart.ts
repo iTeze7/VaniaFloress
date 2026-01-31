@@ -1,4 +1,7 @@
 import { useState, useEffect, useCallback } from 'react';
+import { supabase } from '@/integrations/supabase/client';
+import { useAuth } from '@/contexts/AuthContext';
+import { products } from '@/data/products';
 
 export interface CartItem {
   id: number;
@@ -19,11 +22,13 @@ const CART_KEY = 'vaniaflores_cart';
 const SHIPPING_KEY = 'vaniaflores_shipping';
 
 export const useCart = () => {
+  const { user, isAuthenticated } = useAuth();
   const [items, setItems] = useState<CartItem[]>([]);
   const [isOpen, setIsOpen] = useState(false);
   const [shipping, setShipping] = useState<ShippingInfo | null>(null);
+  const [isSyncing, setIsSyncing] = useState(false);
 
-  // Load cart and shipping from localStorage on mount
+  // Load cart from localStorage initially
   useEffect(() => {
     const savedCart = localStorage.getItem(CART_KEY);
     if (savedCart) {
@@ -44,6 +49,13 @@ export const useCart = () => {
     }
   }, []);
 
+  // Sync cart with database when user logs in
+  useEffect(() => {
+    if (isAuthenticated && user) {
+      syncCartFromDatabase();
+    }
+  }, [isAuthenticated, user?.id]);
+
   // Save cart to localStorage whenever it changes
   useEffect(() => {
     localStorage.setItem(CART_KEY, JSON.stringify(items));
@@ -58,9 +70,104 @@ export const useCart = () => {
     }
   }, [shipping]);
 
+  // Fetch cart from database and merge with local cart
+  const syncCartFromDatabase = async () => {
+    if (!user) return;
+    
+    setIsSyncing(true);
+    try {
+      const { data: dbCartItems, error } = await supabase
+        .from('cart_items')
+        .select('product_id, quantity')
+        .eq('user_id', user.id);
+
+      if (error) {
+        console.error('Error fetching cart:', error);
+        return;
+      }
+
+      if (dbCartItems && dbCartItems.length > 0) {
+        // Convert DB items to CartItem format
+        const dbItems: CartItem[] = dbCartItems.map(dbItem => {
+          const product = products.find(p => p.id === dbItem.product_id);
+          if (product) {
+            return {
+              id: product.id,
+              name: product.name,
+              price: product.price,
+              image: product.image,
+              quantity: dbItem.quantity,
+            };
+          }
+          return null;
+        }).filter(Boolean) as CartItem[];
+
+        // Merge local cart with DB cart (DB takes priority)
+        const localItems = JSON.parse(localStorage.getItem(CART_KEY) || '[]') as CartItem[];
+        const mergedItems = [...dbItems];
+        
+        // Add local items not in DB
+        localItems.forEach(localItem => {
+          if (!mergedItems.some(item => item.id === localItem.id)) {
+            mergedItems.push(localItem);
+            // Also save to DB
+            saveItemToDatabase(localItem.id, localItem.quantity);
+          }
+        });
+
+        setItems(mergedItems);
+      }
+    } finally {
+      setIsSyncing(false);
+    }
+  };
+
+  // Save item to database
+  const saveItemToDatabase = async (productId: number, quantity: number) => {
+    if (!user) return;
+
+    await supabase
+      .from('cart_items')
+      .upsert({
+        user_id: user.id,
+        product_id: productId,
+        quantity,
+      }, {
+        onConflict: 'user_id,product_id',
+      });
+  };
+
+  // Remove item from database
+  const removeItemFromDatabase = async (productId: number) => {
+    if (!user) return;
+
+    await supabase
+      .from('cart_items')
+      .delete()
+      .eq('user_id', user.id)
+      .eq('product_id', productId);
+  };
+
+  // Clear cart in database
+  const clearCartInDatabase = async () => {
+    if (!user) return;
+
+    await supabase
+      .from('cart_items')
+      .delete()
+      .eq('user_id', user.id);
+  };
+
   const addItem = useCallback((product: Omit<CartItem, 'quantity'>) => {
     setItems(prev => {
       const existing = prev.find(item => item.id === product.id);
+      const newQuantity = existing ? existing.quantity + 1 : 1;
+      
+      // Sync with database
+      if (user) {
+        saveItemToDatabase(product.id, newQuantity);
+      }
+
       if (existing) {
         return prev.map(item =>
           item.id === product.id
@@ -70,11 +177,14 @@ export const useCart = () => {
       }
       return [...prev, { ...product, quantity: 1 }];
     });
-  }, []);
+  }, [user]);
 
   const removeItem = useCallback((id: number) => {
     setItems(prev => prev.filter(item => item.id !== id));
-  }, []);
+    if (user) {
+      removeItemFromDatabase(id);
+    }
+  }, [user]);
 
   const updateQuantity = useCallback((id: number, quantity: number) => {
     if (quantity <= 0) {
@@ -86,12 +196,18 @@ export const useCart = () => {
         item.id === id ? { ...item, quantity } : item
       )
     );
-  }, [removeItem]);
+    if (user) {
+      saveItemToDatabase(id, quantity);
+    }
+  }, [user, removeItem]);
 
   const clearCart = useCallback(() => {
     setItems([]);
     setShipping(null);
-  }, []);
+    if (user) {
+      clearCartInDatabase();
+    }
+  }, [user]);
 
   const updateShipping = useCallback((info: ShippingInfo | null) => {
     setShipping(info);
@@ -146,5 +262,6 @@ export const useCart = () => {
     getWhatsAppMessage,
     shipping,
     updateShipping,
+    isSyncing,
   };
 };

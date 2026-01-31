@@ -1,112 +1,127 @@
 import React, { createContext, useContext, useState, useEffect, ReactNode } from 'react';
+import { supabase } from '@/integrations/supabase/client';
+import { User, Session } from '@supabase/supabase-js';
 
-export interface User {
+export interface Profile {
   id: string;
+  user_id: string;
   name: string;
   email: string;
 }
 
 interface AuthContextType {
   user: User | null;
+  profile: Profile | null;
+  session: Session | null;
   isLoading: boolean;
   login: (email: string, password: string) => Promise<{ success: boolean; error?: string }>;
   register: (name: string, email: string, password: string) => Promise<{ success: boolean; error?: string }>;
-  logout: () => void;
+  logout: () => Promise<void>;
   isAuthenticated: boolean;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
-const USERS_KEY = 'vania_flores_users';
-const CURRENT_USER_KEY = 'vania_flores_current_user';
-
-interface StoredUser {
-  id: string;
-  name: string;
-  email: string;
-  password: string;
-}
-
 export const AuthProvider = ({ children }: { children: ReactNode }) => {
   const [user, setUser] = useState<User | null>(null);
+  const [profile, setProfile] = useState<Profile | null>(null);
+  const [session, setSession] = useState<Session | null>(null);
   const [isLoading, setIsLoading] = useState(true);
 
-  useEffect(() => {
-    const storedUser = localStorage.getItem(CURRENT_USER_KEY);
-    if (storedUser) {
-      try {
-        const parsed = JSON.parse(storedUser);
-        setUser({ id: parsed.id, name: parsed.name, email: parsed.email });
-      } catch {
-        localStorage.removeItem(CURRENT_USER_KEY);
-      }
+  // Fetch user profile from database
+  const fetchProfile = async (userId: string) => {
+    const { data, error } = await supabase
+      .from('profiles')
+      .select('*')
+      .eq('user_id', userId)
+      .maybeSingle();
+    
+    if (error) {
+      console.error('Error fetching profile:', error);
+      return null;
     }
-    setIsLoading(false);
+    return data as Profile | null;
+  };
+
+  useEffect(() => {
+    // Set up auth state listener FIRST
+    const { data: { subscription } } = supabase.auth.onAuthStateChange(async (event, session) => {
+      setSession(session);
+      setUser(session?.user ?? null);
+      
+      if (session?.user) {
+        // Use setTimeout to avoid potential race conditions
+        setTimeout(async () => {
+          const userProfile = await fetchProfile(session.user.id);
+          setProfile(userProfile);
+        }, 0);
+      } else {
+        setProfile(null);
+      }
+      
+      setIsLoading(false);
+    });
+
+    // THEN check for existing session
+    supabase.auth.getSession().then(async ({ data: { session } }) => {
+      setSession(session);
+      setUser(session?.user ?? null);
+      
+      if (session?.user) {
+        const userProfile = await fetchProfile(session.user.id);
+        setProfile(userProfile);
+      }
+      
+      setIsLoading(false);
+    });
+
+    return () => subscription.unsubscribe();
   }, []);
 
-  const getUsers = (): StoredUser[] => {
-    try {
-      const stored = localStorage.getItem(USERS_KEY);
-      return stored ? JSON.parse(stored) : [];
-    } catch {
-      return [];
-    }
-  };
-
-  const saveUsers = (users: StoredUser[]) => {
-    localStorage.setItem(USERS_KEY, JSON.stringify(users));
-  };
-
   const login = async (email: string, password: string): Promise<{ success: boolean; error?: string }> => {
-    const users = getUsers();
-    const foundUser = users.find(u => u.email.toLowerCase() === email.toLowerCase());
+    const { data, error } = await supabase.auth.signInWithPassword({
+      email,
+      password,
+    });
 
-    if (!foundUser) {
-      return { success: false, error: 'Usuário não encontrado' };
+    if (error) {
+      return { success: false, error: error.message };
     }
-
-    if (foundUser.password !== password) {
-      return { success: false, error: 'Senha incorreta' };
-    }
-
-    const userWithoutPassword = { id: foundUser.id, name: foundUser.name, email: foundUser.email };
-    setUser(userWithoutPassword);
-    localStorage.setItem(CURRENT_USER_KEY, JSON.stringify(userWithoutPassword));
 
     return { success: true };
   };
 
   const register = async (name: string, email: string, password: string): Promise<{ success: boolean; error?: string }> => {
-    const users = getUsers();
-    
-    if (users.some(u => u.email.toLowerCase() === email.toLowerCase())) {
-      return { success: false, error: 'Este e-mail já está cadastrado' };
-    }
-
-    const newUser: StoredUser = {
-      id: crypto.randomUUID(),
-      name,
+    const { data, error } = await supabase.auth.signUp({
       email,
       password,
-    };
+      options: {
+        emailRedirectTo: window.location.origin,
+        data: {
+          name,
+        },
+      },
+    });
 
-    saveUsers([...users, newUser]);
-
-    const userWithoutPassword = { id: newUser.id, name: newUser.name, email: newUser.email };
-    setUser(userWithoutPassword);
-    localStorage.setItem(CURRENT_USER_KEY, JSON.stringify(userWithoutPassword));
+    if (error) {
+      return { success: false, error: error.message };
+    }
 
     return { success: true };
   };
 
-  const logout = () => {
+  const logout = async () => {
+    await supabase.auth.signOut();
     setUser(null);
-    localStorage.removeItem(CURRENT_USER_KEY);
+    setProfile(null);
+    setSession(null);
   };
 
   return (
     <AuthContext.Provider value={{
       user,
+      profile,
+      session,
       isLoading,
       login,
       register,
