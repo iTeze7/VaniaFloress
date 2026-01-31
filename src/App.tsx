@@ -8,6 +8,11 @@ import { AuthProvider } from "@/contexts/AuthContext";
 import Index from "./pages/Index";
 import ProductDetails from "./pages/ProductDetails";
 import NotFound from "./pages/NotFound";
+import AdminLayout from "./components/AdminLayout";
+import AdminDashboard from "./pages/admin/Dashboard";
+import AdminProducts from "./pages/admin/Products";
+import AdminSales from "./pages/admin/Sales";
+import AdminStock from "./pages/admin/Stock";
 
 const queryClient = new QueryClient();
 
@@ -22,6 +27,15 @@ const App = () => (
             <Routes>
               <Route path="/" element={<Index />} />
               <Route path="/produto/:id" element={<ProductDetails />} />
+              
+              {/* Admin Routes */}
+              <Route path="/admin" element={<AdminLayout />}>
+                <Route index element={<AdminDashboard />} />
+                <Route path="produtos" element={<AdminProducts />} />
+                <Route path="vendas" element={<AdminSales />} />
+                <Route path="estoque" element={<AdminStock />} />
+              </Route>
+              
               {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
               <Route path="*" element={<NotFound />} />
             </Routes>

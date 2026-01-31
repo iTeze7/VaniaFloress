@@ -1,0 +1,478 @@
+import { useEffect, useState } from 'react';
+import { Plus, Pencil, Trash2, Search, Package, X } from 'lucide-react';
+import { supabase } from '@/integrations/supabase/client';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Input } from '@/components/ui/input';
+import { toast } from 'sonner';
+
+interface Product {
+  id: number;
+  name: string;
+  description: string;
+  price: number;
+  image_url: string | null;
+  category: string;
+  dimensions_height: string | null;
+  dimensions_width: string | null;
+  dimensions_packaging: string | null;
+  colors: string[] | null;
+  care: string[] | null;
+  validity: string | null;
+  stock: number;
+  is_active: boolean;
+  created_at: string;
+}
+
+interface ProductForm {
+  name: string;
+  description: string;
+  price: string;
+  image_url: string;
+  category: string;
+  dimensions_height: string;
+  dimensions_width: string;
+  dimensions_packaging: string;
+  colors: string;
+  care: string;
+  validity: string;
+  stock: string;
+  is_active: boolean;
+}
+
+const emptyForm: ProductForm = {
+  name: '',
+  description: '',
+  price: '',
+  image_url: '',
+  category: 'flores',
+  dimensions_height: '',
+  dimensions_width: '',
+  dimensions_packaging: '',
+  colors: '',
+  care: '',
+  validity: '',
+  stock: '0',
+  is_active: true,
+};
+
+const AdminProducts = () => {
+  const [products, setProducts] = useState<Product[]>([]);
+  const [searchQuery, setSearchQuery] = useState('');
+  const [isLoading, setIsLoading] = useState(true);
+  const [isModalOpen, setIsModalOpen] = useState(false);
+  const [editingProduct, setEditingProduct] = useState<Product | null>(null);
+  const [form, setForm] = useState<ProductForm>(emptyForm);
+  const [isSaving, setIsSaving] = useState(false);
+
+  useEffect(() => {
+    fetchProducts();
+  }, []);
+
+  const fetchProducts = async () => {
+    const { data, error } = await supabase
+      .from('products')
+      .select('*')
+      .order('created_at', { ascending: false });
+
+    if (error) {
+      toast.error('Erro ao carregar produtos');
+      console.error(error);
+    } else {
+      setProducts(data || []);
+    }
+    setIsLoading(false);
+  };
+
+  const filteredProducts = products.filter(p =>
+    p.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
+    p.category.toLowerCase().includes(searchQuery.toLowerCase())
+  );
+
+  const openCreateModal = () => {
+    setEditingProduct(null);
+    setForm(emptyForm);
+    setIsModalOpen(true);
+  };
+
+  const openEditModal = (product: Product) => {
+    setEditingProduct(product);
+    setForm({
+      name: product.name,
+      description: product.description,
+      price: product.price.toString(),
+      image_url: product.image_url || '',
+      category: product.category,
+      dimensions_height: product.dimensions_height || '',
+      dimensions_width: product.dimensions_width || '',
+      dimensions_packaging: product.dimensions_packaging || '',
+      colors: product.colors?.join(', ') || '',
+      care: product.care?.join('\n') || '',
+      validity: product.validity || '',
+      stock: product.stock.toString(),
+      is_active: product.is_active,
+    });
+    setIsModalOpen(true);
+  };
+
+  const closeModal = () => {
+    setIsModalOpen(false);
+    setEditingProduct(null);
+    setForm(emptyForm);
+  };
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setIsSaving(true);
+
+    const productData = {
+      name: form.name,
+      description: form.description,
+      price: parseFloat(form.price),
+      image_url: form.image_url || null,
+      category: form.category,
+      dimensions_height: form.dimensions_height || null,
+      dimensions_width: form.dimensions_width || null,
+      dimensions_packaging: form.dimensions_packaging || null,
+      colors: form.colors ? form.colors.split(',').map(c => c.trim()) : null,
+      care: form.care ? form.care.split('\n').map(c => c.trim()).filter(Boolean) : null,
+      validity: form.validity || null,
+      stock: parseInt(form.stock) || 0,
+      is_active: form.is_active,
+    };
+
+    try {
+      if (editingProduct) {
+        const { error } = await supabase
+          .from('products')
+          .update(productData)
+          .eq('id', editingProduct.id);
+
+        if (error) throw error;
+        toast.success('Produto atualizado com sucesso!');
+      } else {
+        const { error } = await supabase
+          .from('products')
+          .insert([productData]);
+
+        if (error) throw error;
+        toast.success('Produto cadastrado com sucesso!');
+      }
+
+      closeModal();
+      fetchProducts();
+    } catch (error: any) {
+      toast.error(error.message || 'Erro ao salvar produto');
+    } finally {
+      setIsSaving(false);
+    }
+  };
+
+  const handleDelete = async (product: Product) => {
+    if (!confirm(`Deseja realmente excluir "${product.name}"?`)) return;
+
+    const { error } = await supabase
+      .from('products')
+      .delete()
+      .eq('id', product.id);
+
+    if (error) {
+      toast.error('Erro ao excluir produto');
+    } else {
+      toast.success('Produto excluído com sucesso!');
+      fetchProducts();
+    }
+  };
+
+  const formatPrice = (price: number) => {
+    return price.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+  };
+
+  const getCategoryLabel = (category: string) => {
+    const labels: Record<string, string> = {
+      flores: '🌸 Flores',
+      cestas: '🎁 Cestas',
+      presentes: '🎀 Presentes',
+    };
+    return labels[category] || category;
+  };
+
+  if (isLoading) {
+    return (
+      <div className="p-6 flex items-center justify-center min-h-screen">
+        <div className="animate-spin w-8 h-8 border-4 border-primary border-t-transparent rounded-full" />
+      </div>
+    );
+  }
+
+  return (
+    <div className="p-6 space-y-6">
+      {/* Header */}
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+        <div>
+          <h1 className="text-3xl font-serif font-bold text-foreground">Produtos</h1>
+          <p className="text-muted-foreground">Gerencie seu catálogo de produtos</p>
+        </div>
+        <button
+          onClick={openCreateModal}
+          className="btn-primary flex items-center gap-2"
+        >
+          <Plus size={20} />
+          Novo Produto
+        </button>
+      </div>
+
+      {/* Search */}
+      <div className="relative max-w-md">
+        <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" size={20} />
+        <Input
+          placeholder="Buscar produtos..."
+          value={searchQuery}
+          onChange={(e) => setSearchQuery(e.target.value)}
+          className="pl-10"
+        />
+      </div>
+
+      {/* Products Grid */}
+      {filteredProducts.length === 0 ? (
+        <Card>
+          <CardContent className="p-12 text-center">
+            <Package className="mx-auto mb-4 text-muted-foreground" size={48} />
+            <h3 className="text-lg font-medium mb-2">Nenhum produto encontrado</h3>
+            <p className="text-muted-foreground">Cadastre seu primeiro produto para começar</p>
+          </CardContent>
+        </Card>
+      ) : (
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+          {filteredProducts.map((product) => (
+            <Card key={product.id} className={!product.is_active ? 'opacity-60' : ''}>
+              <CardContent className="p-4">
+                <div className="flex gap-4">
+                  {product.image_url ? (
+                    <img
+                      src={product.image_url}
+                      alt={product.name}
+                      className="w-20 h-20 object-cover rounded-lg"
+                    />
+                  ) : (
+                    <div className="w-20 h-20 bg-muted rounded-lg flex items-center justify-center">
+                      <Package className="text-muted-foreground" size={24} />
+                    </div>
+                  )}
+                  <div className="flex-1 min-w-0">
+                    <h3 className="font-semibold truncate">{product.name}</h3>
+                    <p className="text-sm text-muted-foreground">{getCategoryLabel(product.category)}</p>
+                    <p className="text-lg font-bold text-primary mt-1">{formatPrice(product.price)}</p>
+                    <div className="flex items-center gap-2 mt-1">
+                      <span className={`text-xs px-2 py-0.5 rounded-full ${
+                        product.stock > 5 
+                          ? 'bg-secondary text-secondary-foreground' 
+                          : product.stock > 0 
+                            ? 'bg-yellow-100 text-yellow-800' 
+                            : 'bg-destructive/10 text-destructive'
+                      }`}>
+                        Estoque: {product.stock}
+                      </span>
+                      {!product.is_active && (
+                        <span className="text-xs px-2 py-0.5 rounded-full bg-muted text-muted-foreground">
+                          Inativo
+                        </span>
+                      )}
+                    </div>
+                  </div>
+                </div>
+                <div className="flex gap-2 mt-4">
+                  <button
+                    onClick={() => openEditModal(product)}
+                    className="flex-1 flex items-center justify-center gap-2 px-3 py-2 rounded-lg bg-accent hover:bg-accent/80 transition-colors text-sm"
+                  >
+                    <Pencil size={16} />
+                    Editar
+                  </button>
+                  <button
+                    onClick={() => handleDelete(product)}
+                    className="flex items-center justify-center gap-2 px-3 py-2 rounded-lg bg-destructive/10 hover:bg-destructive/20 text-destructive transition-colors text-sm"
+                  >
+                    <Trash2 size={16} />
+                  </button>
+                </div>
+              </CardContent>
+            </Card>
+          ))}
+        </div>
+      )}
+
+      {/* Modal */}
+      {isModalOpen && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+          <div className="absolute inset-0 bg-foreground/60 backdrop-blur-sm" onClick={closeModal} />
+          <div className="relative bg-card rounded-2xl shadow-2xl w-full max-w-2xl max-h-[90vh] overflow-y-auto">
+            <div className="sticky top-0 bg-card border-b border-border p-4 flex items-center justify-between">
+              <h2 className="text-xl font-serif font-bold">
+                {editingProduct ? 'Editar Produto' : 'Novo Produto'}
+              </h2>
+              <button onClick={closeModal} className="p-2 hover:bg-accent rounded-full">
+                <X size={20} />
+              </button>
+            </div>
+
+            <form onSubmit={handleSubmit} className="p-6 space-y-4">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div className="md:col-span-2">
+                  <label className="block text-sm font-medium mb-1">Nome *</label>
+                  <Input
+                    value={form.name}
+                    onChange={(e) => setForm({ ...form, name: e.target.value })}
+                    required
+                  />
+                </div>
+
+                <div className="md:col-span-2">
+                  <label className="block text-sm font-medium mb-1">Descrição *</label>
+                  <textarea
+                    value={form.description}
+                    onChange={(e) => setForm({ ...form, description: e.target.value })}
+                    className="w-full px-3 py-2 rounded-md border border-input bg-background text-sm min-h-[80px]"
+                    required
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-sm font-medium mb-1">Preço (R$) *</label>
+                  <Input
+                    type="number"
+                    step="0.01"
+                    min="0"
+                    value={form.price}
+                    onChange={(e) => setForm({ ...form, price: e.target.value })}
+                    required
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-sm font-medium mb-1">Categoria *</label>
+                  <select
+                    value={form.category}
+                    onChange={(e) => setForm({ ...form, category: e.target.value })}
+                    className="w-full px-3 py-2 rounded-md border border-input bg-background text-sm"
+                    required
+                  >
+                    <option value="flores">🌸 Flores</option>
+                    <option value="cestas">🎁 Cestas</option>
+                    <option value="presentes">🎀 Presentes</option>
+                  </select>
+                </div>
+
+                <div>
+                  <label className="block text-sm font-medium mb-1">Estoque *</label>
+                  <Input
+                    type="number"
+                    min="0"
+                    value={form.stock}
+                    onChange={(e) => setForm({ ...form, stock: e.target.value })}
+                    required
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-sm font-medium mb-1">URL da Imagem</label>
+                  <Input
+                    type="url"
+                    value={form.image_url}
+                    onChange={(e) => setForm({ ...form, image_url: e.target.value })}
+                    placeholder="https://..."
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-sm font-medium mb-1">Altura</label>
+                  <Input
+                    value={form.dimensions_height}
+                    onChange={(e) => setForm({ ...form, dimensions_height: e.target.value })}
+                    placeholder="Ex: 45 cm"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-sm font-medium mb-1">Largura</label>
+                  <Input
+                    value={form.dimensions_width}
+                    onChange={(e) => setForm({ ...form, dimensions_width: e.target.value })}
+                    placeholder="Ex: 30 cm"
+                  />
+                </div>
+
+                <div className="md:col-span-2">
+                  <label className="block text-sm font-medium mb-1">Embalagem</label>
+                  <Input
+                    value={form.dimensions_packaging}
+                    onChange={(e) => setForm({ ...form, dimensions_packaging: e.target.value })}
+                    placeholder="Ex: Papel kraft com laço de cetim"
+                  />
+                </div>
+
+                <div className="md:col-span-2">
+                  <label className="block text-sm font-medium mb-1">Cores (separadas por vírgula)</label>
+                  <Input
+                    value={form.colors}
+                    onChange={(e) => setForm({ ...form, colors: e.target.value })}
+                    placeholder="Vermelho, Rosa, Branco"
+                  />
+                </div>
+
+                <div className="md:col-span-2">
+                  <label className="block text-sm font-medium mb-1">Cuidados (um por linha)</label>
+                  <textarea
+                    value={form.care}
+                    onChange={(e) => setForm({ ...form, care: e.target.value })}
+                    className="w-full px-3 py-2 rounded-md border border-input bg-background text-sm min-h-[80px]"
+                    placeholder="Troque a água a cada 2 dias&#10;Mantenha longe do sol"
+                  />
+                </div>
+
+                <div className="md:col-span-2">
+                  <label className="block text-sm font-medium mb-1">Validade</label>
+                  <Input
+                    value={form.validity}
+                    onChange={(e) => setForm({ ...form, validity: e.target.value })}
+                    placeholder="Ex: Flores frescas duram de 7 a 10 dias"
+                  />
+                </div>
+
+                <div className="md:col-span-2">
+                  <label className="flex items-center gap-2">
+                    <input
+                      type="checkbox"
+                      checked={form.is_active}
+                      onChange={(e) => setForm({ ...form, is_active: e.target.checked })}
+                      className="w-4 h-4 rounded border-input"
+                    />
+                    <span className="text-sm font-medium">Produto ativo (visível na loja)</span>
+                  </label>
+                </div>
+              </div>
+
+              <div className="flex gap-3 pt-4">
+                <button
+                  type="button"
+                  onClick={closeModal}
+                  className="flex-1 px-4 py-2 rounded-lg border border-input hover:bg-accent transition-colors"
+                >
+                  Cancelar
+                </button>
+                <button
+                  type="submit"
+                  disabled={isSaving}
+                  className="flex-1 btn-primary disabled:opacity-50"
+                >
+                  {isSaving ? 'Salvando...' : editingProduct ? 'Atualizar' : 'Cadastrar'}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+};
+
+export default AdminProducts;
