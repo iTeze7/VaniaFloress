@@ -1,5 +1,5 @@
 import { Plus, Check, Eye } from 'lucide-react';
-import { useState } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Product } from '@/data/products';
 import { useCartContext } from '@/contexts/CartContext';
@@ -12,7 +12,27 @@ interface ProductCardProps {
 const ProductCard = ({ product, index }: ProductCardProps) => {
   const { addItem } = useCartContext();
   const [isAdded, setIsAdded] = useState(false);
+  const [isVisible, setIsVisible] = useState(false);
+  const cardRef = useRef<HTMLElement>(null);
   const navigate = useNavigate();
+
+  useEffect(() => {
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          setTimeout(() => setIsVisible(true), index * 100);
+          observer.disconnect();
+        }
+      },
+      { threshold: 0.1 }
+    );
+
+    if (cardRef.current) {
+      observer.observe(cardRef.current);
+    }
+
+    return () => observer.disconnect();
+  }, [index]);
 
   const handleAddToCart = (e: React.MouseEvent) => {
     e.stopPropagation();
@@ -40,8 +60,12 @@ const ProductCard = ({ product, index }: ProductCardProps) => {
 
   return (
     <article 
-      className="card-product group cursor-pointer"
-      style={{ animationDelay: `${index * 100}ms` }}
+      ref={cardRef}
+      className={`card-product group cursor-pointer transition-all duration-700 ${
+        isVisible 
+          ? 'opacity-100 translate-y-0' 
+          : 'opacity-0 translate-y-8'
+      }`}
       onClick={handleViewDetails}
     >
       {/* Product Image */}
