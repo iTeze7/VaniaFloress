@@ -1,13 +1,17 @@
 import { useState, useRef, useEffect } from 'react';
-import { ShoppingBag, Menu, X, Search, User, ChevronDown, LogOut } from 'lucide-react';
+import { ShoppingBag, Menu, X, Search, User, ChevronDown, LogOut, Settings } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
 import { useCartContext } from '@/contexts/CartContext';
 import { useAuth } from '@/contexts/AuthContext';
+import { useAdmin } from '@/hooks/useAdmin';
 import { mainCategories, flowerTypes } from '@/data/categories';
 import AuthModal from './AuthModal';
 
 const Header = () => {
   const { itemCount, openCart } = useCartContext();
   const { profile, isAuthenticated, logout } = useAuth();
+  const { isAdmin } = useAdmin();
+  const navigate = useNavigate();
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
   const [isProfileOpen, setIsProfileOpen] = useState(false);
@@ -170,6 +174,18 @@ const Header = () => {
                       <p className="font-medium text-foreground truncate">{profile.name}</p>
                       <p className="text-sm text-muted-foreground truncate">{profile.email}</p>
                     </div>
+                    {isAdmin && (
+                      <button
+                        onClick={() => {
+                          setIsProfileOpen(false);
+                          navigate('/admin');
+                        }}
+                        className="flex items-center gap-3 w-full px-4 py-2.5 hover:bg-accent transition-colors text-left"
+                      >
+                        <Settings size={18} />
+                        <span>Painel Admin</span>
+                      </button>
+                    )}
                     <button
                       onClick={handleLogout}
                       className="flex items-center gap-3 w-full px-4 py-2.5 hover:bg-accent transition-colors text-left text-destructive"
