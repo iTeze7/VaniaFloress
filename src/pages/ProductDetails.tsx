@@ -179,6 +179,14 @@ const ProductDetails = () => {
                 </div>
               ))}
             </div>
+
+            {/* Natural Flowers Disclaimer */}
+            <div className="mt-6 p-4 bg-primary/10 border border-primary/20 rounded-xl">
+              <p className="text-sm text-muted-foreground italic leading-relaxed">
+                <span className="font-semibold text-foreground not-italic">⚠️ Aviso importante:</span>{' '}
+                Informamos que, por se tratarem de flores naturais, os itens podem apresentar pequenas variações de cor, tonalidade e tamanho, conforme a disponibilidade do dia. Tais variações não comprometem a qualidade, a beleza ou a harmonia das flores.
+              </p>
+            </div>
           </div>
         </div>
       </main>
