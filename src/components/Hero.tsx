@@ -1,4 +1,3 @@
-import { ArrowDown } from 'lucide-react';
 import heroBg from '@/assets/hero-bg.jpg';
 
 const Hero = () => {
@@ -22,18 +21,14 @@ const Hero = () => {
 
       <div className="container mx-auto px-4 pt-20 text-center relative z-10">
         <div className="max-w-4xl mx-auto fade-in">
-          <span className="inline-block text-sm md:text-base uppercase tracking-[0.3em] text-foreground/80 mb-6 bg-background/30 backdrop-blur-sm px-4 py-2 rounded-full">
-            Floricultura & Presentes
-          </span>
-          
-          <h1 className="text-5xl md:text-7xl lg:text-8xl font-serif font-bold mb-6 leading-tight text-foreground drop-shadow-lg">
-            Flores que <br />
-            <span className="gradient-text">Encantam</span>
+          <h1 className="text-4xl md:text-5xl lg:text-6xl font-serif font-bold mb-6 leading-tight text-foreground drop-shadow-lg">
+            Flores que transformam <br />
+            <span className="gradient-text italic">sentimentos</span> em momentos <br />
+            <span className="gradient-text italic">inesquecíveis</span>
           </h1>
           
-          <p className="text-lg md:text-xl text-foreground/90 max-w-2xl mx-auto mb-10 leading-relaxed drop-shadow-md bg-background/20 backdrop-blur-sm rounded-xl p-4">
-            Transformamos momentos especiais em lembranças inesquecíveis. 
-            Buquês artesanais, cestas de presentes e arranjos florais feitos com amor.
+          <p className="text-lg md:text-xl text-foreground/80 max-w-2xl mx-auto mb-10 leading-relaxed">
+            Cada arranjo é feito com amor e dedicação para tornar seus momentos ainda mais especiais. Entrega rápida no bairro!
           </p>
 
           <div className="flex flex-col sm:flex-row gap-4 justify-center items-center">
@@ -44,7 +39,7 @@ const Hero = () => {
               Ver Produtos
             </button>
             <a 
-              href="https://wa.me/5511999999999" 
+              href="https://wa.me/5511974778870" 
               target="_blank" 
               rel="noopener noreferrer"
               className="btn-outline text-lg bg-background/50 backdrop-blur-sm"
@@ -53,15 +48,6 @@ const Hero = () => {
             </a>
           </div>
         </div>
-
-        {/* Scroll Indicator */}
-        <button 
-          onClick={scrollToProducts}
-          className="absolute bottom-10 left-1/2 -translate-x-1/2 animate-bounce text-primary opacity-80 hover:opacity-100 transition-opacity bg-background/50 backdrop-blur-sm rounded-full p-2"
-          aria-label="Rolar para produtos"
-        >
-          <ArrowDown size={32} />
-        </button>
       </div>
     </section>
   );
