@@ -5,7 +5,7 @@ const products = [
     name: "Buquê de Rosas Brancas",
     category: "buques",
     price: 89.90,
-    image: "../assets/products/buque-branco.jpeg",
+    image: "assets/products/buque-branco.jpeg",
     badge: "Mais Vendido"
   },
   {
@@ -13,7 +13,7 @@ const products = [
     name: "Buquê Colorido Primavera",
     category: "buques",
     price: 129.90,
-    image: "../assets/products/buque-colorido.jpeg",
+    image: "assets/products/buque-colorido.jpeg",
     badge: null
   },
   {
@@ -21,7 +21,7 @@ const products = [
     name: "Buquê de Rosas Pink",
     category: "buques",
     price: 119.90,
-    image: "../assets/products/buque-rosas-pink.jpeg",
+    image: "assets/products/buque-rosas-pink.jpeg",
     badge: "Novidade"
   },
   {
@@ -29,7 +29,7 @@ const products = [
     name: "Buquê Rosas com Urso",
     category: "buques",
     price: 159.90,
-    image: "../assets/products/buque-rosas-urso.jpeg",
+    image: "assets/products/buque-rosas-urso.jpeg",
     badge: null
   },
   {
@@ -37,7 +37,7 @@ const products = [
     name: "Cesta com Urso de Pelúcia",
     category: "cestas",
     price: 189.90,
-    image: "../assets/products/cesta-urso.jpeg",
+    image: "assets/products/cesta-urso.jpeg",
     badge: "Presente Especial"
   },
   {
@@ -45,7 +45,7 @@ const products = [
     name: "Ferrero Rocher com Flores",
     category: "cestas",
     price: 249.90,
-    image: "../assets/products/ferrero-flores.jpeg",
+    image: "assets/products/ferrero-flores.jpeg",
     badge: "Premium"
   },
   {
