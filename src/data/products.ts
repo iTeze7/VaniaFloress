@@ -1,9 +1,12 @@
-import cestaUrso from '@/assets/products/cesta-urso.jpeg';
-import buqueRosasUrso from '@/assets/products/buque-rosas-urso.jpeg';
-import buqueRosasPink from '@/assets/products/buque-rosas-pink.jpeg';
-import ferreroFlores from '@/assets/products/ferrero-flores.jpeg';
-import buqueBranco from '@/assets/products/buque-branco.jpeg';
-import buqueColorido from '@/assets/products/buque-colorido.jpeg';
+import buqueRaioLuz from '@/assets/products/buque-raio-luz.jpeg';
+import ramalheteJornal from '@/assets/products/ramalhete-jornal.jpeg';
+import ramalheteGirassol from '@/assets/products/ramalhete-girassol.jpeg';
+import ramalheteKraftPink from '@/assets/products/ramalhete-kraft-pink.jpeg';
+import ramalheteRosasGirassol from '@/assets/products/ramalhete-rosas-girassol.jpeg';
+import buqueFerrero from '@/assets/products/buque-ferrero.jpeg';
+import buque12Rosas from '@/assets/products/buque-12-rosas.jpeg';
+import botaoGourmet from '@/assets/products/botao-gourmet.jpeg';
+import girassolGourmet from '@/assets/products/girassol-gourmet.jpeg';
 
 export interface Product {
   id: number;
@@ -12,7 +15,6 @@ export interface Product {
   price: number;
   image: string;
   category: 'flores' | 'cestas' | 'presentes';
-  // Novos campos
   dimensions: {
     height: string;
     width: string;
@@ -26,37 +28,38 @@ export interface Product {
 export const products: Product[] = [
   {
     id: 1,
-    name: 'Cesta Amor Completo',
-    description: 'Cesta romântica com urso de pelúcia, chocolates variados e laço decorativo vermelho. Perfeita para demonstrar todo o seu carinho em datas especiais.',
-    price: 189.90,
-    image: cestaUrso,
-    category: 'cestas',
-    dimensions: {
-      height: '35 cm',
-      width: '30 cm',
-      packaging: 'Cesta de vime com laço'
-    },
-    colors: ['Vermelho', 'Branco'],
-    care: [
-      'Mantenha em local fresco e arejado',
-      'Chocolates: consumir em até 30 dias',
-      'Urso de pelúcia lavável à mão'
-    ],
-    validity: 'Chocolates válidos por 30 dias'
-  },
-  {
-    id: 2,
-    name: 'Buquê Paixão com Urso',
-    description: 'Rosas vermelhas naturais com mosquitinho, alstroemérias e urso de pelúcia. Um presente completo que encanta e emociona.',
-    price: 159.90,
-    image: buqueRosasUrso,
+    name: 'Buquê Raio de Luz',
+    description: 'Buquê composto por três girassóis, mix de folhagens, embalagem e laço. Transmite alegria, energia e otimismo.',
+    price: 125.00,
+    image: buqueRaioLuz,
     category: 'flores',
     dimensions: {
       height: '45 cm',
       width: '35 cm',
-      packaging: 'Papel kraft com laço de cetim'
+      packaging: 'Embalagem com laço'
     },
-    colors: ['Vermelho', 'Rosa', 'Branco'],
+    colors: ['Amarelo', 'Verde'],
+    care: [
+      'Girassóis bebem muita água',
+      'Troque a água diariamente',
+      'Corte as hastes em diagonal',
+      'Mantenha em local iluminado'
+    ],
+    validity: 'Flores frescas duram de 5 a 8 dias'
+  },
+  {
+    id: 2,
+    name: 'Ramalhete Jornal',
+    description: 'Ramalhete composto por três rosas vermelhas, mix de folhagens, embalagem estilo jornal e laço. Um presente romântico e sofisticado.',
+    price: 75.00,
+    image: ramalheteJornal,
+    category: 'flores',
+    dimensions: {
+      height: '40 cm',
+      width: '25 cm',
+      packaging: 'Papel jornal com laço preto'
+    },
+    colors: ['Vermelho', 'Branco', 'Verde'],
     care: [
       'Corte as hastes em diagonal',
       'Troque a água a cada 2 dias',
@@ -67,183 +70,17 @@ export const products: Product[] = [
   },
   {
     id: 3,
-    name: 'Buquê Rosas Encantadas',
-    description: 'Mix de rosas pink e vermelhas com alstroemérias e acabamento delicado. Ideal para expressar amor e admiração.',
-    price: 129.90,
-    image: buqueRosasPink,
-    category: 'flores',
-    dimensions: {
-      height: '40 cm',
-      width: '30 cm',
-      packaging: 'Papel crepom com fita decorativa'
-    },
-    colors: ['Pink', 'Vermelho', 'Rosa claro'],
-    care: [
-      'Corte as hastes em diagonal',
-      'Troque a água diariamente',
-      'Adicione sachê conservante se disponível',
-      'Evite correntes de ar e calor'
-    ],
-    validity: 'Flores frescas duram de 5 a 8 dias'
-  },
-  {
-    id: 4,
-    name: 'Ferrero Rocher Floral',
-    description: 'Caixa Ferrero Rocher decorada com rosa e flores naturais. Combina elegância, sabor e delicadeza em um só presente.',
-    price: 119.90,
-    image: ferreroFlores,
-    category: 'presentes',
-    dimensions: {
-      height: '20 cm',
-      width: '25 cm',
-      packaging: 'Caixa decorada com flores'
-    },
-    colors: ['Dourado', 'Rosa', 'Vermelho'],
-    care: [
-      'Mantenha em local fresco (18-22°C)',
-      'Evite exposição ao sol',
-      'Flores decorativas: borrifar água levemente'
-    ],
-    validity: 'Chocolates válidos conforme embalagem original'
-  },
-  {
-    id: 5,
-    name: 'Buquê Elegância Branca',
-    description: 'Rosas brancas com alstroemérias, mosquitinho e acabamento dourado. Transmite pureza, paz e elegância sofisticada.',
-    price: 149.90,
-    image: buqueBranco,
-    category: 'flores',
-    dimensions: {
-      height: '50 cm',
-      width: '35 cm',
-      packaging: 'Papel perolado com laço dourado'
-    },
-    colors: ['Branco', 'Creme', 'Verde folhagem'],
-    care: [
-      'Corte as hastes em diagonal antes de colocar na água',
-      'Use água filtrada ou mineral',
-      'Troque a água a cada 2 dias',
-      'Mantenha em ambiente climatizado'
-    ],
-    validity: 'Flores frescas duram de 7 a 12 dias'
-  },
-  {
-    id: 6,
-    name: 'Buquê Alegria Colorida',
-    description: 'Mix vibrante de gérberas coloridas com alstroemérias e acabamento pastel. Perfeito para alegrar qualquer ambiente.',
-    price: 139.90,
-    image: buqueColorido,
+    name: 'Ramalhete Girassol',
+    description: 'Ramalhete composto por três girassóis, mix de folhagens, embalagem kraft e laço de ráfia. Perfeito para alegrar qualquer momento.',
+    price: 98.00,
+    image: ramalheteGirassol,
     category: 'flores',
     dimensions: {
       height: '45 cm',
-      width: '40 cm',
-      packaging: 'Papel colorido com acabamento artesanal'
+      width: '30 cm',
+      packaging: 'Papel kraft com laço de ráfia'
     },
-    colors: ['Amarelo', 'Laranja', 'Pink', 'Vermelho', 'Rosa'],
-    care: [
-      'Gérberas preferem água rasa (5cm)',
-      'Apoie as hastes para não curvarem',
-      'Troque a água diariamente',
-      'Evite borrifar água nas pétalas'
-    ],
-    validity: 'Flores frescas duram de 7 a 10 dias'
-  },
-  {
-    id: 7,
-    name: 'Buquê Romântico Premium',
-    description: 'Rosas vermelhas selecionadas com gypsophila e folhagens nobres. Um clássico para momentos especiais.',
-    price: 199.90,
-    image: '/placeholder.svg',
-    category: 'flores',
-    dimensions: {
-      height: '55 cm',
-      width: '40 cm',
-      packaging: 'Papel premium com fita de cetim'
-    },
-    colors: ['Vermelho', 'Branco'],
-    care: [
-      'Corte as hastes em diagonal',
-      'Troque a água a cada 2 dias',
-      'Mantenha longe do sol direto',
-      'Retire folhas submersas'
-    ],
-    validity: 'Flores frescas duram de 8 a 12 dias'
-  },
-  {
-    id: 8,
-    name: 'Cesta Café da Manhã',
-    description: 'Cesta completa com pães, geleias, sucos e flores. Ideal para surpreender quem você ama logo cedo.',
-    price: 249.90,
-    image: '/placeholder.svg',
-    category: 'cestas',
-    dimensions: {
-      height: '40 cm',
-      width: '45 cm',
-      packaging: 'Cesta de vime com celofane'
-    },
-    colors: ['Natural', 'Vermelho'],
-    care: [
-      'Consuma os itens perecíveis em 24h',
-      'Mantenha refrigerado',
-      'Flores: siga cuidados padrão'
-    ],
-    validity: 'Itens perecíveis válidos por 24 horas'
-  },
-  {
-    id: 9,
-    name: 'Orquídea Phalaenopsis',
-    description: 'Orquídea phalaenopsis em vaso decorativo. Elegância e sofisticação para presentear ou decorar.',
-    price: 179.90,
-    image: '/placeholder.svg',
-    category: 'flores',
-    dimensions: {
-      height: '60 cm',
-      width: '25 cm',
-      packaging: 'Vaso cerâmico decorativo'
-    },
-    colors: ['Branco', 'Rosa', 'Lilás'],
-    care: [
-      'Regue uma vez por semana',
-      'Luz indireta brilhante',
-      'Evite sol direto',
-      'Não deixe água acumulada no prato'
-    ],
-    validity: 'Planta permanente com floração de 2-3 meses'
-  },
-  {
-    id: 10,
-    name: 'Box de Rosas Preservadas',
-    description: 'Rosas eternizadas em caixa luxuosa. Duram anos mantendo a beleza natural.',
-    price: 289.90,
-    image: '/placeholder.svg',
-    category: 'presentes',
-    dimensions: {
-      height: '15 cm',
-      width: '20 cm',
-      packaging: 'Caixa aveludada premium'
-    },
-    colors: ['Vermelho', 'Rosa', 'Champagne'],
-    care: [
-      'Não molhar',
-      'Evitar luz solar direta',
-      'Manter em local seco',
-      'Não tocar nas pétalas'
-    ],
-    validity: 'Rosas preservadas duram de 1 a 3 anos'
-  },
-  {
-    id: 11,
-    name: 'Buquê Girassóis',
-    description: 'Girassóis vibrantes com folhagens tropicais. Transmite alegria, energia e otimismo.',
-    price: 119.90,
-    image: '/placeholder.svg',
-    category: 'flores',
-    dimensions: {
-      height: '50 cm',
-      width: '35 cm',
-      packaging: 'Papel kraft rústico'
-    },
-    colors: ['Amarelo', 'Verde'],
+    colors: ['Amarelo', 'Verde', 'Natural'],
     care: [
       'Girassóis bebem muita água',
       'Troque a água diariamente',
@@ -253,127 +90,129 @@ export const products: Product[] = [
     validity: 'Flores frescas duram de 5 a 8 dias'
   },
   {
-    id: 12,
-    name: 'Cesta Gourmet',
-    description: 'Cesta com vinhos, queijos, chocolates finos e flores. Perfeita para celebrações especiais.',
-    price: 329.90,
-    image: '/placeholder.svg',
-    category: 'cestas',
-    dimensions: {
-      height: '45 cm',
-      width: '50 cm',
-      packaging: 'Cesta grande com laço'
-    },
-    colors: ['Dourado', 'Vermelho', 'Verde'],
-    care: [
-      'Vinho: armazenar deitado',
-      'Queijos: manter refrigerado',
-      'Chocolates: local fresco'
-    ],
-    validity: 'Verificar validade individual dos produtos'
-  },
-  {
-    id: 13,
-    name: 'Arranjo de Mesa',
-    description: 'Arranjo baixo com flores mistas para centro de mesa. Ideal para eventos e decoração.',
-    price: 149.90,
-    image: '/placeholder.svg',
+    id: 4,
+    name: 'Ramalhete Kraft Pink',
+    description: 'Ramalhete composto por três rosas pink, mix de folhagens, embalagem kraft e laço dourado. Elegante e delicado.',
+    price: 75.00,
+    image: ramalheteKraftPink,
     category: 'flores',
     dimensions: {
-      height: '20 cm',
-      width: '30 cm',
-      packaging: 'Vaso de vidro com espuma floral'
+      height: '40 cm',
+      width: '28 cm',
+      packaging: 'Papel kraft com laço dourado'
     },
-    colors: ['Variadas', 'Tons pastéis'],
+    colors: ['Pink', 'Rosa', 'Verde', 'Lilás'],
     care: [
-      'Mantenha a espuma úmida',
-      'Borrife água nas folhagens',
-      'Evite correntes de ar',
-      'Local fresco e arejado'
-    ],
-    validity: 'Flores frescas duram de 5 a 7 dias'
-  },
-  {
-    id: 14,
-    name: 'Buquê Lírios Brancos',
-    description: 'Lírios orientais brancos com folhagens nobres. Símbolo de pureza e elegância.',
-    price: 169.90,
-    image: '/placeholder.svg',
-    category: 'flores',
-    dimensions: {
-      height: '60 cm',
-      width: '35 cm',
-      packaging: 'Papel perolado com fita'
-    },
-    colors: ['Branco', 'Verde folhagem'],
-    care: [
-      'Remova os estames para não manchar',
+      'Corte as hastes em diagonal',
       'Troque a água a cada 2 dias',
-      'Corte hastes em diagonal',
-      'Ambiente fresco e ventilado'
+      'Mantenha longe da luz solar direta',
+      'Adicione sachê conservante se disponível'
     ],
     validity: 'Flores frescas duram de 7 a 10 dias'
   },
   {
-    id: 15,
-    name: 'Kit Spa Relaxante',
-    description: 'Kit com sais de banho, velas aromáticas, óleo essencial e mini buquê. Momento de autocuidado.',
-    price: 189.90,
-    image: '/placeholder.svg',
-    category: 'presentes',
-    dimensions: {
-      height: '25 cm',
-      width: '35 cm',
-      packaging: 'Caixa decorativa'
-    },
-    colors: ['Lavanda', 'Rosa', 'Branco'],
-    care: [
-      'Velas: usar em superfície plana',
-      'Sais: manter fechado',
-      'Flores: cuidados padrão'
-    ],
-    validity: 'Produtos de spa válidos por 12 meses'
-  },
-  {
-    id: 16,
-    name: 'Cesta Romântica',
-    description: 'Cesta com champagne, morangos, chocolates e rosas. O presente perfeito para o Dia dos Namorados.',
-    price: 279.90,
-    image: '/placeholder.svg',
-    category: 'cestas',
-    dimensions: {
-      height: '35 cm',
-      width: '40 cm',
-      packaging: 'Cesta com celofane e laço'
-    },
-    colors: ['Vermelho', 'Rosa', 'Dourado'],
-    care: [
-      'Champagne: servir gelado',
-      'Morangos: consumir em 24h',
-      'Chocolates: local fresco'
-    ],
-    validity: 'Itens perecíveis: consumir em 24 horas'
-  },
-  {
-    id: 17,
-    name: 'Buquê Tulipas Holandesas',
-    description: 'Tulipas importadas em cores vibrantes. Elegância europeia em suas mãos.',
-    price: 219.90,
-    image: '/placeholder.svg',
+    id: 5,
+    name: 'Ramalhete Rosas e Girassol',
+    description: 'Ramalhete composto por três rosas vermelhas, uma unidade de girassol, mix de folhagens, embalagem e laço. Combinação perfeita de amor e alegria.',
+    price: 82.00,
+    image: ramalheteRosasGirassol,
     category: 'flores',
     dimensions: {
       height: '45 cm',
       width: '30 cm',
-      packaging: 'Papel importado com acabamento fino'
+      packaging: 'Embalagem vermelha com laço dourado'
     },
-    colors: ['Rosa', 'Vermelho', 'Amarelo', 'Laranja'],
+    colors: ['Vermelho', 'Amarelo', 'Verde'],
     care: [
-      'Tulipas continuam crescendo no vaso',
-      'Use água fria',
-      'Troque água diariamente',
-      'Evite calor excessivo'
+      'Corte as hastes em diagonal',
+      'Troque a água diariamente',
+      'Mantenha longe da luz solar direta',
+      'Girassóis bebem mais água que rosas'
+    ],
+    validity: 'Flores frescas duram de 5 a 8 dias'
+  },
+  {
+    id: 6,
+    name: 'Buquê Ferrero Rocher',
+    description: 'Buquê composto por 7 rosas vermelhas, mix de folhagens, caixa de Ferrero Rocher (8 unidades), embalagem e laço. Combina flores e chocolate.',
+    price: 198.00,
+    image: buqueFerrero,
+    category: 'presentes',
+    dimensions: {
+      height: '50 cm',
+      width: '40 cm',
+      packaging: 'Embalagem celofane com laço de ráfia'
+    },
+    colors: ['Vermelho', 'Branco', 'Dourado'],
+    care: [
+      'Corte as hastes em diagonal',
+      'Troque a água a cada 2 dias',
+      'Chocolates: manter em local fresco',
+      'Mantenha longe da luz solar direta'
+    ],
+    validity: 'Flores: 7-10 dias | Chocolates: conforme embalagem'
+  },
+  {
+    id: 7,
+    name: 'Buquê 12 Rosas',
+    description: 'Buquê composto por 12 rosas vermelhas, mix de folhagens, embalagem e laço. O clássico presente para demonstrar amor.',
+    price: 198.00,
+    image: buque12Rosas,
+    category: 'flores',
+    dimensions: {
+      height: '50 cm',
+      width: '40 cm',
+      packaging: 'Papel vermelho com laço'
+    },
+    colors: ['Vermelho', 'Branco', 'Verde'],
+    care: [
+      'Corte as hastes em diagonal',
+      'Troque a água a cada 2 dias',
+      'Mantenha longe da luz solar direta',
+      'Retire folhas submersas na água'
+    ],
+    validity: 'Flores frescas duram de 7 a 12 dias'
+  },
+  {
+    id: 8,
+    name: 'Botão Gourmet',
+    description: 'Composto por um botão de rosa vermelha, gipsofila, embalagem e laço. Um presente delicado e especial.',
+    price: 75.00,
+    image: botaoGourmet,
+    category: 'presentes',
+    dimensions: {
+      height: '30 cm',
+      width: '20 cm',
+      packaging: 'Embalagem decorada com laço'
+    },
+    colors: ['Vermelho', 'Rosa', 'Dourado'],
+    care: [
+      'Mantenha em local fresco',
+      'Evite exposição ao sol',
+      'Gipsofila: não molhar diretamente'
     ],
     validity: 'Flores frescas duram de 5 a 7 dias'
+  },
+  {
+    id: 9,
+    name: 'Girassol Gourmet',
+    description: 'Composto por uma unidade de girassol, mix de folhagens, embalagem kraft e Ferrero Rocher (3 unidades). Alegria e sabor em um só presente.',
+    price: 75.00,
+    image: girassolGourmet,
+    category: 'presentes',
+    dimensions: {
+      height: '40 cm',
+      width: '25 cm',
+      packaging: 'Papel kraft com laço de ráfia'
+    },
+    colors: ['Amarelo', 'Verde', 'Dourado'],
+    care: [
+      'Girassóis bebem muita água',
+      'Troque a água diariamente',
+      'Chocolates: manter em local fresco',
+      'Mantenha em local iluminado'
+    ],
+    validity: 'Flores: 5-8 dias | Chocolates: conforme embalagem'
   },
 ];
 
