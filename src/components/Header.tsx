@@ -1,11 +1,11 @@
 import { useState, useRef, useEffect } from 'react';
-import { ShoppingBag, Menu, X, Search, User, ChevronDown, LogOut, Settings } from 'lucide-react';
+import { ShoppingBag, Menu, X, Search, User, ChevronDown, LogOut, Settings, Sparkles } from 'lucide-react';
 import logoImage from '@/assets/logo.png';
 import { useNavigate } from 'react-router-dom';
 import { useCartContext } from '@/contexts/CartContext';
 import { useAuth } from '@/contexts/AuthContext';
 import { useAdmin } from '@/hooks/useAdmin';
-import { mainCategories, flowerTypes } from '@/data/categories';
+import { mainCategories } from '@/data/categories';
 import AuthModal from './AuthModal';
 
 const Header = () => {
@@ -17,12 +17,12 @@ const Header = () => {
   const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
   const [isProfileOpen, setIsProfileOpen] = useState(false);
   const [isCategoriesOpen, setIsCategoriesOpen] = useState(false);
-  const [isFlowersOpen, setIsFlowersOpen] = useState(false);
+  const [isTurbineOpen, setIsTurbineOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
   
   const profileRef = useRef<HTMLDivElement>(null);
   const categoriesRef = useRef<HTMLDivElement>(null);
-  const flowersRef = useRef<HTMLDivElement>(null);
+  const turbineRef = useRef<HTMLDivElement>(null);
 
   // Close dropdowns when clicking outside
   useEffect(() => {
@@ -33,8 +33,8 @@ const Header = () => {
       if (categoriesRef.current && !categoriesRef.current.contains(event.target as Node)) {
         setIsCategoriesOpen(false);
       }
-      if (flowersRef.current && !flowersRef.current.contains(event.target as Node)) {
-        setIsFlowersOpen(false);
+      if (turbineRef.current && !turbineRef.current.contains(event.target as Node)) {
+        setIsTurbineOpen(false);
       }
     };
 
@@ -42,28 +42,46 @@ const Header = () => {
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, []);
 
+  // Listen for clear search events
+  useEffect(() => {
+    const handleClearSearch = () => setSearchQuery('');
+    window.addEventListener('clearSearch', handleClearSearch);
+    return () => window.removeEventListener('clearSearch', handleClearSearch);
+  }, []);
+
   const scrollToProducts = (category?: string) => {
     const element = document.getElementById('produtos');
     if (element) {
       element.scrollIntoView({ behavior: 'smooth' });
     }
-    // You could dispatch an event here to filter by category
     setIsMenuOpen(false);
     setIsCategoriesOpen(false);
-    setIsFlowersOpen(false);
+    setIsTurbineOpen(false);
   };
 
   const handleSearch = (e: React.FormEvent) => {
     e.preventDefault();
     if (searchQuery.trim()) {
-      // Scroll to products and trigger search
+      // Dispatch search event to ProductGrid
+      window.dispatchEvent(new CustomEvent('searchProducts', { detail: searchQuery }));
+      // Scroll to products
       const element = document.getElementById('produtos');
       if (element) {
         element.scrollIntoView({ behavior: 'smooth' });
       }
-      // Could dispatch a search event here
     }
   };
+
+  const handleSearchChange = (value: string) => {
+    setSearchQuery(value);
+    // Real-time search as user types
+    window.dispatchEvent(new CustomEvent('searchProducts', { detail: value }));
+  };
+
+  const turbineOptions = [
+    { id: 'chocolates', name: 'Chocolates', emoji: '🍫' },
+    { id: 'ursos', name: 'Ursos de Pelúcia', emoji: '🧸' },
+  ];
 
   const handleLogout = () => {
     logout();
@@ -92,7 +110,7 @@ const Header = () => {
                   type="text"
                   placeholder="Buscar produtos..."
                   value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
+                  onChange={(e) => handleSearchChange(e.target.value)}
                   className="w-full pl-10 pr-4 py-2.5 rounded-full border border-input bg-background/80 focus:outline-none focus:ring-2 focus:ring-primary/50 transition-all text-sm"
                 />
               </div>
@@ -126,26 +144,30 @@ const Header = () => {
                 )}
               </div>
 
-              {/* Flower Types Dropdown */}
-              <div ref={flowersRef} className="relative">
+              {/* Turbine seu Pedido Dropdown */}
+              <div ref={turbineRef} className="relative">
                 <button
-                  onClick={() => setIsFlowersOpen(!isFlowersOpen)}
+                  onClick={() => setIsTurbineOpen(!isTurbineOpen)}
                   className="flex items-center gap-1 px-3 py-2 rounded-lg hover:bg-accent transition-colors text-sm font-medium"
                 >
-                  Tipos de Flores
-                  <ChevronDown size={16} className={`transition-transform ${isFlowersOpen ? 'rotate-180' : ''}`} />
+                  <Sparkles size={16} className="text-primary" />
+                  Turbine seu Pedido
+                  <ChevronDown size={16} className={`transition-transform ${isTurbineOpen ? 'rotate-180' : ''}`} />
                 </button>
                 
-                {isFlowersOpen && (
+                {isTurbineOpen && (
                   <div className="absolute top-full left-0 mt-2 bg-card border border-border rounded-xl shadow-xl py-2 min-w-[180px] fade-in">
-                    {flowerTypes.map((flower) => (
+                    {turbineOptions.map((option) => (
                       <button
-                        key={flower.id}
-                        onClick={() => scrollToProducts(flower.id)}
+                        key={option.id}
+                        onClick={() => {
+                          scrollToProducts(option.id);
+                          setIsTurbineOpen(false);
+                        }}
                         className="flex items-center gap-3 w-full px-4 py-2.5 hover:bg-accent transition-colors text-left"
                       >
-                        <span>{flower.emoji}</span>
-                        <span>{flower.name}</span>
+                        <span>{option.emoji}</span>
+                        <span>{option.name}</span>
                       </button>
                     ))}
                   </div>
@@ -233,7 +255,7 @@ const Header = () => {
                     type="text"
                     placeholder="Buscar produtos..."
                     value={searchQuery}
-                    onChange={(e) => setSearchQuery(e.target.value)}
+                    onChange={(e) => handleSearchChange(e.target.value)}
                     className="w-full pl-10 pr-4 py-3 rounded-xl border border-input bg-background focus:outline-none focus:ring-2 focus:ring-primary/50"
                   />
                 </div>
@@ -256,18 +278,21 @@ const Header = () => {
                 </div>
               </div>
 
-              {/* Mobile Flower Types */}
+              {/* Mobile Turbine seu Pedido */}
               <div className="space-y-2 mt-4">
-                <p className="text-xs uppercase tracking-wider text-muted-foreground font-medium px-2">Tipos de Flores</p>
+                <p className="text-xs uppercase tracking-wider text-muted-foreground font-medium px-2 flex items-center gap-1">
+                  <Sparkles size={12} className="text-primary" />
+                  Turbine seu Pedido
+                </p>
                 <div className="flex flex-wrap gap-2">
-                  {flowerTypes.map((flower) => (
+                  {turbineOptions.map((option) => (
                     <button
-                      key={flower.id}
-                      onClick={() => scrollToProducts(flower.id)}
+                      key={option.id}
+                      onClick={() => scrollToProducts(option.id)}
                       className="flex items-center gap-2 px-3 py-2 rounded-full bg-accent/50 hover:bg-accent transition-colors text-sm"
                     >
-                      <span>{flower.emoji}</span>
-                      <span>{flower.name}</span>
+                      <span>{option.emoji}</span>
+                      <span>{option.name}</span>
                     </button>
                   ))}
                 </div>
