@@ -7,6 +7,13 @@ import buqueFerrero from '@/assets/products/buque-ferrero.jpeg';
 import buque12Rosas from '@/assets/products/buque-12-rosas.jpeg';
 import botaoGourmet from '@/assets/products/botao-gourmet.jpeg';
 import girassolGourmet from '@/assets/products/girassol-gourmet.jpeg';
+import arranjoTeAmo from '@/assets/products/arranjo-te-amo.jpeg';
+import arranjoFelizAniversario from '@/assets/products/arranjo-feliz-aniversario.jpeg';
+import buqueIsabella from '@/assets/products/buque-isabella.jpeg';
+import arranjoChaveiroUrsa from '@/assets/products/arranjo-chaveiro-ursa.jpeg';
+import arranjoGoldVermelho from '@/assets/products/arranjo-gold-vermelho.jpeg';
+import arranjoKitKat from '@/assets/products/arranjo-kit-kat.jpeg';
+import arranjoGirassol from '@/assets/products/arranjo-girassol.jpeg';
 
 export interface Product {
   id: number;
@@ -15,14 +22,8 @@ export interface Product {
   price: number;
   image: string;
   category: 'flores' | 'cestas' | 'presentes';
-  dimensions: {
-    height: string;
-    width: string;
-    packaging: string;
-  };
-  colors: string[];
+  characteristics: string[];
   care: string[];
-  validity: string;
 }
 
 export const products: Product[] = [
@@ -33,19 +34,17 @@ export const products: Product[] = [
     price: 125.00,
     image: buqueRaioLuz,
     category: 'flores',
-    dimensions: {
-      height: '45 cm',
-      width: '35 cm',
-      packaging: 'Embalagem com laço'
-    },
-    colors: ['Amarelo', 'Verde'],
+    characteristics: [
+      'Três girassóis',
+      'Mix de folhagens',
+      'Embalagem',
+      'Laço'
+    ],
     care: [
       'Girassóis bebem muita água',
       'Troque a água diariamente',
-      'Corte as hastes em diagonal',
       'Mantenha em local iluminado'
-    ],
-    validity: 'Flores frescas duram de 5 a 8 dias'
+    ]
   },
   {
     id: 2,
@@ -54,19 +53,17 @@ export const products: Product[] = [
     price: 75.00,
     image: ramalheteJornal,
     category: 'flores',
-    dimensions: {
-      height: '40 cm',
-      width: '25 cm',
-      packaging: 'Papel jornal com laço preto'
-    },
-    colors: ['Vermelho', 'Branco', 'Verde'],
+    characteristics: [
+      'Três rosas vermelhas',
+      'Mix de folhagens',
+      'Embalagem',
+      'Laço'
+    ],
     care: [
-      'Corte as hastes em diagonal',
       'Troque a água a cada 2 dias',
       'Mantenha longe da luz solar direta',
       'Retire folhas submersas na água'
-    ],
-    validity: 'Flores frescas duram de 7 a 10 dias'
+    ]
   },
   {
     id: 3,
@@ -75,19 +72,17 @@ export const products: Product[] = [
     price: 98.00,
     image: ramalheteGirassol,
     category: 'flores',
-    dimensions: {
-      height: '45 cm',
-      width: '30 cm',
-      packaging: 'Papel kraft com laço de ráfia'
-    },
-    colors: ['Amarelo', 'Verde', 'Natural'],
+    characteristics: [
+      'Três girassóis',
+      'Mix de folhagens',
+      'Embalagem kraft',
+      'Laço de ráfia'
+    ],
     care: [
       'Girassóis bebem muita água',
       'Troque a água diariamente',
-      'Corte as hastes a cada 2 dias',
       'Mantenha em local iluminado'
-    ],
-    validity: 'Flores frescas duram de 5 a 8 dias'
+    ]
   },
   {
     id: 4,
@@ -96,19 +91,17 @@ export const products: Product[] = [
     price: 75.00,
     image: ramalheteKraftPink,
     category: 'flores',
-    dimensions: {
-      height: '40 cm',
-      width: '28 cm',
-      packaging: 'Papel kraft com laço dourado'
-    },
-    colors: ['Pink', 'Rosa', 'Verde', 'Lilás'],
+    characteristics: [
+      'Três rosas pink',
+      'Mix de folhagens',
+      'Embalagem kraft',
+      'Laço'
+    ],
     care: [
-      'Corte as hastes em diagonal',
       'Troque a água a cada 2 dias',
       'Mantenha longe da luz solar direta',
       'Adicione sachê conservante se disponível'
-    ],
-    validity: 'Flores frescas duram de 7 a 10 dias'
+    ]
   },
   {
     id: 5,
@@ -117,19 +110,18 @@ export const products: Product[] = [
     price: 82.00,
     image: ramalheteRosasGirassol,
     category: 'flores',
-    dimensions: {
-      height: '45 cm',
-      width: '30 cm',
-      packaging: 'Embalagem vermelha com laço dourado'
-    },
-    colors: ['Vermelho', 'Amarelo', 'Verde'],
+    characteristics: [
+      'Três rosas vermelhas',
+      'Uma unidade de girassol',
+      'Mix de folhagens',
+      'Embalagem',
+      'Laço'
+    ],
     care: [
-      'Corte as hastes em diagonal',
       'Troque a água diariamente',
       'Mantenha longe da luz solar direta',
       'Girassóis bebem mais água que rosas'
-    ],
-    validity: 'Flores frescas duram de 5 a 8 dias'
+    ]
   },
   {
     id: 6,
@@ -138,19 +130,18 @@ export const products: Product[] = [
     price: 198.00,
     image: buqueFerrero,
     category: 'presentes',
-    dimensions: {
-      height: '50 cm',
-      width: '40 cm',
-      packaging: 'Embalagem celofane com laço de ráfia'
-    },
-    colors: ['Vermelho', 'Branco', 'Dourado'],
+    characteristics: [
+      '7 rosas vermelhas',
+      'Mix de folhagens',
+      'Caixa de Ferrero Rocher (8 unidades)',
+      'Embalagem',
+      'Laço'
+    ],
     care: [
-      'Corte as hastes em diagonal',
       'Troque a água a cada 2 dias',
       'Chocolates: manter em local fresco',
       'Mantenha longe da luz solar direta'
-    ],
-    validity: 'Flores: 7-10 dias | Chocolates: conforme embalagem'
+    ]
   },
   {
     id: 7,
@@ -159,19 +150,17 @@ export const products: Product[] = [
     price: 198.00,
     image: buque12Rosas,
     category: 'flores',
-    dimensions: {
-      height: '50 cm',
-      width: '40 cm',
-      packaging: 'Papel vermelho com laço'
-    },
-    colors: ['Vermelho', 'Branco', 'Verde'],
+    characteristics: [
+      '12 rosas vermelhas',
+      'Mix de folhagens',
+      'Embalagem',
+      'Laço'
+    ],
     care: [
-      'Corte as hastes em diagonal',
       'Troque a água a cada 2 dias',
       'Mantenha longe da luz solar direta',
       'Retire folhas submersas na água'
-    ],
-    validity: 'Flores frescas duram de 7 a 12 dias'
+    ]
   },
   {
     id: 8,
@@ -180,18 +169,17 @@ export const products: Product[] = [
     price: 75.00,
     image: botaoGourmet,
     category: 'presentes',
-    dimensions: {
-      height: '30 cm',
-      width: '20 cm',
-      packaging: 'Embalagem decorada com laço'
-    },
-    colors: ['Vermelho', 'Rosa', 'Dourado'],
+    characteristics: [
+      'Um botão de rosa vermelha',
+      'Gipsofila',
+      'Embalagem',
+      'Laço'
+    ],
     care: [
       'Mantenha em local fresco',
       'Evite exposição ao sol',
       'Gipsofila: não molhar diretamente'
-    ],
-    validity: 'Flores frescas duram de 5 a 7 dias'
+    ]
   },
   {
     id: 9,
@@ -200,19 +188,158 @@ export const products: Product[] = [
     price: 75.00,
     image: girassolGourmet,
     category: 'presentes',
-    dimensions: {
-      height: '40 cm',
-      width: '25 cm',
-      packaging: 'Papel kraft com laço de ráfia'
-    },
-    colors: ['Amarelo', 'Verde', 'Dourado'],
+    characteristics: [
+      'Uma unidade de girassol',
+      'Mix de folhagens',
+      'Embalagem',
+      'Ferrero Rocher (3 unidades)'
+    ],
     care: [
       'Girassóis bebem muita água',
       'Troque a água diariamente',
       'Chocolates: manter em local fresco',
       'Mantenha em local iluminado'
+    ]
+  },
+  {
+    id: 10,
+    name: 'Arranjo Te Amo',
+    description: 'Arranjo composto por três rosas vermelhas, mix de folhagens, placa temática, embalagem e laço. Perfeito para declarar seu amor.',
+    price: 69.00,
+    image: arranjoTeAmo,
+    category: 'flores',
+    characteristics: [
+      'Três rosas vermelhas',
+      'Mix de folhagens',
+      'Placa temática',
+      'Embalagem',
+      'Laço'
     ],
-    validity: 'Flores: 5-8 dias | Chocolates: conforme embalagem'
+    care: [
+      'Troque a água a cada 2 dias',
+      'Mantenha longe da luz solar direta',
+      'Retire folhas submersas na água'
+    ]
+  },
+  {
+    id: 11,
+    name: 'Arranjo Feliz Aniversário',
+    description: 'Arranjo composto por três rosas pink, mix de folhagens, placa temática, embalagem e laço. Ideal para celebrar datas especiais.',
+    price: 69.00,
+    image: arranjoFelizAniversario,
+    category: 'flores',
+    characteristics: [
+      'Três rosas pink',
+      'Mix de folhagens',
+      'Placa temática',
+      'Embalagem',
+      'Laço'
+    ],
+    care: [
+      'Troque a água a cada 2 dias',
+      'Mantenha longe da luz solar direta',
+      'Retire folhas submersas na água'
+    ]
+  },
+  {
+    id: 12,
+    name: 'Buquê Isabella',
+    description: 'Buquê composto por mix de Alstroemeria, mix de folhagens, embalagem bem elaborada e laço. Colorido e sofisticado.',
+    price: 98.00,
+    image: buqueIsabella,
+    category: 'flores',
+    characteristics: [
+      'Mix de Alstroemeria',
+      'Mix de folhagens',
+      'Embalagem bem elaborada',
+      'Laço'
+    ],
+    care: [
+      'Troque a água a cada 2 dias',
+      'Mantenha longe da luz solar direta',
+      'Alstroemérias são flores resistentes'
+    ]
+  },
+  {
+    id: 13,
+    name: 'Arranjo Chaveiro Ursa',
+    description: 'Arranjo composto por duas rosas pink, mix de folhagens, chaveiro ursa, embalagem e laço. Um presente encantador.',
+    price: 69.00,
+    image: arranjoChaveiroUrsa,
+    category: 'presentes',
+    characteristics: [
+      'Duas rosas pink',
+      'Mix de folhagens',
+      'Chaveiro ursa',
+      'Embalagem',
+      'Laço'
+    ],
+    care: [
+      'Troque a água a cada 2 dias',
+      'Mantenha longe da luz solar direta',
+      'Chaveiro: guardar em local seco'
+    ]
+  },
+  {
+    id: 14,
+    name: 'Arranjo Gold Vermelho',
+    description: 'Arranjo composto por uma rosa vermelha, mix de folhagens, caixa de Ferrero Rocher (8 unidades), embalagem e laço. Elegância e sabor.',
+    price: 75.00,
+    image: arranjoGoldVermelho,
+    category: 'presentes',
+    characteristics: [
+      'Uma unidade de rosa vermelha',
+      'Mix de folhagens',
+      'Caixa de Ferrero Rocher (8 unidades)',
+      'Embalagem',
+      'Laço'
+    ],
+    care: [
+      'Troque a água a cada 2 dias',
+      'Chocolates: manter em local fresco',
+      'Mantenha longe da luz solar direta'
+    ]
+  },
+  {
+    id: 15,
+    name: 'Arranjo Kit Kat',
+    description: 'Arranjo composto por duas rosas vermelhas, mix de folhagens, Kit Kat, embalagem e laço. Flores e chocolate em harmonia.',
+    price: 69.00,
+    image: arranjoKitKat,
+    category: 'presentes',
+    characteristics: [
+      'Duas rosas vermelhas',
+      'Mix de folhagens',
+      'Kit Kat',
+      'Embalagem',
+      'Laço'
+    ],
+    care: [
+      'Troque a água a cada 2 dias',
+      'Chocolates: manter em local fresco',
+      'Mantenha longe da luz solar direta'
+    ]
+  },
+  {
+    id: 16,
+    name: 'Arranjo de Girassol',
+    description: 'Arranjo composto por uma unidade de girassol, mix de folhagens, Ferrero Rocher (3 unidades), embalagem e laço. Alegria e doçura.',
+    price: 75.00,
+    image: arranjoGirassol,
+    category: 'presentes',
+    characteristics: [
+      'Uma unidade de girassol',
+      'Mix de folhagens',
+      'Ferrero Rocher (3 unidades)',
+      'Embalagem',
+      'Laço'
+    ],
+    care: [
+      'Girassóis bebem muita água',
+      'Troque a água diariamente',
+      'Chocolates: manter em local fresco',
+      'Mantenha em local iluminado'
+    ]
   },
 ];
 

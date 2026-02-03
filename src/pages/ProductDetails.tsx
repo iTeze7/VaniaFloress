@@ -1,5 +1,5 @@
 import { useParams, useNavigate } from 'react-router-dom';
-import { ArrowLeft, ShoppingBag, Ruler, Palette, Heart, Clock, Check } from 'lucide-react';
+import { ArrowLeft, ShoppingBag, Heart, Check, Package } from 'lucide-react';
 import { getProductById } from '@/data/products';
 import { useCartContext } from '@/contexts/CartContext';
 import Header from '@/components/Header';
@@ -102,53 +102,20 @@ const ProductDetails = () => {
                 {formatPrice(product.price)}
               </div>
 
-              {/* Dimensions */}
+              {/* Characteristics */}
               <div className="bg-muted/50 rounded-xl p-5 space-y-3">
                 <div className="flex items-center gap-2 text-lg font-semibold">
-                  <Ruler className="text-primary" size={20} />
-                  Dimensões
+                  <Package className="text-primary" size={20} />
+                  Composto por
                 </div>
-                <div className="grid grid-cols-3 gap-4 text-sm">
-                  <div>
-                    <span className="text-muted-foreground block">Altura</span>
-                    <span className="font-medium">{product.dimensions.height}</span>
-                  </div>
-                  <div>
-                    <span className="text-muted-foreground block">Largura</span>
-                    <span className="font-medium">{product.dimensions.width}</span>
-                  </div>
-                  <div>
-                    <span className="text-muted-foreground block">Embalagem</span>
-                    <span className="font-medium">{product.dimensions.packaging}</span>
-                  </div>
-                </div>
-              </div>
-
-              {/* Colors */}
-              <div className="space-y-3">
-                <div className="flex items-center gap-2 text-lg font-semibold">
-                  <Palette className="text-primary" size={20} />
-                  Cores disponíveis
-                </div>
-                <div className="flex flex-wrap gap-2">
-                  {product.colors.map((color) => (
-                    <span
-                      key={color}
-                      className="px-3 py-1.5 bg-accent text-accent-foreground rounded-full text-sm font-medium"
-                    >
-                      {color}
-                    </span>
+                <ul className="space-y-2">
+                  {product.characteristics.map((item, index) => (
+                    <li key={index} className="flex items-start gap-3">
+                      <Check className="text-primary mt-0.5 shrink-0" size={18} />
+                      <span>{item}</span>
+                    </li>
                   ))}
-                </div>
-              </div>
-
-              {/* Validity */}
-              <div className="flex items-start gap-3 p-4 bg-primary/10 rounded-xl">
-                <Clock className="text-primary mt-0.5" size={20} />
-                <div>
-                  <span className="font-semibold block">Prazo de validade</span>
-                  <span className="text-muted-foreground">{product.validity}</span>
-                </div>
+                </ul>
               </div>
 
               {/* Add to cart button */}
