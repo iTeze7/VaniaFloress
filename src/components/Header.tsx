@@ -1,5 +1,6 @@
 import { useState, useRef, useEffect } from 'react';
 import { ShoppingBag, Menu, X, Search, User, ChevronDown, LogOut, Settings } from 'lucide-react';
+import logoImage from '@/assets/logo.png';
 import { useNavigate } from 'react-router-dom';
 import { useCartContext } from '@/contexts/CartContext';
 import { useAuth } from '@/contexts/AuthContext';
@@ -75,11 +76,12 @@ const Header = () => {
         <div className="container mx-auto px-4">
           <div className="flex items-center justify-between h-20 gap-4">
             {/* Logo */}
-            <a href="/" className="flex items-center gap-2 shrink-0">
-              <span className="text-3xl">🌸</span>
-              <h1 className="text-xl md:text-2xl font-serif font-bold text-primary">
-                Vânia Flores
-              </h1>
+            <a href="/" className="shrink-0">
+              <img 
+                src={logoImage} 
+                alt="Vânia Flores - Flores e Cestas" 
+                className="h-14 md:h-16 w-auto"
+              />
             </a>
 
             {/* Search Bar - Desktop */}
