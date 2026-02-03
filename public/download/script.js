@@ -1,100 +1,105 @@
+// =============================================
+// VÂNIA FLORES - JAVASCRIPT
+// E-commerce Floricultura
+// =============================================
+
 // ===== DADOS DOS PRODUTOS =====
 const products = [
   {
     id: 1,
-    name: "Buquê de Rosas Brancas",
-    category: "buques",
-    price: 89.90,
-    image: "assets/products/buque-branco.jpeg",
-    badge: "Mais Vendido"
+    name: 'Cesta Amor Completo',
+    description: 'Cesta romântica com urso de pelúcia, chocolates variados e laço decorativo vermelho. Perfeita para demonstrar todo o seu carinho em datas especiais.',
+    price: 189.90,
+    image: 'assets/products/cesta-urso.jpeg',
+    category: 'cestas'
   },
   {
     id: 2,
-    name: "Buquê Colorido Primavera",
-    category: "buques",
-    price: 129.90,
-    image: "assets/products/buque-colorido.jpeg",
-    badge: null
+    name: 'Buquê Paixão com Urso',
+    description: 'Rosas vermelhas naturais com mosquitinho, alstroemérias e urso de pelúcia. Um presente completo que encanta e emociona.',
+    price: 159.90,
+    image: 'assets/products/buque-rosas-urso.jpeg',
+    category: 'flores'
   },
   {
     id: 3,
-    name: "Buquê de Rosas Pink",
-    category: "buques",
-    price: 119.90,
-    image: "assets/products/buque-rosas-pink.jpeg",
-    badge: "Novidade"
+    name: 'Buquê Rosas Encantadas',
+    description: 'Mix de rosas pink e vermelhas com alstroemérias e acabamento delicado. Ideal para expressar amor e admiração.',
+    price: 129.90,
+    image: 'assets/products/buque-rosas-pink.jpeg',
+    category: 'flores'
   },
   {
     id: 4,
-    name: "Buquê Rosas com Urso",
-    category: "buques",
-    price: 159.90,
-    image: "assets/products/buque-rosas-urso.jpeg",
-    badge: null
+    name: 'Ferrero Rocher Floral',
+    description: 'Caixa Ferrero Rocher decorada com rosa e flores naturais. Combina elegância, sabor e delicadeza em um só presente.',
+    price: 119.90,
+    image: 'assets/products/ferrero-flores.jpeg',
+    category: 'presentes'
   },
   {
     id: 5,
-    name: "Cesta com Urso de Pelúcia",
-    category: "cestas",
-    price: 189.90,
-    image: "assets/products/cesta-urso.jpeg",
-    badge: "Presente Especial"
+    name: 'Buquê Elegância Branca',
+    description: 'Rosas brancas com alstroemérias, mosquitinho e acabamento dourado. Transmite pureza, paz e elegância sofisticada.',
+    price: 149.90,
+    image: 'assets/products/buque-branco.jpeg',
+    category: 'flores'
   },
   {
     id: 6,
-    name: "Ferrero Rocher com Flores",
-    category: "cestas",
-    price: 249.90,
-    image: "assets/products/ferrero-flores.jpeg",
-    badge: "Premium"
+    name: 'Buquê Alegria Colorida',
+    description: 'Mix vibrante de gérberas coloridas com alstroemérias e acabamento pastel. Perfeito para alegrar qualquer ambiente.',
+    price: 139.90,
+    image: 'assets/products/buque-colorido.jpeg',
+    category: 'flores'
   },
   {
     id: 7,
-    name: "Cesta Café da Manhã Luxo",
-    category: "cestas",
-    price: 299.90,
-    image: null,
-    badge: "Luxo"
+    name: 'Buquê Romântico Premium',
+    description: 'Rosas vermelhas selecionadas com gypsophila e folhagens nobres. Um clássico para momentos especiais.',
+    price: 199.90,
+    image: 'https://images.unsplash.com/photo-1494972308805-463bc619d34e?w=400&h=400&fit=crop',
+    category: 'flores'
   },
   {
     id: 8,
-    name: "Orquídea Phalaenopsis Branca",
-    category: "arranjos",
-    price: 179.90,
-    image: null,
-    badge: "Elegante"
+    name: 'Cesta Café da Manhã',
+    description: 'Cesta completa com pães, geleias, sucos e flores. Ideal para surpreender quem você ama logo cedo.',
+    price: 249.90,
+    image: 'https://images.unsplash.com/photo-1556742049-0cfed4f6a45d?w=400&h=400&fit=crop',
+    category: 'cestas'
   },
   {
     id: 9,
-    name: "Arranjo de Girassóis",
-    category: "arranjos",
-    price: 99.90,
-    image: null,
-    badge: null
+    name: 'Orquídea Phalaenopsis',
+    description: 'Orquídea phalaenopsis em vaso decorativo. Elegância e sofisticação para presentear ou decorar.',
+    price: 179.90,
+    image: 'https://images.unsplash.com/photo-1566873535350-a3f5d4a804b7?w=400&h=400&fit=crop',
+    category: 'flores'
   },
   {
     id: 10,
-    name: "Buquê Romântico 50 Rosas",
-    category: "buques",
-    price: 349.90,
-    image: null,
-    badge: "Premium"
+    name: 'Box de Rosas Preservadas',
+    description: 'Rosas eternizadas em caixa luxuosa. Duram anos mantendo a beleza natural.',
+    price: 289.90,
+    image: 'https://images.unsplash.com/photo-1518709268805-4e9042af9f23?w=400&h=400&fit=crop',
+    category: 'presentes'
   },
   {
     id: 11,
-    name: "Cesta Gourmet Premium",
-    category: "cestas",
-    price: 399.90,
-    image: null,
-    badge: "Exclusivo"
+    name: 'Buquê Girassóis',
+    description: 'Girassóis vibrantes com folhagens tropicais. Transmite alegria, energia e otimismo.',
+    price: 119.90,
+    image: 'https://images.unsplash.com/photo-1551731409-43eb3e517a1a?w=400&h=400&fit=crop',
+    category: 'flores'
   },
   {
     id: 12,
-    name: "Arranjo Mix Tropical",
-    category: "arranjos",
-    price: 139.90,
-    image: null,
-    badge: null
+    name: 'Cesta Gourmet',
+    description: 'Cesta com vinhos, queijos, chocolates finos e flores. Perfeita para celebrações especiais.',
+    price: 329.90,
+    image: 'https://images.unsplash.com/photo-1513558161293-cdaf765ed2fd?w=400&h=400&fit=crop',
+    category: 'cestas'
   }
 ];
 
@@ -116,18 +121,6 @@ const productsGrid = document.getElementById('productsGrid');
 const filterBtns = document.querySelectorAll('.filter-btn');
 const faqItems = document.querySelectorAll('.faq-item');
 const startShopping = document.getElementById('startShopping');
-
-// ===== PROMO BANNER CAROUSEL =====
-let currentSlide = 0;
-const promoSlides = document.querySelectorAll('.promo-slide');
-
-function rotatePromo() {
-  promoSlides[currentSlide].classList.remove('active');
-  currentSlide = (currentSlide + 1) % promoSlides.length;
-  promoSlides[currentSlide].classList.add('active');
-}
-
-setInterval(rotatePromo, 4000);
 
 // ===== MENU MOBILE =====
 menuToggle.addEventListener('click', () => {
@@ -157,6 +150,13 @@ function updateCartBadge() {
   cartBadge.textContent = total;
 }
 
+function formatPrice(price) {
+  return price.toLocaleString('pt-BR', {
+    style: 'currency',
+    currency: 'BRL'
+  });
+}
+
 function updateCartUI() {
   if (cart.length === 0) {
     cartItems.innerHTML = `
@@ -171,13 +171,13 @@ function updateCartUI() {
     cartItems.innerHTML = cart.map(item => `
       <div class="cart-item">
         <div class="cart-item-image">
-          <img src="${item.image || 'https://via.placeholder.com/80x80?text=Foto'}" alt="${item.name}">
+          <img src="${item.image}" alt="${item.name}">
         </div>
         <div class="cart-item-info">
           <div class="cart-item-name">${item.name}</div>
-          <div class="cart-item-price">R$ ${item.price.toFixed(2).replace('.', ',')}</div>
+          <div class="cart-item-price">${formatPrice(item.price)}</div>
           <div class="cart-item-qty">
-            <button class="qty-btn" onclick="updateQuantity(${item.id}, -1)">-</button>
+            <button class="qty-btn" onclick="updateQuantity(${item.id}, -1)">−</button>
             <span>${item.quantity}</span>
             <button class="qty-btn" onclick="updateQuantity(${item.id}, 1)">+</button>
           </div>
@@ -186,13 +186,13 @@ function updateCartUI() {
     `).join('');
     
     const total = cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
-    cartTotal.textContent = `R$ ${total.toFixed(2).replace('.', ',')}`;
+    cartTotal.textContent = formatPrice(total);
     cartFooter.style.display = 'block';
   }
   updateCartBadge();
 }
 
-function addToCart(productId) {
+function addToCart(productId, button) {
   const product = products.find(p => p.id === productId);
   if (!product) return;
   
@@ -202,6 +202,21 @@ function addToCart(productId) {
   } else {
     cart.push({ ...product, quantity: 1 });
   }
+  
+  // Animate button
+  button.classList.add('added');
+  button.innerHTML = `
+    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+    Adicionado
+  `;
+  
+  setTimeout(() => {
+    button.classList.remove('added');
+    button.innerHTML = `
+      <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M12 5v14"/></svg>
+      Adicionar
+    `;
+  }, 1500);
   
   updateCartUI();
   openCart();
@@ -220,32 +235,47 @@ function updateQuantity(productId, delta) {
 }
 
 // ===== RENDERIZAR PRODUTOS =====
-function renderProducts(filter = 'all') {
-  const filtered = filter === 'all' 
+function renderProducts(filter = 'todos') {
+  const filtered = filter === 'todos' 
     ? products 
     : products.filter(p => p.category === filter);
   
   productsGrid.innerHTML = filtered.map((product, index) => `
-    <div class="product-card" style="animation-delay: ${index * 0.1}s">
+    <article class="product-card" style="animation-delay: ${index * 0.1}s">
       <div class="product-image">
-        <img src="${product.image || 'https://via.placeholder.com/400x300?text=Foto+em+breve'}" alt="${product.name}">
-        ${product.badge ? `<span class="product-badge">${product.badge}</span>` : ''}
+        <img src="${product.image}" alt="${product.name}" loading="lazy">
+        <span class="product-badge">
+          ${product.category === 'flores' ? '🌸 Flores' : ''}
+          ${product.category === 'cestas' ? '🎁 Cestas' : ''}
+          ${product.category === 'presentes' ? '🎀 Presentes' : ''}
+        </span>
+        <div class="product-overlay">
+          <span>
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+            Ver detalhes
+          </span>
+        </div>
       </div>
       <div class="product-info">
-        <p class="product-category">${product.category}</p>
         <h3 class="product-name">${product.name}</h3>
-        <p class="product-price">R$ ${product.price.toFixed(2).replace('.', ',')}</p>
-        <div class="product-actions">
-          <button class="btn-primary" onclick="addToCart(${product.id})">
+        <p class="product-description">${product.description}</p>
+        <div class="product-footer">
+          <span class="product-price">${formatPrice(product.price)}</span>
+          <button class="add-to-cart" onclick="event.stopPropagation(); addToCart(${product.id}, this)">
+            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M12 5v14"/></svg>
             Adicionar
-          </button>
-          <button class="icon-btn" title="Ver detalhes">
-            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
           </button>
         </div>
       </div>
-    </div>
+    </article>
   `).join('');
+  
+  // Trigger animation
+  setTimeout(() => {
+    document.querySelectorAll('.product-card').forEach((card, index) => {
+      setTimeout(() => card.classList.add('visible'), index * 100);
+    });
+  }, 100);
 }
 
 // ===== FILTROS DE CATEGORIA =====
@@ -269,12 +299,6 @@ faqItems.forEach(item => {
   });
 });
 
-// ===== INICIALIZAÇÃO =====
-document.addEventListener('DOMContentLoaded', () => {
-  renderProducts();
-  updateCartUI();
-});
-
 // ===== SCROLL SUAVE PARA LINKS =====
 document.querySelectorAll('a[href^="#"]').forEach(anchor => {
   anchor.addEventListener('click', function(e) {
@@ -285,4 +309,10 @@ document.querySelectorAll('a[href^="#"]').forEach(anchor => {
       mobileMenu.classList.remove('active');
     }
   });
+});
+
+// ===== INICIALIZAÇÃO =====
+document.addEventListener('DOMContentLoaded', () => {
+  renderProducts();
+  updateCartUI();
 });
