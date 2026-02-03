@@ -161,7 +161,7 @@ const Header = () => {
                       <button
                         key={option.id}
                         onClick={() => {
-                          scrollToProducts(option.id);
+                          navigate(`/turbine-seu-pedido?categoria=${option.id}`);
                           setIsTurbineOpen(false);
                         }}
                         className="flex items-center gap-3 w-full px-4 py-2.5 hover:bg-accent transition-colors text-left"
@@ -288,7 +288,10 @@ const Header = () => {
                   {turbineOptions.map((option) => (
                     <button
                       key={option.id}
-                      onClick={() => scrollToProducts(option.id)}
+                      onClick={() => {
+                        navigate(`/turbine-seu-pedido?categoria=${option.id}`);
+                        setIsMenuOpen(false);
+                      }}
                       className="flex items-center gap-2 px-3 py-2 rounded-full bg-accent/50 hover:bg-accent transition-colors text-sm"
                     >
                       <span>{option.emoji}</span>

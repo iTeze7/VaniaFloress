@@ -21,7 +21,7 @@ export interface Product {
   description: string;
   price: number;
   image: string;
-  category: 'flores' | 'cestas' | 'presentes';
+  category: 'flores' | 'cestas' | 'arranjos';
   characteristics: string[];
   care: string[];
 }
@@ -129,7 +129,7 @@ export const products: Product[] = [
     description: 'Buquê composto por 7 rosas vermelhas, mix de folhagens, caixa de Ferrero Rocher (8 unidades), embalagem e laço. Combina flores e chocolate.',
     price: 198.00,
     image: buqueFerrero,
-    category: 'presentes',
+    category: 'flores',
     characteristics: [
       '7 rosas vermelhas',
       'Mix de folhagens',
@@ -168,7 +168,7 @@ export const products: Product[] = [
     description: 'Composto por um botão de rosa vermelha, gipsofila, embalagem e laço. Um presente delicado e especial.',
     price: 75.00,
     image: botaoGourmet,
-    category: 'presentes',
+    category: 'arranjos',
     characteristics: [
       'Um botão de rosa vermelha',
       'Gipsofila',
@@ -187,7 +187,7 @@ export const products: Product[] = [
     description: 'Composto por uma unidade de girassol, mix de folhagens, embalagem kraft e Ferrero Rocher (3 unidades). Alegria e sabor em um só presente.',
     price: 75.00,
     image: girassolGourmet,
-    category: 'presentes',
+    category: 'arranjos',
     characteristics: [
       'Uma unidade de girassol',
       'Mix de folhagens',
@@ -266,7 +266,7 @@ export const products: Product[] = [
     description: 'Arranjo composto por duas rosas pink, mix de folhagens, chaveiro ursa, embalagem e laço. Um presente encantador.',
     price: 69.00,
     image: arranjoChaveiroUrsa,
-    category: 'presentes',
+    category: 'arranjos',
     characteristics: [
       'Duas rosas pink',
       'Mix de folhagens',
@@ -286,7 +286,7 @@ export const products: Product[] = [
     description: 'Arranjo composto por uma rosa vermelha, mix de folhagens, caixa de Ferrero Rocher (8 unidades), embalagem e laço. Elegância e sabor.',
     price: 75.00,
     image: arranjoGoldVermelho,
-    category: 'presentes',
+    category: 'arranjos',
     characteristics: [
       'Uma unidade de rosa vermelha',
       'Mix de folhagens',
@@ -306,7 +306,7 @@ export const products: Product[] = [
     description: 'Arranjo composto por duas rosas vermelhas, mix de folhagens, Kit Kat, embalagem e laço. Flores e chocolate em harmonia.',
     price: 69.00,
     image: arranjoKitKat,
-    category: 'presentes',
+    category: 'arranjos',
     characteristics: [
       'Duas rosas vermelhas',
       'Mix de folhagens',
@@ -326,7 +326,7 @@ export const products: Product[] = [
     description: 'Arranjo composto por uma unidade de girassol, mix de folhagens, Ferrero Rocher (3 unidades), embalagem e laço. Alegria e doçura.',
     price: 75.00,
     image: arranjoGirassol,
-    category: 'presentes',
+    category: 'arranjos',
     characteristics: [
       'Uma unidade de girassol',
       'Mix de folhagens',
