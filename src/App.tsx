@@ -7,6 +7,7 @@ import { CartProvider } from "@/contexts/CartContext";
 import { AuthProvider } from "@/contexts/AuthContext";
 import Index from "./pages/Index";
 import ProductDetails from "./pages/ProductDetails";
+import TurbinePedido from "./pages/TurbinePedido";
 import NotFound from "./pages/NotFound";
 import AdminLayout from "./components/AdminLayout";
 import AdminDashboard from "./pages/admin/Dashboard";
@@ -27,6 +28,7 @@ const App = () => (
             <Routes>
               <Route path="/" element={<Index />} />
               <Route path="/produto/:id" element={<ProductDetails />} />
+              <Route path="/turbine-seu-pedido" element={<TurbinePedido />} />
               
               {/* Admin Routes */}
               <Route path="/admin" element={<AdminLayout />}>

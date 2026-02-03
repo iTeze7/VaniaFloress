@@ -81,7 +81,7 @@ const ProductCard = ({ product, index }: ProductCardProps) => {
         <span className="absolute top-4 left-4 bg-card/90 backdrop-blur-sm text-xs uppercase tracking-wider px-3 py-1 rounded-full text-muted-foreground">
           {product.category === 'flores' && '🌸 Flores'}
           {product.category === 'cestas' && '🎁 Cestas'}
-          {product.category === 'presentes' && '🎀 Presentes'}
+          {product.category === 'arranjos' && '🎀 Arranjos'}
         </span>
 
         {/* View Details Overlay */}
