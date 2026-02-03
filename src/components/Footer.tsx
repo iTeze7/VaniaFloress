@@ -1,4 +1,5 @@
 import { Instagram, Phone, MapPin, Heart } from 'lucide-react';
+import logoImage from '@/assets/logo.png';
 
 const Footer = () => {
   return (
@@ -7,12 +8,11 @@ const Footer = () => {
         <div className="grid grid-cols-1 md:grid-cols-3 gap-10 mb-12">
           {/* Brand */}
           <div>
-            <div className="flex items-center gap-2 mb-4">
-              <span className="text-3xl">🌸</span>
-              <h3 className="text-2xl font-serif font-bold text-primary">
-                Vânia Flores
-              </h3>
-            </div>
+            <img 
+              src={logoImage} 
+              alt="Vânia Flores - Flores e Cestas" 
+              className="h-16 w-auto mb-4"
+            />
             <p className="text-muted-foreground leading-relaxed">
               Transformamos momentos especiais em lembranças inesquecíveis. 
               Cada arranjo é feito com amor e dedicação.
