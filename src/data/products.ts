@@ -26,6 +26,16 @@ import cachepoCarinho from '@/assets/products/cachepo-carinho.jpeg';
 import cachepoChaveiroUrso from '@/assets/products/cachepo-chaveiro-urso.jpeg';
 import envelopeChaveiroUrso from '@/assets/products/envelope-chaveiro-urso.jpeg';
 import envelopeVoceEspecial from '@/assets/products/envelope-voce-especial.jpeg';
+// Novas cestas
+import cestaEnvelopeLove from '@/assets/products/cesta-envelope-love.jpeg';
+import cestaSejaFeliz from '@/assets/products/cesta-seja-feliz.jpeg';
+import cestaFelizAniversario from '@/assets/products/cesta-feliz-aniversario.jpeg';
+import cestaEuAmoVoce from '@/assets/products/cesta-eu-amo-voce.jpeg';
+import cestaVoceEspecialUrso from '@/assets/products/cesta-voce-especial-urso.jpeg';
+import cestaComAmor from '@/assets/products/cesta-com-amor.jpeg';
+import cestaFelicidadesGold from '@/assets/products/cesta-felicidades-gold.jpeg';
+import cestaMacaCaramelada from '@/assets/products/cesta-maca-caramelada.jpeg';
+import cestaUrsoPanda from '@/assets/products/cesta-urso-panda.jpeg';
 
 export interface Product {
   id: number;
@@ -588,6 +598,198 @@ export const products: Product[] = [
       'Manter em local fresco e seco',
       'Evitar exposição ao sol',
       'Consumir em até 30 dias'
+    ]
+  },
+  {
+    id: 28,
+    name: 'Cesta Envelope Love',
+    description: 'Embalagem estilo envelope decorada com urso de pelúcia e seleção de chocolates variados. Um presente cheio de amor.',
+    price: 124.00,
+    image: cestaEnvelopeLove,
+    category: 'cestas',
+    characteristics: [
+      'Bolacha Nestlé Milk Chocolate',
+      'Cookie',
+      'Barra de chocolate',
+      'Bombons sortidos',
+      'Chaveiro urso',
+      'Mini Passatempo'
+    ],
+    care: [
+      'Manter em local fresco e seco',
+      'Evitar exposição ao sol',
+      'Consumir em até 30 dias'
+    ]
+  },
+  {
+    id: 29,
+    name: 'Cesta Seja Feliz',
+    description: 'Cesta decorada com urso de pelúcia rosa, chocolates e placa temática. Para desejar felicidade a quem você ama.',
+    price: 166.00,
+    image: cestaSejaFeliz,
+    category: 'cestas',
+    characteristics: [
+      'Cesta decorada',
+      'Urso de pelúcia',
+      'Cookie',
+      'Barra de chocolate',
+      'Placa temática',
+      'Bombons sortidos'
+    ],
+    care: [
+      'Manter chocolates em local fresco',
+      'Evitar exposição ao sol',
+      'Pelúcia: lavar à mão se necessário'
+    ]
+  },
+  {
+    id: 30,
+    name: 'Cesta Feliz Aniversário',
+    description: 'Cesta decorada com urso de pelúcia e chocolates variados, perfeita para celebrar aniversários.',
+    price: 166.00,
+    image: cestaFelizAniversario,
+    category: 'cestas',
+    characteristics: [
+      'Cesta decorada',
+      'Urso de pelúcia',
+      'Cookie',
+      'Barra de chocolate',
+      'Placa temática',
+      'Bombons sortidos'
+    ],
+    care: [
+      'Manter chocolates em local fresco',
+      'Evitar exposição ao sol',
+      'Pelúcia: lavar à mão se necessário'
+    ]
+  },
+  {
+    id: 31,
+    name: 'Cesta Eu Amo Você',
+    description: 'Cesta decorada com urso de pelúcia segurando coração, chocolates e placa temática. Declare seu amor.',
+    price: 177.00,
+    image: cestaEuAmoVoce,
+    category: 'cestas',
+    characteristics: [
+      'Cesta decorada',
+      'Urso de pelúcia',
+      'Cookie',
+      'Barra de chocolate',
+      'Placa temática',
+      'Bombons sortidos'
+    ],
+    care: [
+      'Manter chocolates em local fresco',
+      'Evitar exposição ao sol',
+      'Pelúcia: lavar à mão se necessário'
+    ]
+  },
+  {
+    id: 32,
+    name: 'Cesta Você é Muito Especial (Urso)',
+    description: 'Cesta decorada com urso de pelúcia branco com coração, chocolates e placa temática. Um presente especial.',
+    price: 166.00,
+    image: cestaVoceEspecialUrso,
+    category: 'cestas',
+    characteristics: [
+      'Cesta decorada',
+      'Urso de pelúcia',
+      'Cookie',
+      'Barra de chocolate',
+      'Placa temática',
+      'Bombons sortidos'
+    ],
+    care: [
+      'Manter chocolates em local fresco',
+      'Evitar exposição ao sol',
+      'Pelúcia: lavar à mão se necessário'
+    ]
+  },
+  {
+    id: 33,
+    name: 'Cesta Com Amor',
+    description: 'Cesta decorada com Ferrero Rocher, chocolates variados e placa temática. Um presente sofisticado.',
+    price: 188.00,
+    image: cestaComAmor,
+    category: 'cestas',
+    characteristics: [
+      'Cesta decorada',
+      'Caixa de Ferrero Rocher (8 unidades)',
+      'Barra de chocolate',
+      'Caixa de Bis',
+      'Placa temática',
+      'Bombons sortidos'
+    ],
+    care: [
+      'Manter chocolates em local fresco',
+      'Evitar exposição ao sol',
+      'Consumir em até 30 dias'
+    ]
+  },
+  {
+    id: 34,
+    name: 'Cesta Felicidades Gold',
+    description: 'Cesta decorada com laço dourado, Ferrero Rocher e chocolates variados. Elegância para presentear.',
+    price: 188.00,
+    image: cestaFelicidadesGold,
+    category: 'cestas',
+    characteristics: [
+      'Cesta decorada',
+      'Caixa de Ferrero Rocher (8 unidades)',
+      'Barra de chocolate',
+      'Caixa de Bis',
+      'Placa temática',
+      'Bombons sortidos'
+    ],
+    care: [
+      'Manter chocolates em local fresco',
+      'Evitar exposição ao sol',
+      'Consumir em até 30 dias'
+    ]
+  },
+  {
+    id: 35,
+    name: 'Cesta Maçã Caramelada Tododia',
+    description: 'Cesta decorada com produtos de beleza da linha Tododia sabor maçã caramelada e baunilha. Perfeita para quem ama cuidados pessoais.',
+    price: 289.00,
+    image: cestaMacaCaramelada,
+    category: 'cestas',
+    characteristics: [
+      'Cesta decorada',
+      'Body splash maçã caramelada e baunilha',
+      'Caixa de sabonete maçã caramelada (5 unidades)',
+      'Toalhinha de mão',
+      'Gloss Labial maçã caramelada',
+      'Amostra hidratante Tododia',
+      'Mini balão metalizado coração'
+    ],
+    care: [
+      'Produtos de beleza: seguir instruções do fabricante',
+      'Manter em local fresco e seco',
+      'Evitar exposição ao sol'
+    ]
+  },
+  {
+    id: 36,
+    name: 'Cesta Urso Panda',
+    description: 'Cesta decorada com pelúcia urso panda com coração, chocolates Ferrero Rocher, Kit Kat, Bis e mais. Um presente irresistível.',
+    price: 286.00,
+    image: cestaUrsoPanda,
+    category: 'cestas',
+    characteristics: [
+      'Cesta decorada',
+      'Pelúcia urso panda',
+      'Cookie',
+      'Placa temática',
+      'Kit Kat',
+      'Caixa de Bis',
+      'Caixa Ferrero Rocher (4 unidades)',
+      'Bombons sortidos'
+    ],
+    care: [
+      'Manter chocolates em local fresco',
+      'Evitar exposição ao sol',
+      'Pelúcia: lavar à mão se necessário'
     ]
   },
 ];
