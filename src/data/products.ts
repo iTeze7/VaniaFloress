@@ -14,6 +14,8 @@ import arranjoChaveiroUrsa from '@/assets/products/arranjo-chaveiro-ursa.jpeg';
 import arranjoGoldVermelho from '@/assets/products/arranjo-gold-vermelho.jpeg';
 import arranjoKitKat from '@/assets/products/arranjo-kit-kat.jpeg';
 import arranjoGirassol from '@/assets/products/arranjo-girassol.jpeg';
+import buqueRosasGirassois from '@/assets/products/buque-rosas-girassois.jpeg';
+import buque20RosasPink from '@/assets/products/buque-20-rosas-pink.jpeg';
 
 export interface Product {
   id: number;
@@ -339,6 +341,45 @@ export const products: Product[] = [
       'Troque a água diariamente',
       'Chocolates: manter em local fresco',
       'Mantenha em local iluminado'
+    ]
+  },
+  {
+    id: 17,
+    name: 'Buquê Rosas e Girassóis',
+    description: 'Buquê exuberante composto por 5 girassóis, 7 rosas vermelhas, mix de folhagens, embalagem e laço. A combinação perfeita de amor e alegria.',
+    price: 280.00,
+    image: buqueRosasGirassois,
+    category: 'flores',
+    characteristics: [
+      '5 girassóis',
+      '7 rosas vermelhas',
+      'Mix de folhagens',
+      'Embalagem',
+      'Laço'
+    ],
+    care: [
+      'Troque a água diariamente',
+      'Girassóis bebem mais água que rosas',
+      'Mantenha em local iluminado mas não sob sol direto'
+    ]
+  },
+  {
+    id: 18,
+    name: 'Buquê 20 Rosas Pink',
+    description: 'Buquê luxuoso composto por 20 rosas na cor pink, mix de folhagens, embalagem e laço. Um presente grandioso para momentos especiais.',
+    price: 360.00,
+    image: buque20RosasPink,
+    category: 'flores',
+    characteristics: [
+      '20 rosas pink',
+      'Mix de folhagens',
+      'Embalagem',
+      'Laço'
+    ],
+    care: [
+      'Troque a água a cada 2 dias',
+      'Mantenha longe da luz solar direta',
+      'Retire folhas submersas na água'
     ]
   },
 ];

@@ -5,6 +5,12 @@ import peluciaSnoopy from '@/assets/products/pelucia-snoopy.jpeg';
 import peluciaEuTeAmo from '@/assets/products/pelucia-eu-te-amo.jpeg';
 import peluciaStitchAngelAzul from '@/assets/products/pelucia-stitch-angel-azul.jpeg';
 import peluciaStitchAngelRosa from '@/assets/products/pelucia-stitch-angel-rosa.jpeg';
+import peluciaSapoGigante from '@/assets/products/pelucia-sapo-gigante.jpeg';
+import chocolateFerrero8 from '@/assets/products/chocolate-ferrero-8.jpeg';
+import chocolateFerrero4 from '@/assets/products/chocolate-ferrero-4.jpeg';
+import chocolateFerrero3 from '@/assets/products/chocolate-ferrero-3.jpeg';
+import chocolateBis from '@/assets/products/chocolate-bis.jpeg';
+import chocolateKitkat from '@/assets/products/chocolate-kitkat.jpeg';
 
 export interface ExtraVariant {
   id: string;
@@ -115,6 +121,84 @@ export const extraProducts: ExtraProduct[] = [
         image: peluciaStitchAngelRosa,
         color: 'rosa'
       }
+    ]
+  },
+  {
+    id: 107,
+    name: 'Pelúcia Sapo Gigante',
+    description: 'Pelúcia de sapo gigante, super fofo e abraçável. Um presente inesquecível para quem você ama.',
+    price: 680.00,
+    image: peluciaSapoGigante,
+    category: 'pelucias',
+    characteristics: [
+      'Aproximadamente 1,30m',
+      'Material super macio',
+      'Tamanho gigante ideal para abraçar'
+    ]
+  },
+  {
+    id: 201,
+    name: 'Caixa Ferrero Rocher (8 unidades)',
+    description: 'Caixa de Ferrero Rocher com 8 unidades. O chocolate perfeito para acompanhar seu presente.',
+    price: 58.00,
+    image: chocolateFerrero8,
+    category: 'chocolates',
+    characteristics: [
+      '8 unidades de Ferrero Rocher',
+      'Embalagem original',
+      'Ideal para presentear'
+    ]
+  },
+  {
+    id: 202,
+    name: 'Caixa Ferrero Rocher (4 unidades)',
+    description: 'Caixa de Ferrero Rocher com 4 unidades. Elegância e sabor em tamanho compacto.',
+    price: 38.00,
+    image: chocolateFerrero4,
+    category: 'chocolates',
+    characteristics: [
+      '4 unidades de Ferrero Rocher',
+      'Embalagem original',
+      'Perfeito para complementar'
+    ]
+  },
+  {
+    id: 203,
+    name: 'Trio Ferrero Rocher (3 unidades)',
+    description: 'Trio de Ferrero Rocher com 3 unidades. Uma doce lembrança para quem você ama.',
+    price: 24.00,
+    image: chocolateFerrero3,
+    category: 'chocolates',
+    characteristics: [
+      '3 unidades de Ferrero Rocher',
+      'Embalagem original',
+      'Opção econômica e deliciosa'
+    ]
+  },
+  {
+    id: 204,
+    name: 'Caixa de Bis',
+    description: 'Caixa de Bis, o chocolate crocante que todo mundo ama. Perfeito para acompanhar seu presente.',
+    price: 19.00,
+    image: chocolateBis,
+    category: 'chocolates',
+    characteristics: [
+      'Caixa com várias unidades',
+      'Chocolate super crocante',
+      'Ideal para compartilhar'
+    ]
+  },
+  {
+    id: 205,
+    name: 'Kit Kat',
+    description: 'Barra de Kit Kat, o chocolate wafer irresistível. Uma delícia para complementar seu presente.',
+    price: 12.00,
+    image: chocolateKitkat,
+    category: 'chocolates',
+    characteristics: [
+      'Barra individual',
+      'Chocolate com wafer crocante',
+      'Sabor clássico'
     ]
   }
 ];
