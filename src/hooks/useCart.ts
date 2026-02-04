@@ -16,6 +16,7 @@ export interface ShippingInfo {
   regionName: string;
   price: number;
   estimatedDays: string;
+  deliveryType: 'delivery' | 'pickup';
 }
 
 const CART_KEY = 'vaniaflores_cart';
@@ -28,26 +29,39 @@ export const useCart = () => {
   const [shipping, setShipping] = useState<ShippingInfo | null>(null);
   const [isSyncing, setIsSyncing] = useState(false);
 
-  // Load cart from localStorage initially
+  // Load cart from localStorage initially (only for guests)
   useEffect(() => {
-    const savedCart = localStorage.getItem(CART_KEY);
-    if (savedCart) {
-      try {
-        setItems(JSON.parse(savedCart));
-      } catch {
-        setItems([]);
+    if (!isAuthenticated) {
+      const savedCart = localStorage.getItem(CART_KEY);
+      if (savedCart) {
+        try {
+          setItems(JSON.parse(savedCart));
+        } catch {
+          setItems([]);
+        }
       }
-    }
 
-    const savedShipping = localStorage.getItem(SHIPPING_KEY);
-    if (savedShipping) {
-      try {
-        setShipping(JSON.parse(savedShipping));
-      } catch {
-        setShipping(null);
+      const savedShipping = localStorage.getItem(SHIPPING_KEY);
+      if (savedShipping) {
+        try {
+          setShipping(JSON.parse(savedShipping));
+        } catch {
+          setShipping(null);
+        }
       }
     }
-  }, []);
+  }, [isAuthenticated]);
+
+  // Clear local cart when user logs out
+  useEffect(() => {
+    if (!isAuthenticated && !user) {
+      // Clear localStorage cart when logged out
+      localStorage.removeItem(CART_KEY);
+      localStorage.removeItem(SHIPPING_KEY);
+      setItems([]);
+      setShipping(null);
+    }
+  }, [isAuthenticated, user]);
 
   // Sync cart with database when user logs in
   useEffect(() => {
