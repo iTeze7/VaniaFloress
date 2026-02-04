@@ -4,10 +4,19 @@ import { useAuth } from '@/contexts/AuthContext';
 import { useAdmin } from '@/hooks/useAdmin';
 import { Loader2 } from 'lucide-react';
 
+/**
+ * AdminGuard Component
+ * 
+ * SECURITY NOTE: This component provides CLIENT-SIDE route protection for UX purposes only.
+ * It prevents unauthorized users from seeing the admin UI, but does NOT provide actual security.
+ * 
+ * REAL SECURITY is enforced by Row Level Security (RLS) policies in the database.
+ * Even if an attacker bypasses this guard, they cannot access or modify admin data
+ * because RLS policies will block unauthorized operations at the database level.
+ */
 interface AdminGuardProps {
   children: ReactNode;
 }
-
 const AdminGuard = ({ children }: AdminGuardProps) => {
   const { isAuthenticated, isLoading: authLoading } = useAuth();
   const { isAdmin, isLoading: adminLoading } = useAdmin();
