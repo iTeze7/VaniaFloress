@@ -36,6 +36,14 @@ import cestaComAmor from '@/assets/products/cesta-com-amor.jpeg';
 import cestaFelicidadesGold from '@/assets/products/cesta-felicidades-gold.jpeg';
 import cestaMacaCaramelada from '@/assets/products/cesta-maca-caramelada.jpeg';
 import cestaUrsoPanda from '@/assets/products/cesta-urso-panda.jpeg';
+import cestaUrso from '@/assets/products/cesta-urso-eu-te-amo.jpeg';
+import cestaGrandeAmor from '@/assets/products/cesta-grande-amor.jpeg';
+import cestaUrsoAzul from '@/assets/products/cesta-urso-azul.jpeg';
+import cestaUrsoGold from '@/assets/products/cesta-urso-gold.jpeg';
+import cestaFerreroGold from '@/assets/products/cesta-ferrero-gold.jpeg';
+import bandejaCafeCarinho from '@/assets/products/bandeja-cafe-carinho.jpeg';
+import bandejaCafeEspecial from '@/assets/products/bandeja-cafe-especial.jpeg';
+import cestaComMuitoAmor from '@/assets/products/cesta-com-muito-amor.jpeg';
 
 export interface Product {
   id: number;
@@ -784,6 +792,195 @@ export const products: Product[] = [
       'Kit Kat',
       'Caixa de Bis',
       'Caixa Ferrero Rocher (4 unidades)',
+      'Bombons sortidos'
+    ],
+    care: [
+      'Manter chocolates em local fresco',
+      'Evitar exposição ao sol',
+      'Pelúcia: lavar à mão se necessário'
+    ]
+  },
+  {
+    id: 37,
+    name: 'Cesta Urso Eu Te Amo',
+    description: 'Cesta decorada com urso de pelúcia, mini coração "te amo", chocolates variados e balão. Um presente apaixonante.',
+    price: 372.00,
+    image: cestaUrso,
+    category: 'cestas',
+    characteristics: [
+      'Cesta decorada',
+      'Mini coração te amo',
+      'Urso de pelúcia',
+      'Caixa de bombom Lacta',
+      'Caixa de Bis',
+      'Placa temática',
+      'Mini balão de coração',
+      'Caixa de bombom Nestlé',
+      'Bombons sortidos'
+    ],
+    care: [
+      'Manter chocolates em local fresco',
+      'Evitar exposição ao sol',
+      'Pelúcia: lavar à mão se necessário'
+    ]
+  },
+  {
+    id: 38,
+    name: 'Cesta Como é Grande o Meu Amor Por Você',
+    description: 'Cesta decorada com urso de pelúcia, chocolates variados e balão de coração. Para demonstrar um amor imenso.',
+    price: 366.00,
+    image: cestaGrandeAmor,
+    category: 'cestas',
+    characteristics: [
+      'Cesta decorada',
+      'Urso de pelúcia',
+      'Caixa de bombom',
+      'Cookie',
+      'Barra de chocolate',
+      'Mini balão de coração',
+      'Tablete Bis',
+      'Bombons sortidos'
+    ],
+    care: [
+      'Manter chocolates em local fresco',
+      'Evitar exposição ao sol',
+      'Pelúcia: lavar à mão se necessário'
+    ]
+  },
+  {
+    id: 39,
+    name: 'Cesta Urso Azul',
+    description: 'Cesta decorada com urso de pelúcia azul, Ferrero Rocher e chocolates variados. Ideal para meninos ou amantes do azul.',
+    price: 325.00,
+    image: cestaUrsoAzul,
+    category: 'cestas',
+    characteristics: [
+      'Cesta decorada',
+      'Urso de pelúcia azul',
+      'Caixa de bombom Lacta',
+      'Caixa de Bis',
+      'Ferrero Rocher (4 unidades)',
+      'Caixa de bombom Nestlé',
+      'Bombons sortidos'
+    ],
+    care: [
+      'Manter chocolates em local fresco',
+      'Evitar exposição ao sol',
+      'Pelúcia: lavar à mão se necessário'
+    ]
+  },
+  {
+    id: 40,
+    name: 'Cesta Urso Gold',
+    description: 'Cesta decorada com urso de pelúcia, Ferrero Rocher (12 unidades) e chocolates finos. Sofisticação e doçura.',
+    price: 342.00,
+    image: cestaUrsoGold,
+    category: 'cestas',
+    characteristics: [
+      'Cesta decorada',
+      'Urso de pelúcia',
+      'Caixa de Ferrero Rocher (12 unidades)',
+      'Caixa de Bis',
+      'Barra de chocolate',
+      'Bombons sortidos'
+    ],
+    care: [
+      'Manter chocolates em local fresco',
+      'Evitar exposição ao sol',
+      'Pelúcia: lavar à mão se necessário'
+    ]
+  },
+  {
+    id: 41,
+    name: 'Cesta Ferrero Rocher Gold',
+    description: 'Cesta decorada com urso de pelúcia, Ferrero Rocher (12 unidades) e chocolates variados. Um presente premium.',
+    price: 289.00,
+    image: cestaFerreroGold,
+    category: 'cestas',
+    characteristics: [
+      'Cesta decorada',
+      'Urso de pelúcia',
+      'Caixa de Ferrero Rocher (12 unidades)',
+      'Caixa de Bis',
+      'Barra de chocolate',
+      'Bombons sortidos'
+    ],
+    care: [
+      'Manter chocolates em local fresco',
+      'Evitar exposição ao sol',
+      'Pelúcia: lavar à mão se necessário'
+    ]
+  },
+  {
+    id: 42,
+    name: 'Bandeja Café Com Muito Carinho',
+    description: 'Bandeja com xícara temática e seleção de produtos para café da manhã. Perfeito para surpreender com carinho.',
+    price: 179.00,
+    image: bandejaCafeCarinho,
+    category: 'cestas',
+    characteristics: [
+      'Bandeja decorada',
+      'Xícara temática',
+      'Wafer de pistache Bauducco',
+      'Snack Club Social',
+      'Cookie',
+      'Bolacha Bono',
+      'Garrafa de chá gelado',
+      'Biscoito Marilan',
+      'Sachê de chá',
+      'Club Social',
+      'Bolacha integral',
+      'Barrinha de cereal',
+      'Pacotinho torrada Lev'
+    ],
+    care: [
+      'Manter em local fresco e seco',
+      'Evitar exposição ao sol',
+      'Consumir em até 30 dias'
+    ]
+  },
+  {
+    id: 43,
+    name: 'Bandeja Café Você é Especial',
+    description: 'Bandeja com xícara temática e produtos variados para um café da manhã especial. Para quem merece o melhor.',
+    price: 179.00,
+    image: bandejaCafeEspecial,
+    category: 'cestas',
+    characteristics: [
+      'Bandeja decorada',
+      'Xícara temática',
+      'Pacote Sucrilhos',
+      'Bolacha Nesfit',
+      'Barrinha Bauducco',
+      'Pacote de torrada',
+      'Suco',
+      'Biscoito Marilan',
+      'Sachê de chá',
+      'Club Social',
+      'Bolacha Belvita',
+      'Barrinha de cereal',
+      'Achocolatado Danette',
+      'Pacotinho torrada Lev'
+    ],
+    care: [
+      'Manter em local fresco e seco',
+      'Evitar exposição ao sol',
+      'Consumir em até 30 dias'
+    ]
+  },
+  {
+    id: 44,
+    name: 'Cesta Com Muito Amor',
+    description: 'Cesta decorada com urso de pelúcia segurando coração, chocolates e placa temática. Para demonstrar seu amor.',
+    price: 177.00,
+    image: cestaComMuitoAmor,
+    category: 'cestas',
+    characteristics: [
+      'Cesta decorada',
+      'Urso de pelúcia',
+      'Cookie',
+      'Barra de chocolate',
+      'Placa temática',
       'Bombons sortidos'
     ],
     care: [
