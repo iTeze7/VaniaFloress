@@ -16,6 +16,10 @@ import arranjoKitKat from '@/assets/products/arranjo-kit-kat.jpeg';
 import arranjoGirassol from '@/assets/products/arranjo-girassol.jpeg';
 import buqueRosasGirassois from '@/assets/products/buque-rosas-girassois.jpeg';
 import buque20RosasPink from '@/assets/products/buque-20-rosas-pink.jpeg';
+import ramalheteCoreanoRosa from '@/assets/products/ramalhete-coreano-rosa.jpeg';
+import ramalheteCoreanoVermelho from '@/assets/products/ramalhete-coreano-vermelho.jpeg';
+import buque7RosasRosa from '@/assets/products/buque-7-rosas-rosa.jpeg';
+import buque7RosasVermelho from '@/assets/products/buque-7-rosas-vermelho.jpeg';
 // Cestas
 import cestaUrsoFelicidades from '@/assets/products/cesta-urso-felicidades.jpeg';
 import cestaVoceEspecial from '@/assets/products/cesta-voce-especial.jpeg';
@@ -45,6 +49,12 @@ import bandejaCafeCarinho from '@/assets/products/bandeja-cafe-carinho.jpeg';
 import bandejaCafeEspecial from '@/assets/products/bandeja-cafe-especial.jpeg';
 import cestaComMuitoAmor from '@/assets/products/cesta-com-muito-amor.jpeg';
 
+export interface ColorVariant {
+  color: string;
+  colorLabel: string;
+  image: string;
+}
+
 export interface Product {
   id: number;
   name: string;
@@ -54,6 +64,7 @@ export interface Product {
   category: 'flores' | 'cestas' | 'arranjos';
   characteristics: string[];
   care: string[];
+  colorVariants?: ColorVariant[];
 }
 
 export const products: Product[] = [
@@ -987,6 +998,53 @@ export const products: Product[] = [
       'Manter chocolates em local fresco',
       'Evitar exposição ao sol',
       'Pelúcia: lavar à mão se necessário'
+    ]
+  },
+  // Produtos com variantes de cor
+  {
+    id: 45,
+    name: 'Ramalhete Coreano',
+    description: 'Ramalhete composto por três rosas vermelhas ou pink, mix de folhagens, embalagem bem elaborada e laço. Elegância e delicadeza.',
+    price: 75.00,
+    image: ramalheteCoreanoVermelho,
+    category: 'flores',
+    characteristics: [
+      'Três rosas vermelhas ou pink',
+      'Mix de folhagens',
+      'Embalagem bem elaborada',
+      'Laço'
+    ],
+    care: [
+      'Troque a água a cada 2 dias',
+      'Mantenha longe da luz solar direta',
+      'Retire folhas submersas na água'
+    ],
+    colorVariants: [
+      { color: 'vermelho', colorLabel: 'Vermelho', image: ramalheteCoreanoVermelho },
+      { color: 'rosa', colorLabel: 'Rosa', image: ramalheteCoreanoRosa }
+    ]
+  },
+  {
+    id: 46,
+    name: 'Buquê 7 Rosas',
+    description: 'Buquê composto por 7 rosas vermelhas ou pink, mix de folhagens, embalagem e laço. Um presente clássico e romântico.',
+    price: 125.00,
+    image: buque7RosasVermelho,
+    category: 'flores',
+    characteristics: [
+      '7 rosas vermelhas ou pink',
+      'Mix de folhagens',
+      'Embalagem',
+      'Laço'
+    ],
+    care: [
+      'Troque a água a cada 2 dias',
+      'Mantenha longe da luz solar direta',
+      'Retire folhas submersas na água'
+    ],
+    colorVariants: [
+      { color: 'vermelho', colorLabel: 'Vermelho', image: buque7RosasVermelho },
+      { color: 'rosa', colorLabel: 'Rosa', image: buque7RosasRosa }
     ]
   },
 ];
