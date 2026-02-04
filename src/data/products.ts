@@ -16,6 +16,16 @@ import arranjoKitKat from '@/assets/products/arranjo-kit-kat.jpeg';
 import arranjoGirassol from '@/assets/products/arranjo-girassol.jpeg';
 import buqueRosasGirassois from '@/assets/products/buque-rosas-girassois.jpeg';
 import buque20RosasPink from '@/assets/products/buque-20-rosas-pink.jpeg';
+// Cestas
+import cestaUrsoFelicidades from '@/assets/products/cesta-urso-felicidades.jpeg';
+import cestaVoceEspecial from '@/assets/products/cesta-voce-especial.jpeg';
+import cestaFelicidades from '@/assets/products/cesta-felicidades.jpeg';
+import cestaComCarinho from '@/assets/products/cesta-com-carinho.jpeg';
+import cestaGoldBlue from '@/assets/products/cesta-gold-blue.jpeg';
+import cachepoCarinho from '@/assets/products/cachepo-carinho.jpeg';
+import cachepoChaveiroUrso from '@/assets/products/cachepo-chaveiro-urso.jpeg';
+import envelopeChaveiroUrso from '@/assets/products/envelope-chaveiro-urso.jpeg';
+import envelopeVoceEspecial from '@/assets/products/envelope-voce-especial.jpeg';
 
 export interface Product {
   id: number;
@@ -380,6 +390,204 @@ export const products: Product[] = [
       'Troque a água a cada 2 dias',
       'Mantenha longe da luz solar direta',
       'Retire folhas submersas na água'
+    ]
+  },
+  // Cestas
+  {
+    id: 19,
+    name: 'Bandeja Urso Felicidades',
+    description: 'Bandeja decorada com urso de pelúcia, chocolates variados e placa temática. Um presente completo e encantador.',
+    price: 189.00,
+    image: cestaUrsoFelicidades,
+    category: 'cestas',
+    characteristics: [
+      'Bandeja decorada',
+      'Urso de pelúcia',
+      'Milk chocolate',
+      'Barra de chocolate',
+      'Placa temática',
+      'Bombons sortidos'
+    ],
+    care: [
+      'Manter chocolates em local fresco',
+      'Evitar exposição ao sol',
+      'Consumir em até 30 dias'
+    ]
+  },
+  {
+    id: 20,
+    name: 'Cesta Você é Muito Especial',
+    description: 'Cesta decorada repleta de chocolates e guloseimas com placa temática. Perfeita para demonstrar carinho.',
+    price: 139.00,
+    image: cestaVoceEspecial,
+    category: 'cestas',
+    characteristics: [
+      'Cesta decorada',
+      'Cookie',
+      'Barra de chocolate',
+      'Caixa de Bis',
+      'Placa temática',
+      'Bombons sortidos',
+      'Tablete Bis'
+    ],
+    care: [
+      'Manter em local fresco e seco',
+      'Evitar exposição ao sol',
+      'Consumir em até 30 dias'
+    ]
+  },
+  {
+    id: 21,
+    name: 'Cesta Felicidades',
+    description: 'Cesta decorada com uma seleção de chocolates e doces para celebrar momentos especiais.',
+    price: 139.00,
+    image: cestaFelicidades,
+    category: 'cestas',
+    characteristics: [
+      'Cesta decorada',
+      'Cookie',
+      'Barra de chocolate',
+      'Caixa de Bis',
+      'Placa temática',
+      'Bombons sortidos',
+      'Tablete Bis'
+    ],
+    care: [
+      'Manter em local fresco e seco',
+      'Evitar exposição ao sol',
+      'Consumir em até 30 dias'
+    ]
+  },
+  {
+    id: 22,
+    name: 'Cesta Com Muito Carinho',
+    description: 'Cesta decorada com chocolates variados e placa temática. Uma forma carinhosa de presentear.',
+    price: 139.00,
+    image: cestaComCarinho,
+    category: 'cestas',
+    characteristics: [
+      'Cesta decorada',
+      'Cookie',
+      'Barra de chocolate',
+      'Caixa de Bis',
+      'Placa temática',
+      'Bombons sortidos',
+      'Tablete Bis'
+    ],
+    care: [
+      'Manter em local fresco e seco',
+      'Evitar exposição ao sol',
+      'Consumir em até 30 dias'
+    ]
+  },
+  {
+    id: 23,
+    name: 'Cesta Gold Blue',
+    description: 'Cesta decorada com urso de pelúcia antialérgico azul e chocolates finos. Ideal para presentear.',
+    price: 168.00,
+    image: cestaGoldBlue,
+    category: 'cestas',
+    characteristics: [
+      'Cesta decorada',
+      'Urso de pelúcia antialérgico',
+      'Cookie',
+      'Barra de chocolate',
+      'Bombons sortidos'
+    ],
+    care: [
+      'Manter chocolates em local fresco',
+      'Evitar exposição ao sol',
+      'Pelúcia: lavar à mão se necessário'
+    ]
+  },
+  {
+    id: 24,
+    name: 'Cachepô Com Carinho',
+    description: 'Cachepô decorado com placa temática e uma variedade de doces e guloseimas.',
+    price: 78.00,
+    image: cachepoCarinho,
+    category: 'cestas',
+    characteristics: [
+      'Cachepô decorado',
+      'Placa temática',
+      'Tubin sabor avelã',
+      'Sequilhos',
+      'Bolinho',
+      'Mini Passatempo',
+      'Achocolatado',
+      'Tubin sabor trufas',
+      'Bombons sortidos'
+    ],
+    care: [
+      'Manter em local fresco e seco',
+      'Evitar exposição ao sol',
+      'Consumir em até 30 dias'
+    ]
+  },
+  {
+    id: 25,
+    name: 'Cachepô Chaveiro Urso',
+    description: 'Cachepô decorado com chaveiro de urso e uma seleção de doces e guloseimas.',
+    price: 89.00,
+    image: cachepoChaveiroUrso,
+    category: 'cestas',
+    characteristics: [
+      'Cachepô decorado',
+      'Chaveiro urso',
+      'Tubin sabor avelã',
+      'Sequilhos',
+      'Bolinho',
+      'Mini Passatempo',
+      'Achocolatado',
+      'Tubin sabor trufas',
+      'Bombons sortidos'
+    ],
+    care: [
+      'Manter em local fresco e seco',
+      'Evitar exposição ao sol',
+      'Consumir em até 30 dias'
+    ]
+  },
+  {
+    id: 26,
+    name: 'Envelope Chaveiro Urso',
+    description: 'Embalagem estilo envelope com chaveiro de urso e seleção de chocolates. Presente elegante e delicioso.',
+    price: 124.00,
+    image: envelopeChaveiroUrso,
+    category: 'cestas',
+    characteristics: [
+      'Bolacha Nestlé Milk Chocolate',
+      'Cookie',
+      'Barra de chocolate',
+      'Bombons sortidos',
+      'Chaveiro urso',
+      'Mini Passatempo'
+    ],
+    care: [
+      'Manter em local fresco e seco',
+      'Evitar exposição ao sol',
+      'Consumir em até 30 dias'
+    ]
+  },
+  {
+    id: 27,
+    name: 'Envelope Você é Especial',
+    description: 'Embalagem estilo envelope com mensagem especial e variedade de chocolates. Perfeito para surpreender.',
+    price: 124.00,
+    image: envelopeVoceEspecial,
+    category: 'cestas',
+    characteristics: [
+      'Bolacha Nestlé Milk Chocolate',
+      'Cookie',
+      'Barra de chocolate',
+      'Bombons sortidos',
+      'Chaveiro urso',
+      'Mini Passatempo'
+    ],
+    care: [
+      'Manter em local fresco e seco',
+      'Evitar exposição ao sol',
+      'Consumir em até 30 dias'
     ]
   },
 ];
