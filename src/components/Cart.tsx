@@ -1,10 +1,10 @@
 import { useState } from 'react';
-import { X, Minus, Plus, Trash2, ShoppingBag, CreditCard, Truck, MapPin, AlertCircle, Check, Store, Loader2 } from 'lucide-react';
+import { X, Minus, Plus, Trash2, ShoppingBag, MessageCircle, Truck, MapPin, AlertCircle, Check, Store } from 'lucide-react';
 import { useCartContext } from '@/contexts/CartContext';
 import { calculateShipping, formatCep } from '@/utils/shipping';
 import { Input } from '@/components/ui/input';
-import { supabase } from '@/integrations/supabase/client';
-import { useToast } from '@/hooks/use-toast';
+
+const WHATSAPP_NUMBER = '5511974778870';
 
 const Cart = () => {
   const {
@@ -20,11 +20,9 @@ const Cart = () => {
     updateShipping,
   } = useCartContext();
 
-  const { toast } = useToast();
   const [cep, setCep] = useState(shipping?.cep || '');
   const [shippingError, setShippingError] = useState<string | null>(null);
   const [isCalculating, setIsCalculating] = useState(false);
-  const [isProcessing, setIsProcessing] = useState(false);
   const [deliveryType, setDeliveryType] = useState<'delivery' | 'pickup'>(shipping?.deliveryType || 'delivery');
 
   const formatPrice = (price: number) => {
@@ -86,45 +84,43 @@ const Cart = () => {
     }
   };
 
-  const handleCheckout = async () => {
-    if (!shipping) return;
-
-    setIsProcessing(true);
-    try {
-      const { data, error } = await supabase.functions.invoke('pagbank-checkout', {
-        body: {
-          items: items.map(item => ({
-            name: item.name,
-            quantity: item.quantity,
-            unit_amount: item.price,
-          })),
-          customer_name: 'Cliente',
-          customer_email: '',
-          customer_phone: '',
-          shipping_price: shipping.price,
-          delivery_type: shipping.deliveryType,
-        },
-      });
-
-      if (error) {
-        throw new Error(error.message);
-      }
-
-      if (data?.checkout_url) {
-        window.open(data.checkout_url, '_blank');
-      } else {
-        throw new Error('URL de checkout não recebida');
-      }
-    } catch (error) {
-      console.error('Checkout error:', error);
-      toast({
-        title: 'Erro no pagamento',
-        description: 'Não foi possível processar o pagamento. Tente novamente.',
-        variant: 'destructive',
-      });
-    } finally {
-      setIsProcessing(false);
+  const generateWhatsAppMessage = () => {
+    const finalTotal = deliveryType === 'pickup' ? subtotal : total;
+    
+    let message = '🌸 *PEDIDO VÂNIA FLORES*\n\n';
+    message += '━━━━━━━━━━━━━━━━━━━━\n';
+    message += '*PRODUTOS:*\n\n';
+    
+    items.forEach((item, index) => {
+      message += `${index + 1}. ${item.name}\n`;
+      message += `   Qtd: ${item.quantity} x ${formatPrice(item.price)}\n`;
+      message += `   Subtotal: ${formatPrice(item.price * item.quantity)}\n\n`;
+    });
+    
+    message += '━━━━━━━━━━━━━━━━━━━━\n';
+    message += `*Subtotal:* ${formatPrice(subtotal)}\n`;
+    
+    if (deliveryType === 'pickup') {
+      message += `*Entrega:* Retirada no local (GRÁTIS)\n`;
+    } else if (shipping) {
+      message += `*Frete (${shipping.regionName}):* ${formatPrice(shipping.price)}\n`;
+      message += `*CEP:* ${shipping.cep}\n`;
+      message += `*Prazo:* ${shipping.estimatedDays}\n`;
     }
+    
+    message += '━━━━━━━━━━━━━━━━━━━━\n';
+    message += `*💰 TOTAL: ${formatPrice(finalTotal)}*\n\n`;
+    message += '━━━━━━━━━━━━━━━━━━━━\n';
+    message += 'Olá! Gostaria de finalizar este pedido.\n';
+    message += 'Por favor, me envie o link de pagamento PagBank. 💐';
+    
+    return encodeURIComponent(message);
+  };
+
+  const handleCheckout = () => {
+    if (!shipping) return;
+    const message = generateWhatsAppMessage();
+    window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${message}`, '_blank');
   };
 
   if (!isOpen) return null;
@@ -351,20 +347,11 @@ const Cart = () => {
               {/* Actions */}
               <button
                 onClick={handleCheckout}
-                disabled={!shipping || isProcessing}
+                disabled={!shipping}
                 className="w-full btn-primary flex items-center justify-center gap-2 text-lg disabled:opacity-50 disabled:cursor-not-allowed"
               >
-                {isProcessing ? (
-                  <>
-                    <Loader2 size={20} className="animate-spin" />
-                    Processando...
-                  </>
-                ) : (
-                  <>
-                    <CreditCard size={20} />
-                    Pagar com PagBank
-                  </>
-                )}
+                <MessageCircle size={20} />
+                Finalizar via WhatsApp
               </button>
 
               {!shipping && deliveryType === 'delivery' && (
