@@ -49,7 +49,12 @@ const Header = () => {
     return () => window.removeEventListener('clearSearch', handleClearSearch);
   }, []);
 
-  const scrollToProducts = (category?: string) => {
+  const scrollToProducts = (categoryId?: string) => {
+    // Dispatch category filter event
+    if (categoryId) {
+      window.dispatchEvent(new CustomEvent('filterCategory', { detail: categoryId }));
+    }
+    
     const element = document.getElementById('produtos');
     if (element) {
       element.scrollIntoView({ behavior: 'smooth' });

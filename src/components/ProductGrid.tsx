@@ -4,10 +4,11 @@ import ProductCard from './ProductCard';
 
 type Category = 'todos' | 'flores' | 'cestas' | 'arranjos';
 
-// Custom event for search
+// Custom events for search and category filter
 declare global {
   interface WindowEventMap {
     'searchProducts': CustomEvent<string>;
+    'filterCategory': CustomEvent<string>;
   }
 }
 
@@ -31,6 +32,23 @@ const ProductGrid = () => {
 
     window.addEventListener('searchProducts', handleSearch);
     return () => window.removeEventListener('searchProducts', handleSearch);
+  }, []);
+
+  // Listen for category filter events from Header
+  useEffect(() => {
+    const handleCategoryFilter = (event: CustomEvent<string>) => {
+      const categoryMap: Record<string, Category> = {
+        buques: 'flores',
+        cestas: 'cestas',
+        arranjos: 'arranjos',
+      };
+      const mappedCategory = categoryMap[event.detail] || 'todos';
+      setActiveCategory(mappedCategory);
+      setSearchQuery(''); // Clear search when filtering by category
+    };
+
+    window.addEventListener('filterCategory', handleCategoryFilter);
+    return () => window.removeEventListener('filterCategory', handleCategoryFilter);
   }, []);
 
   const filteredProducts = products.filter(p => {
