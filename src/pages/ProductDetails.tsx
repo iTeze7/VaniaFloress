@@ -1,6 +1,7 @@
+import { useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
-import { ArrowLeft, ShoppingBag, Heart, Check, Package } from 'lucide-react';
-import { getProductById } from '@/data/products';
+import { ArrowLeft, ShoppingBag, Heart, Check, Package, ChevronLeft, ChevronRight } from 'lucide-react';
+import { getProductById, ColorVariant } from '@/data/products';
 import { useCartContext } from '@/contexts/CartContext';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
@@ -13,6 +14,10 @@ const ProductDetails = () => {
   const { addItem, openCart } = useCartContext();
 
   const product = id ? getProductById(Number(id)) : undefined;
+  
+  const [selectedColor, setSelectedColor] = useState<string>(
+    product?.colorVariants?.[0]?.color || ''
+  );
 
   if (!product) {
     return (
@@ -35,15 +40,40 @@ const ProductDetails = () => {
     );
   }
 
+  const hasColorVariants = product.colorVariants && product.colorVariants.length > 1;
+  
+  const getCurrentVariant = (): ColorVariant | undefined => {
+    return product.colorVariants?.find(v => v.color === selectedColor);
+  };
+
+  const currentImage = hasColorVariants && selectedColor 
+    ? getCurrentVariant()?.image || product.image 
+    : product.image;
+
+  const handlePrevColor = () => {
+    if (!product.colorVariants) return;
+    const currentIndex = product.colorVariants.findIndex(v => v.color === selectedColor);
+    const prevIndex = currentIndex <= 0 ? product.colorVariants.length - 1 : currentIndex - 1;
+    setSelectedColor(product.colorVariants[prevIndex].color);
+  };
+
+  const handleNextColor = () => {
+    if (!product.colorVariants) return;
+    const currentIndex = product.colorVariants.findIndex(v => v.color === selectedColor);
+    const nextIndex = currentIndex >= product.colorVariants.length - 1 ? 0 : currentIndex + 1;
+    setSelectedColor(product.colorVariants[nextIndex].color);
+  };
+
   const handleAddToCart = () => {
+    const colorLabel = hasColorVariants ? getCurrentVariant()?.colorLabel : undefined;
     addItem({
       id: product.id,
-      name: product.name,
+      name: colorLabel ? `${product.name} (${colorLabel})` : product.name,
       price: product.price,
-      image: product.image,
+      image: currentImage,
     });
     toast.success('Produto adicionado ao carrinho!', {
-      description: product.name,
+      description: colorLabel ? `${product.name} - ${colorLabel}` : product.name,
       action: {
         label: 'Ver carrinho',
         onClick: openCart,
@@ -75,12 +105,32 @@ const ProductDetails = () => {
           <div className="grid md:grid-cols-2 gap-8 lg:gap-12">
             {/* Image */}
             <div className="relative">
-              <div className="aspect-square rounded-2xl overflow-hidden bg-muted">
+              <div className="aspect-square rounded-2xl overflow-hidden bg-muted relative group">
                 <img
-                  src={product.image}
+                  src={currentImage}
                   alt={product.name}
-                  className="w-full h-full object-cover"
+                  className="w-full h-full object-cover transition-opacity duration-300"
                 />
+                
+                {/* Navigation Arrows for products with color variants */}
+                {hasColorVariants && (
+                  <>
+                    <button
+                      onClick={handlePrevColor}
+                      className="absolute left-3 top-1/2 -translate-y-1/2 w-10 h-10 bg-card/90 backdrop-blur-sm rounded-full flex items-center justify-center shadow-lg hover:bg-card transition-all hover:scale-110"
+                      aria-label="Cor anterior"
+                    >
+                      <ChevronLeft size={24} className="text-foreground" />
+                    </button>
+                    <button
+                      onClick={handleNextColor}
+                      className="absolute right-3 top-1/2 -translate-y-1/2 w-10 h-10 bg-card/90 backdrop-blur-sm rounded-full flex items-center justify-center shadow-lg hover:bg-card transition-all hover:scale-110"
+                      aria-label="Próxima cor"
+                    >
+                      <ChevronRight size={24} className="text-foreground" />
+                    </button>
+                  </>
+                )}
               </div>
               <div className="absolute top-4 left-4 bg-primary text-primary-foreground px-3 py-1 rounded-full text-sm font-medium">
                 {product.category === 'flores' ? '🌸 Flores' : product.category === 'cestas' ? '🎁 Cestas' : '🎀 Presentes'}
@@ -117,6 +167,28 @@ const ProductDetails = () => {
                   ))}
                 </ul>
               </div>
+
+              {/* Color Selector */}
+              {hasColorVariants && (
+                <div className="space-y-3">
+                  <div className="text-lg font-semibold">Escolha a cor:</div>
+                  <div className="flex gap-3">
+                    {product.colorVariants?.map((variant) => (
+                      <button
+                        key={variant.color}
+                        onClick={() => setSelectedColor(variant.color)}
+                        className={`px-4 py-2 rounded-full font-medium transition-all duration-200 ${
+                          selectedColor === variant.color
+                            ? 'bg-primary text-primary-foreground shadow-lg scale-105'
+                            : 'bg-muted text-muted-foreground hover:bg-accent hover:text-accent-foreground'
+                        }`}
+                      >
+                        {variant.colorLabel}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              )}
 
               {/* Add to cart button */}
               <button
