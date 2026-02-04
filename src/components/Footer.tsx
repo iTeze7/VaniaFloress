@@ -24,26 +24,26 @@ const Footer = () => {
             <h4 className="font-serif text-lg font-semibold mb-4">Contato</h4>
             <div className="space-y-3">
               <a 
-                href="https://wa.me/5511999999999" 
+                href="https://wa.me/5511974778870" 
                 target="_blank" 
                 rel="noopener noreferrer"
                 className="flex items-center gap-3 text-muted-foreground hover:text-primary transition-colors"
               >
                 <Phone size={18} />
-                (11) 99999-9999
+                (11) 97477-8870
               </a>
               <a 
-                href="https://instagram.com" 
+                href="https://instagram.com/vaniaflorees1" 
                 target="_blank" 
                 rel="noopener noreferrer"
                 className="flex items-center gap-3 text-muted-foreground hover:text-primary transition-colors"
               >
                 <Instagram size={18} />
-                @vaniaflores
+                @vaniaflorees1
               </a>
-              <p className="flex items-center gap-3 text-muted-foreground">
-                <MapPin size={18} />
-                São Paulo, SP
+              <p className="flex items-start gap-3 text-muted-foreground">
+                <MapPin size={18} className="mt-0.5 flex-shrink-0" />
+                <span>Rua Benedito Valadares Ribeiro, 413 - Vila Nova Cumbica - Guarulhos - SP 07224-000</span>
               </p>
             </div>
           </div>
@@ -52,9 +52,9 @@ const Footer = () => {
           <div>
             <h4 className="font-serif text-lg font-semibold mb-4">Horário de Funcionamento</h4>
             <div className="space-y-2 text-muted-foreground">
-              <p>Segunda a Sexta: 8h às 19h</p>
-              <p>Sábado: 8h às 17h</p>
-              <p>Domingo: 8h às 13h</p>
+              <p>Segunda à Sexta: 9h às 18h</p>
+              <p>Sábado: 9h às 14h</p>
+              <p>Domingo: Fechado</p>
             </div>
           </div>
         </div>
