@@ -1,12 +1,12 @@
 import { useState } from 'react';
-import { X, Minus, Plus, Trash2, ShoppingBag, MessageCircle, Truck, MapPin, AlertCircle, Check, Store } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
+import { X, Minus, Plus, Trash2, ShoppingBag, ShoppingCart, Truck, MapPin, AlertCircle, Check, Store } from 'lucide-react';
 import { useCartContext } from '@/contexts/CartContext';
 import { calculateShipping, formatCep } from '@/utils/shipping';
 import { Input } from '@/components/ui/input';
 
-const WHATSAPP_NUMBER = '5511974778870';
-
 const Cart = () => {
+  const navigate = useNavigate();
   const {
     items,
     removeItem,
@@ -84,43 +84,10 @@ const Cart = () => {
     }
   };
 
-  const generateWhatsAppMessage = () => {
-    const finalTotal = deliveryType === 'pickup' ? subtotal : total;
-    
-    let message = '🌸 *PEDIDO VÂNIA FLORES*\n\n';
-    message += '━━━━━━━━━━━━━━━━━━━━\n';
-    message += '*PRODUTOS:*\n\n';
-    
-    items.forEach((item, index) => {
-      message += `${index + 1}. ${item.name}\n`;
-      message += `   Qtd: ${item.quantity} x ${formatPrice(item.price)}\n`;
-      message += `   Subtotal: ${formatPrice(item.price * item.quantity)}\n\n`;
-    });
-    
-    message += '━━━━━━━━━━━━━━━━━━━━\n';
-    message += `*Subtotal:* ${formatPrice(subtotal)}\n`;
-    
-    if (deliveryType === 'pickup') {
-      message += `*Entrega:* Retirada no local (GRÁTIS)\n`;
-    } else if (shipping) {
-      message += `*Frete (${shipping.regionName}):* ${formatPrice(shipping.price)}\n`;
-      message += `*CEP:* ${shipping.cep}\n`;
-      message += `*Prazo:* ${shipping.estimatedDays}\n`;
-    }
-    
-    message += '━━━━━━━━━━━━━━━━━━━━\n';
-    message += `*💰 TOTAL: ${formatPrice(finalTotal)}*\n\n`;
-    message += '━━━━━━━━━━━━━━━━━━━━\n';
-    message += 'Olá! Gostaria de finalizar este pedido.\n';
-    message += 'Por favor, me envie o link de pagamento PagBank. 💐';
-    
-    return encodeURIComponent(message);
-  };
-
   const handleCheckout = () => {
     if (!shipping) return;
-    const message = generateWhatsAppMessage();
-    window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${message}`, '_blank');
+    closeCart();
+    navigate('/checkout');
   };
 
   if (!isOpen) return null;
@@ -350,8 +317,8 @@ const Cart = () => {
                 disabled={!shipping}
                 className="w-full btn-primary flex items-center justify-center gap-2 text-lg disabled:opacity-50 disabled:cursor-not-allowed"
               >
-                <MessageCircle size={20} />
-                Finalizar via WhatsApp
+                <ShoppingCart size={20} />
+                Finalizar Compra
               </button>
 
               {!shipping && deliveryType === 'delivery' && (
