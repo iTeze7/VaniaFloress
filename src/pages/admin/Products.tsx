@@ -177,29 +177,47 @@ const AdminProducts = () => {
   };
 
   const syncCatalogProducts = async () => {
-    if (!confirm('Isso irá sincronizar todos os produtos do catálogo com o banco de dados. Produtos existentes serão atualizados. Continuar?')) return;
+    if (!confirm('Isso irá sincronizar todos os produtos do catálogo com o banco de dados. O estoque NÃO será alterado. Continuar?')) return;
 
     setIsSyncing(true);
     let successCount = 0;
     let errorCount = 0;
 
     try {
+      // Buscar produtos existentes para verificar quais já têm estoque
+      const { data: existingProducts } = await supabase
+        .from('products')
+        .select('id');
+      
+      const existingIds = new Set(existingProducts?.map(p => p.id) || []);
+
       for (const product of catalogProducts) {
-        const productData = {
+        const isNew = !existingIds.has(product.id);
+        
+        // Para produtos novos, define estoque inicial de 10
+        // Para produtos existentes, não atualiza o estoque
+        const productData: any = {
           id: product.id,
           name: product.name,
           description: product.description,
           price: product.price,
-          image_url: product.image, // Usa a imagem do catálogo local
+          image_url: product.image,
           category: product.category,
           care: product.characteristics || product.care || null,
-          stock: 10, // Estoque padrão
           is_active: true,
         };
 
+        // Só define estoque para produtos novos
+        if (isNew) {
+          productData.stock = 10;
+        }
+
         const { error } = await supabase
           .from('products')
-          .upsert(productData, { onConflict: 'id' });
+          .upsert(productData, { 
+            onConflict: 'id',
+            ignoreDuplicates: false 
+          });
 
         if (error) {
           errorCount++;
@@ -209,7 +227,7 @@ const AdminProducts = () => {
         }
       }
 
-      toast.success(`Sincronização concluída! ${successCount} produtos cadastrados${errorCount > 0 ? `, ${errorCount} erros` : ''}`);
+      toast.success(`Sincronização concluída! ${successCount} produtos atualizados${errorCount > 0 ? `, ${errorCount} erros` : ''}`);
       fetchProducts();
     } catch (error: any) {
       toast.error(error.message || 'Erro na sincronização');
