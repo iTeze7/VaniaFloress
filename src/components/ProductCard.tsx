@@ -1,4 +1,4 @@
-import { Plus, Check, Eye } from 'lucide-react';
+import { Plus, Check, Eye, Package } from 'lucide-react';
 import { useState, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Product } from '@/data/products';
@@ -7,9 +7,10 @@ import { useCartContext } from '@/contexts/CartContext';
 interface ProductCardProps {
   product: Product;
   index: number;
+  stock?: number;
 }
 
-const ProductCard = ({ product, index }: ProductCardProps) => {
+const ProductCard = ({ product, index, stock }: ProductCardProps) => {
   const { addItem } = useCartContext();
   const [isAdded, setIsAdded] = useState(false);
   const [isVisible, setIsVisible] = useState(false);
@@ -104,17 +105,41 @@ const ProductCard = ({ product, index }: ProductCardProps) => {
         </p>
 
         <div className="flex items-center justify-between">
-          <span className="text-2xl font-bold text-primary">
-            {formatPrice(product.price)}
-          </span>
+          <div className="flex flex-col gap-1">
+            <span className="text-2xl font-bold text-primary">
+              {formatPrice(product.price)}
+            </span>
+            
+            {stock !== undefined && (
+              <div className={`flex items-center gap-1 text-xs ${
+                stock === 0
+                  ? 'text-destructive'
+                  : stock <= 5
+                    ? 'text-yellow-600'
+                    : 'text-muted-foreground'
+              }`}>
+                <Package size={12} />
+                <span>
+                  {stock === 0 
+                    ? 'Esgotado' 
+                    : stock <= 5 
+                      ? `Apenas ${stock} em estoque`
+                      : `${stock} em estoque`
+                  }
+                </span>
+              </div>
+            )}
+          </div>
 
           <button
             onClick={handleAddToCart}
-            disabled={isAdded}
+            disabled={isAdded || stock === 0}
             className={`flex items-center gap-2 px-4 py-2.5 rounded-full font-medium transition-all duration-300 ${
               isAdded
                 ? 'bg-secondary text-secondary-foreground'
-                : 'bg-primary text-primary-foreground hover:shadow-lg hover:-translate-y-0.5'
+                : stock === 0
+                  ? 'bg-muted text-muted-foreground cursor-not-allowed'
+                  : 'bg-primary text-primary-foreground hover:shadow-lg hover:-translate-y-0.5'
             }`}
           >
             {isAdded ? (
@@ -122,6 +147,8 @@ const ProductCard = ({ product, index }: ProductCardProps) => {
                 <Check size={18} />
                 Adicionado
               </>
+            ) : stock === 0 ? (
+              <>Esgotado</>
             ) : (
               <>
                 <Plus size={18} />
