@@ -289,7 +289,7 @@ const AdminProducts = () => {
     const labels: Record<string, string> = {
       flores: '🌸 Flores',
       cestas: '🎁 Cestas',
-      presentes: '🎀 Presentes',
+      arranjos: '💐 Arranjos',
     };
     return labels[category] || category;
   };
@@ -466,7 +466,7 @@ const AdminProducts = () => {
                   >
                     <option value="flores">🌸 Flores</option>
                     <option value="cestas">🎁 Cestas</option>
-                    <option value="presentes">🎀 Presentes</option>
+                    <option value="arranjos">💐 Arranjos</option>
                   </select>
                 </div>
 
