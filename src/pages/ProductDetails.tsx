@@ -148,6 +148,16 @@ const ProductDetails = () => {
                 </p>
               </div>
 
+              {/* Pre-order Notice */}
+              {product.preOrderNotice && (
+                <div className="bg-accent border border-primary/20 rounded-lg px-4 py-2 flex items-center gap-2">
+                  <span className="text-primary text-lg">⏰</span>
+                  <span className="text-foreground font-medium text-sm">
+                    {product.preOrderNotice}
+                  </span>
+                </div>
+              )}
+
               <div className="text-4xl font-bold text-primary">
                 {formatPrice(product.price)}
               </div>
