@@ -76,7 +76,9 @@ const AdminProducts = () => {
 
     if (error) {
       toast.error('Erro ao carregar produtos');
-      console.error(error);
+      if (import.meta.env.DEV) {
+        console.error(error);
+      }
     } else {
       setProducts(data || []);
     }

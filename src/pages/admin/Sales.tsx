@@ -59,7 +59,9 @@ const AdminSales = () => {
 
     if (error) {
       toast.error('Erro ao carregar pedidos');
-      console.error(error);
+      if (import.meta.env.DEV) {
+        console.error(error);
+      }
     } else {
       setOrders(data || []);
     }
@@ -73,7 +75,9 @@ const AdminSales = () => {
       .eq('order_id', orderId);
 
     if (error) {
-      console.error(error);
+      if (import.meta.env.DEV) {
+        console.error(error);
+      }
     } else {
       setOrderItems(data || []);
     }
