@@ -1,9 +1,10 @@
-import { useEffect, useState } from 'react';
-import { Plus, Pencil, Trash2, Search, Package, X } from 'lucide-react';
+import { useEffect, useState, useRef } from 'react';
+import { Plus, Pencil, Trash2, Search, Package, X, Upload, RefreshCw } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { toast } from 'sonner';
+import { products as catalogProducts } from '@/data/products';
 
 interface Product {
   id: number;
@@ -63,6 +64,10 @@ const AdminProducts = () => {
   const [editingProduct, setEditingProduct] = useState<Product | null>(null);
   const [form, setForm] = useState<ProductForm>(emptyForm);
   const [isSaving, setIsSaving] = useState(false);
+  const [isSyncing, setIsSyncing] = useState(false);
+  const [uploadingImage, setUploadingImage] = useState(false);
+  const [imagePreview, setImagePreview] = useState<string | null>(null);
+  const fileInputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     fetchProducts();
@@ -93,6 +98,7 @@ const AdminProducts = () => {
   const openCreateModal = () => {
     setEditingProduct(null);
     setForm(emptyForm);
+    setImagePreview(null);
     setIsModalOpen(true);
   };
 
@@ -113,6 +119,7 @@ const AdminProducts = () => {
       stock: product.stock.toString(),
       is_active: product.is_active,
     });
+    setImagePreview(product.image_url || null);
     setIsModalOpen(true);
   };
 
@@ -120,6 +127,95 @@ const AdminProducts = () => {
     setIsModalOpen(false);
     setEditingProduct(null);
     setForm(emptyForm);
+    setImagePreview(null);
+  };
+
+  const handleImageUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    // Validate file type
+    if (!file.type.startsWith('image/')) {
+      toast.error('Por favor, selecione uma imagem válida');
+      return;
+    }
+
+    // Validate file size (max 5MB)
+    if (file.size > 5 * 1024 * 1024) {
+      toast.error('A imagem deve ter no máximo 5MB');
+      return;
+    }
+
+    setUploadingImage(true);
+
+    try {
+      // Create a unique file name
+      const fileExt = file.name.split('.').pop();
+      const fileName = `${Date.now()}-${Math.random().toString(36).substring(2)}.${fileExt}`;
+      const filePath = `products/${fileName}`;
+
+      // Upload to Supabase Storage
+      const { error: uploadError } = await supabase.storage
+        .from('product-images')
+        .upload(filePath, file);
+
+      if (uploadError) throw uploadError;
+
+      // Get public URL
+      const { data: { publicUrl } } = supabase.storage
+        .from('product-images')
+        .getPublicUrl(filePath);
+
+      setForm({ ...form, image_url: publicUrl });
+      setImagePreview(publicUrl);
+      toast.success('Imagem enviada com sucesso!');
+    } catch (error: any) {
+      toast.error(error.message || 'Erro ao enviar imagem');
+    } finally {
+      setUploadingImage(false);
+    }
+  };
+
+  const syncCatalogProducts = async () => {
+    if (!confirm('Isso irá sincronizar todos os produtos do catálogo com o banco de dados. Produtos existentes serão atualizados. Continuar?')) return;
+
+    setIsSyncing(true);
+    let successCount = 0;
+    let errorCount = 0;
+
+    try {
+      for (const product of catalogProducts) {
+        const productData = {
+          id: product.id,
+          name: product.name,
+          description: product.description,
+          price: product.price,
+          image_url: product.image, // This is the local import path, needs to be uploaded later
+          category: product.category,
+          care: product.care || null,
+          stock: 10, // Default stock
+          is_active: true,
+        };
+
+        const { error } = await supabase
+          .from('products')
+          .upsert(productData, { onConflict: 'id' });
+
+        if (error) {
+          errorCount++;
+          console.error(`Erro ao sincronizar ${product.name}:`, error);
+        } else {
+          successCount++;
+        }
+      }
+
+      toast.success(`Sincronização concluída! ${successCount} produtos atualizados${errorCount > 0 ? `, ${errorCount} erros` : ''}`);
+      fetchProducts();
+    } catch (error: any) {
+      toast.error(error.message || 'Erro na sincronização');
+    } finally {
+      setIsSyncing(false);
+    }
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -214,13 +310,23 @@ const AdminProducts = () => {
           <h1 className="text-3xl font-serif font-bold text-foreground">Produtos</h1>
           <p className="text-muted-foreground">Gerencie seu catálogo de produtos</p>
         </div>
-        <button
-          onClick={openCreateModal}
-          className="btn-primary flex items-center gap-2"
-        >
-          <Plus size={20} />
-          Novo Produto
-        </button>
+        <div className="flex gap-2">
+          <button
+            onClick={syncCatalogProducts}
+            disabled={isSyncing}
+            className="flex items-center gap-2 px-4 py-2 rounded-lg bg-accent hover:bg-accent/80 transition-colors text-sm font-medium disabled:opacity-50"
+          >
+            <RefreshCw size={18} className={isSyncing ? 'animate-spin' : ''} />
+            {isSyncing ? 'Sincronizando...' : 'Sincronizar Catálogo'}
+          </button>
+          <button
+            onClick={openCreateModal}
+            className="btn-primary flex items-center gap-2"
+          >
+            <Plus size={20} />
+            Novo Produto
+          </button>
+        </div>
       </div>
 
       {/* Search */}
@@ -375,14 +481,54 @@ const AdminProducts = () => {
                   />
                 </div>
 
-                <div>
-                  <label className="block text-sm font-medium mb-1">URL da Imagem</label>
-                  <Input
-                    type="url"
-                    value={form.image_url}
-                    onChange={(e) => setForm({ ...form, image_url: e.target.value })}
-                    placeholder="https://..."
+                <div className="md:col-span-2">
+                  <label className="block text-sm font-medium mb-1">Imagem do Produto</label>
+                  <input
+                    ref={fileInputRef}
+                    type="file"
+                    accept="image/*"
+                    onChange={handleImageUpload}
+                    className="hidden"
                   />
+                  <div className="flex gap-4 items-start">
+                    {imagePreview ? (
+                      <div className="relative">
+                        <img
+                          src={imagePreview}
+                          alt="Preview"
+                          className="w-24 h-24 object-cover rounded-lg border border-border"
+                        />
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setImagePreview(null);
+                            setForm({ ...form, image_url: '' });
+                          }}
+                          className="absolute -top-2 -right-2 w-6 h-6 bg-destructive text-destructive-foreground rounded-full flex items-center justify-center text-xs"
+                        >
+                          ×
+                        </button>
+                      </div>
+                    ) : (
+                      <div className="w-24 h-24 bg-muted rounded-lg flex items-center justify-center border border-dashed border-border">
+                        <Package className="text-muted-foreground" size={24} />
+                      </div>
+                    )}
+                    <div className="flex-1">
+                      <button
+                        type="button"
+                        onClick={() => fileInputRef.current?.click()}
+                        disabled={uploadingImage}
+                        className="flex items-center gap-2 px-4 py-2 rounded-lg bg-accent hover:bg-accent/80 transition-colors text-sm disabled:opacity-50"
+                      >
+                        <Upload size={16} />
+                        {uploadingImage ? 'Enviando...' : 'Anexar Imagem'}
+                      </button>
+                      <p className="text-xs text-muted-foreground mt-2">
+                        Formatos: JPG, PNG, WEBP. Máx: 5MB
+                      </p>
+                    </div>
+                  </div>
                 </div>
 
                 <div>
