@@ -1,0 +1,661 @@
+import { useState, useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { ArrowLeft, ArrowRight, User, Truck, Gift, CreditCard, Check, Store, MapPin, MessageCircle } from 'lucide-react';
+import { useCartContext } from '@/contexts/CartContext';
+import { Input } from '@/components/ui/input';
+import { Button } from '@/components/ui/button';
+import { Checkbox } from '@/components/ui/checkbox';
+import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
+import { Label } from '@/components/ui/label';
+import { checkoutExtras, CheckoutExtra } from '@/data/checkoutExtras';
+import Header from '@/components/Header';
+import Footer from '@/components/Footer';
+
+const WHATSAPP_NUMBER = '5511974778870';
+
+interface CustomerData {
+  name: string;
+  email: string;
+  phone: string;
+}
+
+interface DeliveryData {
+  type: 'delivery' | 'pickup';
+  recipientName: string;
+  address: string;
+  cep: string;
+  number: string;
+  neighborhood: string;
+  city: string;
+  addressType: 'residential' | 'commercial';
+  pickupPersonName: string;
+}
+
+type PaymentMethod = 'card' | 'pix';
+
+const STEPS = [
+  { id: 1, name: 'Dados', icon: User },
+  { id: 2, name: 'Entrega', icon: Truck },
+  { id: 3, name: 'Adicionais', icon: Gift },
+  { id: 4, name: 'Pagamento', icon: CreditCard },
+];
+
+const Checkout = () => {
+  const navigate = useNavigate();
+  const { items, subtotal, shipping, total } = useCartContext();
+  
+  const [currentStep, setCurrentStep] = useState(1);
+  const [customerData, setCustomerData] = useState<CustomerData>({
+    name: '',
+    email: '',
+    phone: '',
+  });
+  const [deliveryData, setDeliveryData] = useState<DeliveryData>({
+    type: shipping?.deliveryType || 'delivery',
+    recipientName: '',
+    address: '',
+    cep: shipping?.cep || '',
+    number: '',
+    neighborhood: '',
+    city: '',
+    addressType: 'residential',
+    pickupPersonName: '',
+  });
+  const [selectedExtras, setSelectedExtras] = useState<string[]>([]);
+  const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>('pix');
+  const [errors, setErrors] = useState<Record<string, string>>({});
+
+  useEffect(() => {
+    if (items.length === 0) {
+      navigate('/');
+    }
+  }, [items, navigate]);
+
+  const formatPrice = (price: number) => {
+    return price.toLocaleString('pt-BR', {
+      style: 'currency',
+      currency: 'BRL',
+    });
+  };
+
+  const formatPhone = (value: string) => {
+    const numbers = value.replace(/\D/g, '');
+    if (numbers.length <= 2) return numbers;
+    if (numbers.length <= 7) return `(${numbers.slice(0, 2)}) ${numbers.slice(2)}`;
+    if (numbers.length <= 11) return `(${numbers.slice(0, 2)}) ${numbers.slice(2, 7)}-${numbers.slice(7)}`;
+    return `(${numbers.slice(0, 2)}) ${numbers.slice(2, 7)}-${numbers.slice(7, 11)}`;
+  };
+
+  const formatCep = (value: string) => {
+    const numbers = value.replace(/\D/g, '');
+    if (numbers.length <= 5) return numbers;
+    return `${numbers.slice(0, 5)}-${numbers.slice(5, 8)}`;
+  };
+
+  const validateStep1 = () => {
+    const newErrors: Record<string, string> = {};
+    if (!customerData.name.trim()) newErrors.name = 'Nome é obrigatório';
+    if (!customerData.email.trim()) newErrors.email = 'Email é obrigatório';
+    else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(customerData.email)) newErrors.email = 'Email inválido';
+    if (!customerData.phone.trim()) newErrors.phone = 'Telefone é obrigatório';
+    else if (customerData.phone.replace(/\D/g, '').length < 10) newErrors.phone = 'Telefone inválido';
+    setErrors(newErrors);
+    return Object.keys(newErrors).length === 0;
+  };
+
+  const validateStep2 = () => {
+    const newErrors: Record<string, string> = {};
+    if (deliveryData.type === 'delivery') {
+      if (!deliveryData.recipientName.trim()) newErrors.recipientName = 'Nome do destinatário é obrigatório';
+      if (!deliveryData.address.trim()) newErrors.address = 'Endereço é obrigatório';
+      if (!deliveryData.cep.trim()) newErrors.cep = 'CEP é obrigatório';
+      if (!deliveryData.number.trim()) newErrors.number = 'Número é obrigatório';
+      if (!deliveryData.neighborhood.trim()) newErrors.neighborhood = 'Bairro é obrigatório';
+      if (!deliveryData.city.trim()) newErrors.city = 'Cidade é obrigatória';
+    } else {
+      if (!deliveryData.pickupPersonName.trim()) newErrors.pickupPersonName = 'Nome de quem vai retirar é obrigatório';
+    }
+    setErrors(newErrors);
+    return Object.keys(newErrors).length === 0;
+  };
+
+  const handleNext = () => {
+    if (currentStep === 1 && !validateStep1()) return;
+    if (currentStep === 2 && !validateStep2()) return;
+    if (currentStep < 4) {
+      setCurrentStep(currentStep + 1);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+  };
+
+  const handleBack = () => {
+    if (currentStep > 1) {
+      setCurrentStep(currentStep - 1);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+  };
+
+  const toggleExtra = (id: string) => {
+    setSelectedExtras(prev => 
+      prev.includes(id) ? prev.filter(e => e !== id) : [...prev, id]
+    );
+  };
+
+  const extrasTotal = selectedExtras.reduce((sum, id) => {
+    const extra = checkoutExtras.find(e => e.id === id);
+    return sum + (extra?.price || 0);
+  }, 0);
+
+  const finalTotal = (deliveryData.type === 'pickup' ? subtotal : total) + extrasTotal;
+
+  const generateWhatsAppMessage = () => {
+    let message = '🌸 *PEDIDO VÂNIA FLORES*\n\n';
+    message += '━━━━━━━━━━━━━━━━━━━━\n';
+    message += '*DADOS DO CLIENTE:*\n';
+    message += `Nome: ${customerData.name}\n`;
+    message += `Email: ${customerData.email}\n`;
+    message += `Telefone: ${customerData.phone}\n\n`;
+    
+    message += '━━━━━━━━━━━━━━━━━━━━\n';
+    if (deliveryData.type === 'delivery') {
+      message += '*DADOS DE ENTREGA:*\n';
+      message += `Destinatário: ${deliveryData.recipientName}\n`;
+      message += `Endereço: ${deliveryData.address}, ${deliveryData.number}\n`;
+      message += `Bairro: ${deliveryData.neighborhood}\n`;
+      message += `Cidade: ${deliveryData.city}\n`;
+      message += `CEP: ${deliveryData.cep}\n`;
+      message += `Tipo: ${deliveryData.addressType === 'residential' ? 'Residencial' : 'Comercial'}\n\n`;
+    } else {
+      message += '*RETIRADA NO LOCAL:*\n';
+      message += `Nome de quem vai retirar: ${deliveryData.pickupPersonName}\n`;
+      message += 'Endereço: Rua Benedito Valadares Ribeiro, 413 - Vila Nova Cumbica - Guarulhos\n\n';
+    }
+    
+    message += '━━━━━━━━━━━━━━━━━━━━\n';
+    message += '*PRODUTOS:*\n\n';
+    items.forEach((item, index) => {
+      message += `${index + 1}. ${item.name}\n`;
+      message += `   Qtd: ${item.quantity} x ${formatPrice(item.price)}\n`;
+      message += `   Subtotal: ${formatPrice(item.price * item.quantity)}\n\n`;
+    });
+
+    if (selectedExtras.length > 0) {
+      message += '━━━━━━━━━━━━━━━━━━━━\n';
+      message += '*ADICIONAIS:*\n';
+      selectedExtras.forEach(id => {
+        const extra = checkoutExtras.find(e => e.id === id);
+        if (extra) {
+          message += `• ${extra.name} - ${formatPrice(extra.price)}\n`;
+        }
+      });
+      message += '\n';
+    }
+    
+    message += '━━━━━━━━━━━━━━━━━━━━\n';
+    message += `*Subtotal Produtos:* ${formatPrice(subtotal)}\n`;
+    if (extrasTotal > 0) {
+      message += `*Adicionais:* ${formatPrice(extrasTotal)}\n`;
+    }
+    if (deliveryData.type === 'pickup') {
+      message += `*Entrega:* Retirada no local (GRÁTIS)\n`;
+    } else if (shipping) {
+      message += `*Frete (${shipping.regionName}):* ${formatPrice(shipping.price)}\n`;
+    }
+    message += '━━━━━━━━━━━━━━━━━━━━\n';
+    message += `*💰 TOTAL: ${formatPrice(finalTotal)}*\n\n`;
+    message += '━━━━━━━━━━━━━━━━━━━━\n';
+    message += `*Forma de Pagamento:* ${paymentMethod === 'pix' ? 'PIX' : 'Cartão'}\n\n`;
+    message += 'Olá! Gostaria de finalizar este pedido.\n';
+    message += 'Por favor, me envie o link de pagamento. 💐';
+    
+    return encodeURIComponent(message);
+  };
+
+  const handleFinalize = () => {
+    const message = generateWhatsAppMessage();
+    window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${message}`, '_blank');
+  };
+
+  if (items.length === 0) return null;
+
+  return (
+    <div className="min-h-screen bg-background flex flex-col">
+      <Header />
+      
+      <main className="flex-1 container mx-auto px-4 py-8">
+        <button 
+          onClick={() => navigate('/')}
+          className="flex items-center gap-2 text-muted-foreground hover:text-foreground mb-6 transition-colors"
+        >
+          <ArrowLeft size={20} />
+          Voltar para a loja
+        </button>
+
+        <h1 className="font-serif text-3xl font-bold mb-8">Finalizar Compra</h1>
+
+        {/* Progress Steps */}
+        <div className="flex justify-between mb-8 relative">
+          <div className="absolute top-5 left-0 right-0 h-0.5 bg-border -z-10" />
+          {STEPS.map((step) => {
+            const Icon = step.icon;
+            const isActive = currentStep === step.id;
+            const isCompleted = currentStep > step.id;
+            return (
+              <div key={step.id} className="flex flex-col items-center">
+                <div 
+                  className={`w-10 h-10 rounded-full flex items-center justify-center transition-all ${
+                    isActive ? 'bg-primary text-primary-foreground' :
+                    isCompleted ? 'bg-primary/80 text-primary-foreground' :
+                    'bg-muted text-muted-foreground'
+                  }`}
+                >
+                  {isCompleted ? <Check size={20} /> : <Icon size={20} />}
+                </div>
+                <span className={`text-sm mt-2 hidden sm:block ${isActive ? 'text-primary font-medium' : 'text-muted-foreground'}`}>
+                  {step.name}
+                </span>
+              </div>
+            );
+          })}
+        </div>
+
+        <div className="grid lg:grid-cols-3 gap-8">
+          {/* Form Section */}
+          <div className="lg:col-span-2">
+            <div className="bg-card rounded-2xl p-6 shadow-sm">
+              {/* Step 1: Customer Data */}
+              {currentStep === 1 && (
+                <div className="space-y-6">
+                  <h2 className="text-xl font-semibold flex items-center gap-2">
+                    <User className="text-primary" size={24} />
+                    Seus Dados
+                  </h2>
+                  <div className="space-y-4">
+                    <div>
+                      <Label htmlFor="name">Nome Completo *</Label>
+                      <Input
+                        id="name"
+                        value={customerData.name}
+                        onChange={(e) => setCustomerData({...customerData, name: e.target.value})}
+                        className={errors.name ? 'border-destructive' : ''}
+                        placeholder="Digite seu nome completo"
+                      />
+                      {errors.name && <p className="text-sm text-destructive mt-1">{errors.name}</p>}
+                    </div>
+                    <div>
+                      <Label htmlFor="email">Email *</Label>
+                      <Input
+                        id="email"
+                        type="email"
+                        value={customerData.email}
+                        onChange={(e) => setCustomerData({...customerData, email: e.target.value})}
+                        className={errors.email ? 'border-destructive' : ''}
+                        placeholder="seu@email.com"
+                      />
+                      {errors.email && <p className="text-sm text-destructive mt-1">{errors.email}</p>}
+                    </div>
+                    <div>
+                      <Label htmlFor="phone">Telefone *</Label>
+                      <Input
+                        id="phone"
+                        value={customerData.phone}
+                        onChange={(e) => setCustomerData({...customerData, phone: formatPhone(e.target.value)})}
+                        className={errors.phone ? 'border-destructive' : ''}
+                        placeholder="(00) 00000-0000"
+                        maxLength={15}
+                      />
+                      {errors.phone && <p className="text-sm text-destructive mt-1">{errors.phone}</p>}
+                    </div>
+                  </div>
+                </div>
+              )}
+
+              {/* Step 2: Delivery */}
+              {currentStep === 2 && (
+                <div className="space-y-6">
+                  <h2 className="text-xl font-semibold flex items-center gap-2">
+                    <Truck className="text-primary" size={24} />
+                    Entrega
+                  </h2>
+
+                  {/* Delivery Type Toggle */}
+                  <div className="grid grid-cols-2 gap-4">
+                    <button
+                      type="button"
+                      onClick={() => setDeliveryData({...deliveryData, type: 'delivery'})}
+                      className={`flex items-center justify-center gap-2 p-4 rounded-xl border-2 transition-all ${
+                        deliveryData.type === 'delivery'
+                          ? 'border-primary bg-primary/10 text-primary'
+                          : 'border-border bg-muted/50 hover:border-primary/50'
+                      }`}
+                    >
+                      <Truck size={20} />
+                      <span className="font-medium">Entrega</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setDeliveryData({...deliveryData, type: 'pickup'})}
+                      className={`flex items-center justify-center gap-2 p-4 rounded-xl border-2 transition-all ${
+                        deliveryData.type === 'pickup'
+                          ? 'border-primary bg-primary/10 text-primary'
+                          : 'border-border bg-muted/50 hover:border-primary/50'
+                      }`}
+                    >
+                      <Store size={20} />
+                      <span className="font-medium">Retirar no local</span>
+                    </button>
+                  </div>
+
+                  {deliveryData.type === 'delivery' ? (
+                    <div className="space-y-4">
+                      <div>
+                        <Label htmlFor="recipientName">Nome do Destinatário *</Label>
+                        <Input
+                          id="recipientName"
+                          value={deliveryData.recipientName}
+                          onChange={(e) => setDeliveryData({...deliveryData, recipientName: e.target.value})}
+                          className={errors.recipientName ? 'border-destructive' : ''}
+                          placeholder="Nome de quem vai receber"
+                        />
+                        {errors.recipientName && <p className="text-sm text-destructive mt-1">{errors.recipientName}</p>}
+                      </div>
+                      <div className="grid sm:grid-cols-3 gap-4">
+                        <div className="sm:col-span-2">
+                          <Label htmlFor="address">Endereço *</Label>
+                          <Input
+                            id="address"
+                            value={deliveryData.address}
+                            onChange={(e) => setDeliveryData({...deliveryData, address: e.target.value})}
+                            className={errors.address ? 'border-destructive' : ''}
+                            placeholder="Rua, Avenida..."
+                          />
+                          {errors.address && <p className="text-sm text-destructive mt-1">{errors.address}</p>}
+                        </div>
+                        <div>
+                          <Label htmlFor="number">Número *</Label>
+                          <Input
+                            id="number"
+                            value={deliveryData.number}
+                            onChange={(e) => setDeliveryData({...deliveryData, number: e.target.value})}
+                            className={errors.number ? 'border-destructive' : ''}
+                            placeholder="Nº"
+                          />
+                          {errors.number && <p className="text-sm text-destructive mt-1">{errors.number}</p>}
+                        </div>
+                      </div>
+                      <div className="grid sm:grid-cols-2 gap-4">
+                        <div>
+                          <Label htmlFor="cep">CEP *</Label>
+                          <Input
+                            id="cep"
+                            value={deliveryData.cep}
+                            onChange={(e) => setDeliveryData({...deliveryData, cep: formatCep(e.target.value)})}
+                            className={errors.cep ? 'border-destructive' : ''}
+                            placeholder="00000-000"
+                            maxLength={9}
+                          />
+                          {errors.cep && <p className="text-sm text-destructive mt-1">{errors.cep}</p>}
+                        </div>
+                        <div>
+                          <Label htmlFor="neighborhood">Bairro *</Label>
+                          <Input
+                            id="neighborhood"
+                            value={deliveryData.neighborhood}
+                            onChange={(e) => setDeliveryData({...deliveryData, neighborhood: e.target.value})}
+                            className={errors.neighborhood ? 'border-destructive' : ''}
+                            placeholder="Bairro"
+                          />
+                          {errors.neighborhood && <p className="text-sm text-destructive mt-1">{errors.neighborhood}</p>}
+                        </div>
+                      </div>
+                      <div>
+                        <Label htmlFor="city">Cidade *</Label>
+                        <Input
+                          id="city"
+                          value={deliveryData.city}
+                          onChange={(e) => setDeliveryData({...deliveryData, city: e.target.value})}
+                          className={errors.city ? 'border-destructive' : ''}
+                          placeholder="Cidade"
+                        />
+                        {errors.city && <p className="text-sm text-destructive mt-1">{errors.city}</p>}
+                      </div>
+                      <div>
+                        <Label>Tipo de Endereço *</Label>
+                        <RadioGroup 
+                          value={deliveryData.addressType} 
+                          onValueChange={(value: 'residential' | 'commercial') => setDeliveryData({...deliveryData, addressType: value})}
+                          className="flex gap-4 mt-2"
+                        >
+                          <div className="flex items-center space-x-2">
+                            <RadioGroupItem value="residential" id="residential" />
+                            <Label htmlFor="residential" className="cursor-pointer">Residencial</Label>
+                          </div>
+                          <div className="flex items-center space-x-2">
+                            <RadioGroupItem value="commercial" id="commercial" />
+                            <Label htmlFor="commercial" className="cursor-pointer">Comercial</Label>
+                          </div>
+                        </RadioGroup>
+                      </div>
+                    </div>
+                  ) : (
+                    <div className="space-y-4">
+                      <div>
+                        <Label htmlFor="pickupPersonName">Nome de quem vai retirar *</Label>
+                        <Input
+                          id="pickupPersonName"
+                          value={deliveryData.pickupPersonName}
+                          onChange={(e) => setDeliveryData({...deliveryData, pickupPersonName: e.target.value})}
+                          className={errors.pickupPersonName ? 'border-destructive' : ''}
+                          placeholder="Nome completo"
+                        />
+                        {errors.pickupPersonName && <p className="text-sm text-destructive mt-1">{errors.pickupPersonName}</p>}
+                      </div>
+                      <div className="bg-secondary/50 rounded-xl p-4">
+                        <div className="flex items-start gap-3">
+                          <MapPin className="text-primary mt-0.5 shrink-0" size={20} />
+                          <div>
+                            <p className="font-medium">Endereço para retirada</p>
+                            <p className="text-muted-foreground text-sm mt-1">
+                              Rua Benedito Valadares Ribeiro, 413 - Vila Nova Cumbica - Guarulhos/SP
+                            </p>
+                            <p className="text-primary font-medium text-sm mt-2">Frete Grátis!</p>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  )}
+                </div>
+              )}
+
+              {/* Step 3: Extras */}
+              {currentStep === 3 && (
+                <div className="space-y-6">
+                  <h2 className="text-xl font-semibold flex items-center gap-2">
+                    <Gift className="text-primary" size={24} />
+                    Adicionais (Opcional)
+                  </h2>
+                  <p className="text-muted-foreground text-sm">
+                    Obs: A escolha do tema do cartão e da placa temática fica a critério do cliente. 
+                    Já a decoração externa e as mensagens aplicadas são enviadas de forma sortida, conforme disponibilidade do estoque.
+                  </p>
+                  
+                  <div className="space-y-6">
+                    <div>
+                      <h3 className="font-medium mb-3">Cartões com Mensagens Prontas</h3>
+                      <div className="space-y-3">
+                        {checkoutExtras.filter(e => e.category === 'cartao').map((extra) => (
+                          <label
+                            key={extra.id}
+                            className={`flex items-center justify-between p-4 rounded-xl border-2 cursor-pointer transition-all ${
+                              selectedExtras.includes(extra.id)
+                                ? 'border-primary bg-primary/10'
+                                : 'border-border hover:border-primary/50'
+                            }`}
+                          >
+                            <div className="flex items-center gap-3">
+                              <Checkbox
+                                checked={selectedExtras.includes(extra.id)}
+                                onCheckedChange={() => toggleExtra(extra.id)}
+                              />
+                              <span className="text-sm">{extra.name}</span>
+                            </div>
+                            <span className="font-medium text-primary">{formatPrice(extra.price)}</span>
+                          </label>
+                        ))}
+                      </div>
+                    </div>
+
+                    <div>
+                      <h3 className="font-medium mb-3">Placas Temáticas</h3>
+                      <div className="space-y-3">
+                        {checkoutExtras.filter(e => e.category === 'placa').map((extra) => (
+                          <label
+                            key={extra.id}
+                            className={`flex items-center justify-between p-4 rounded-xl border-2 cursor-pointer transition-all ${
+                              selectedExtras.includes(extra.id)
+                                ? 'border-primary bg-primary/10'
+                                : 'border-border hover:border-primary/50'
+                            }`}
+                          >
+                            <div className="flex items-center gap-3">
+                              <Checkbox
+                                checked={selectedExtras.includes(extra.id)}
+                                onCheckedChange={() => toggleExtra(extra.id)}
+                              />
+                              <span className="text-sm">{extra.name}</span>
+                            </div>
+                            <span className="font-medium text-primary">{formatPrice(extra.price)}</span>
+                          </label>
+                        ))}
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              )}
+
+              {/* Step 4: Payment */}
+              {currentStep === 4 && (
+                <div className="space-y-6">
+                  <h2 className="text-xl font-semibold flex items-center gap-2">
+                    <CreditCard className="text-primary" size={24} />
+                    Forma de Pagamento
+                  </h2>
+                  <RadioGroup 
+                    value={paymentMethod} 
+                    onValueChange={(value: PaymentMethod) => setPaymentMethod(value)}
+                    className="space-y-3"
+                  >
+                    <label
+                      className={`flex items-center gap-4 p-4 rounded-xl border-2 cursor-pointer transition-all ${
+                        paymentMethod === 'pix'
+                          ? 'border-primary bg-primary/10'
+                          : 'border-border hover:border-primary/50'
+                      }`}
+                    >
+                      <RadioGroupItem value="pix" id="pix" />
+                      <div className="flex-1">
+                        <p className="font-medium">PIX</p>
+                        <p className="text-sm text-muted-foreground">Pagamento instantâneo</p>
+                      </div>
+                    </label>
+                    <label
+                      className={`flex items-center gap-4 p-4 rounded-xl border-2 cursor-pointer transition-all ${
+                        paymentMethod === 'card'
+                          ? 'border-primary bg-primary/10'
+                          : 'border-border hover:border-primary/50'
+                      }`}
+                    >
+                      <RadioGroupItem value="card" id="card" />
+                      <div className="flex-1">
+                        <p className="font-medium">Cartão de Crédito/Débito</p>
+                        <p className="text-sm text-muted-foreground">Via link de pagamento PagBank</p>
+                      </div>
+                    </label>
+                  </RadioGroup>
+                </div>
+              )}
+
+              {/* Navigation Buttons */}
+              <div className="flex justify-between mt-8 pt-6 border-t border-border">
+                <Button
+                  variant="outline"
+                  onClick={handleBack}
+                  disabled={currentStep === 1}
+                  className="gap-2"
+                >
+                  <ArrowLeft size={18} />
+                  Voltar
+                </Button>
+                {currentStep < 4 ? (
+                  <Button onClick={handleNext} className="gap-2">
+                    Avançar
+                    <ArrowRight size={18} />
+                  </Button>
+                ) : (
+                  <Button onClick={handleFinalize} className="gap-2 bg-green-600 hover:bg-green-700">
+                    <MessageCircle size={18} />
+                    Finalizar no WhatsApp
+                  </Button>
+                )}
+              </div>
+            </div>
+          </div>
+
+          {/* Order Summary */}
+          <div className="lg:col-span-1">
+            <div className="bg-card rounded-2xl p-6 shadow-sm sticky top-4">
+              <h3 className="font-semibold text-lg mb-4">Resumo do Pedido</h3>
+              
+              <div className="space-y-3 max-h-60 overflow-y-auto mb-4">
+                {items.map((item) => (
+                  <div key={item.id} className="flex gap-3">
+                    <img
+                      src={item.image}
+                      alt={item.name}
+                      className="w-14 h-14 object-cover rounded-lg"
+                    />
+                    <div className="flex-1 min-w-0">
+                      <p className="text-sm font-medium truncate">{item.name}</p>
+                      <p className="text-sm text-muted-foreground">
+                        {item.quantity}x {formatPrice(item.price)}
+                      </p>
+                    </div>
+                  </div>
+                ))}
+              </div>
+
+              <div className="space-y-2 pt-4 border-t border-border">
+                <div className="flex justify-between text-sm">
+                  <span className="text-muted-foreground">Subtotal</span>
+                  <span>{formatPrice(subtotal)}</span>
+                </div>
+                {extrasTotal > 0 && (
+                  <div className="flex justify-between text-sm">
+                    <span className="text-muted-foreground">Adicionais</span>
+                    <span>{formatPrice(extrasTotal)}</span>
+                  </div>
+                )}
+                <div className="flex justify-between text-sm">
+                  <span className="text-muted-foreground">Frete</span>
+                  <span className={deliveryData.type === 'pickup' ? 'text-primary font-medium' : ''}>
+                    {deliveryData.type === 'pickup' ? 'Grátis' : (shipping ? formatPrice(shipping.price) : '-')}
+                  </span>
+                </div>
+                <div className="flex justify-between pt-2 border-t border-border">
+                  <span className="font-medium">Total</span>
+                  <span className="text-xl font-bold text-primary">
+                    {formatPrice(finalTotal)}
+                  </span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </main>
+
+      <Footer />
+    </div>
+  );
+};
+
+export default Checkout;
