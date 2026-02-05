@@ -48,6 +48,14 @@ import cestaFerreroGold from '@/assets/products/cesta-ferrero-gold.jpeg';
 import bandejaCafeCarinho from '@/assets/products/bandeja-cafe-carinho.jpeg';
 import bandejaCafeEspecial from '@/assets/products/bandeja-cafe-especial.jpeg';
 import cestaComMuitoAmor from '@/assets/products/cesta-com-muito-amor.jpeg';
+import cestaBaldeHeineken from '@/assets/products/cesta-balde-heineken.jpeg';
+import cestaKaiak from '@/assets/products/cesta-kaiak.jpeg';
+import cestaKitNaturaTododia from '@/assets/products/cesta-kit-natura-tododia.jpeg';
+import cestaCafeGirassol from '@/assets/products/cesta-cafe-girassol.jpeg';
+import cestaCopoFelicidade from '@/assets/products/cesta-copo-felicidade.jpeg';
+import cestaRosasCarinhos from '@/assets/products/cesta-rosas-carinhos.jpeg';
+import cestaParabensTododia from '@/assets/products/cesta-parabens-tododia.jpeg';
+import cestaFelizDiaNatura from '@/assets/products/cesta-feliz-dia-natura.jpeg';
 
 export interface ColorVariant {
   color: string;
@@ -1045,6 +1053,201 @@ export const products: Product[] = [
     colorVariants: [
       { color: 'vermelho', colorLabel: 'Vermelho', image: buque7RosasVermelho },
       { color: 'rosa', colorLabel: 'Rosa', image: buque7RosasRosa }
+    ]
+  },
+  // Novas cestas - lote 2
+  {
+    id: 47,
+    name: 'Balde Heineken',
+    description: 'Balde de alumínio Heineken com cervejas, petiscos e chocolates. Presente perfeito para quem aprecia uma boa cerveja.',
+    price: 175.00,
+    image: cestaBaldeHeineken,
+    category: 'cestas',
+    characteristics: [
+      'Balde de alumínio',
+      'Duas long neck',
+      'Pacote amendoim crocante',
+      'Torcida',
+      'Lata de cerveja',
+      'Kit Kat',
+      'Pacote amendoim tradicional',
+      'Bombons sortidos'
+    ],
+    care: [
+      'Manter cervejas refrigeradas',
+      'Chocolates: manter em local fresco',
+      'Consumir em até 30 dias'
+    ]
+  },
+  {
+    id: 48,
+    name: 'Cesta Kaiak',
+    description: 'Cesta decorada com produtos da linha Kaiak da Natura. Um presente sofisticado para ele.',
+    price: 245.00,
+    image: cestaKaiak,
+    category: 'cestas',
+    characteristics: [
+      'Cesta decorada',
+      'Colônia Kaiak',
+      'Shampoo cabelo e corpo Kaiak',
+      'Toalha de mão',
+      'Amostra colônia'
+    ],
+    care: [
+      'Manter em local fresco e seco',
+      'Evitar exposição ao sol',
+      'Produtos de perfumaria: usar em até 1 ano'
+    ]
+  },
+  {
+    id: 49,
+    name: 'Cesta Kit Natura Tododia',
+    description: 'Cesta decorada com produtos da linha Natura Tododia e acessórios de beleza. Perfeita para mimar quem você ama.',
+    price: 237.00,
+    image: cestaKitNaturaTododia,
+    category: 'cestas',
+    characteristics: [
+      'Cesta decorada',
+      'Miniatura óleo Sève',
+      'Miniatura creme para o corpo macadâmia',
+      'Miniatura creme para as mãos Ekos',
+      'Toalha de mão',
+      'Kit mini pincéis de maquiagem'
+    ],
+    care: [
+      'Manter em local fresco e seco',
+      'Evitar exposição ao sol',
+      'Produtos de beleza: usar em até 1 ano'
+    ]
+  },
+  {
+    id: 50,
+    name: 'Cesta Café Girassol',
+    description: 'Baú decorado com café da manhã completo e arranjo de girassol. Cesta sob encomenda com antecedência de 24h. A cor da decoração fica a critério do cliente.',
+    price: 250.00,
+    image: cestaCafeGirassol,
+    category: 'cestas',
+    characteristics: [
+      'Baú decorado com embalagem e laço',
+      'Mussarela',
+      'Presunto',
+      'Pão de forma',
+      'Achocolatado',
+      'Arranjo com uma unidade de girassol',
+      'Pão doce',
+      'Dois amanteigados',
+      'Yakult',
+      'Pera',
+      'Duas unidades de flan',
+      '(Na falta de algum item, o mesmo é substituído por itens semelhantes)'
+    ],
+    care: [
+      'Consumir no dia da entrega',
+      'Manter refrigerado',
+      'Solicitar com 24h de antecedência'
+    ]
+  },
+  {
+    id: 51,
+    name: 'Cesta Copo da Felicidade',
+    description: 'Cesta decorada com café da manhã saudável, xícara de porcelana e copo de frutas. Cesta sob encomenda com antecedência de 24h. A cor da decoração fica a critério do cliente.',
+    price: 298.00,
+    image: cestaCopoFelicidade,
+    category: 'cestas',
+    characteristics: [
+      'Cesta decorada com embalagem e laço',
+      'Xícara de porcelana (verificar estampas disponíveis)',
+      'Mussarela',
+      'Presunto',
+      'Pão de forma integral',
+      'Bisnaguinha',
+      '2 bolinhos',
+      'Yakult',
+      'Barra de cereal',
+      'Banana',
+      'Danone tipo grego',
+      'Suco integral',
+      'Copo de frutas',
+      '(Na falta de algum item, o mesmo é substituído por itens semelhantes)'
+    ],
+    care: [
+      'Consumir no dia da entrega',
+      'Manter refrigerado',
+      'Solicitar com 24h de antecedência'
+    ]
+  },
+  {
+    id: 52,
+    name: 'Cesta Rosas e Carinhos',
+    description: 'Cesta decorada com café da manhã premium, frutas frescas e arranjo de rosas. Cesta sob encomenda com antecedência de 24h. A cor da decoração fica a critério do cliente.',
+    price: 379.00,
+    image: cestaRosasCarinhos,
+    category: 'cestas',
+    characteristics: [
+      'Cesta decorada com embalagem e laço',
+      'Arranjo mix de rosas e folhagens com placa temática',
+      'Queijo prato',
+      'Peito de peru',
+      'Pão de forma',
+      'Bisnaguinha',
+      'Banana',
+      'Kiwi',
+      'Uva',
+      'Maçã',
+      'Yakult',
+      'Suco integral',
+      'Iogurte',
+      'Bolinho Ana Maria',
+      'Bolinho estilo chocolate',
+      '(Na falta de algum item, o mesmo é substituído por itens semelhantes)'
+    ],
+    care: [
+      'Consumir no dia da entrega',
+      'Manter refrigerado',
+      'Solicitar com 24h de antecedência',
+      'Flores: troque a água diariamente'
+    ]
+  },
+  {
+    id: 53,
+    name: 'Cesta Parabéns Tododia',
+    description: 'Cesta decorada com produtos da linha Natura Tododia e chaveiro urso. Presente perfeito para aniversários.',
+    price: 226.00,
+    image: cestaParabensTododia,
+    category: 'cestas',
+    characteristics: [
+      'Cesta decorada',
+      'Miniatura óleo Sève',
+      'Miniatura creme para o corpo macadâmia',
+      'Miniatura creme para as mãos Ekos',
+      'Chaveiro urso'
+    ],
+    care: [
+      'Manter em local fresco e seco',
+      'Evitar exposição ao sol',
+      'Produtos de beleza: usar em até 1 ano'
+    ]
+  },
+  {
+    id: 54,
+    name: 'Cesta Feliz Dia Natura',
+    description: 'Cesta decorada com produtos da linha Natura Tododia Ameixa e Flor de Baunilha, esponja de banho e chaveiro de coração.',
+    price: 195.00,
+    image: cestaFelizDiaNatura,
+    category: 'cestas',
+    characteristics: [
+      'Cesta decorada',
+      'Miniatura creme para o corpo ameixa e flor de baunilha',
+      'Miniatura body splash ameixa e flor de baunilha',
+      'Miniatura creme para as mãos ameixa e flor de baunilha',
+      'Esponja de banho',
+      'Chaveiro de coração',
+      'Placa temática'
+    ],
+    care: [
+      'Manter em local fresco e seco',
+      'Evitar exposição ao sol',
+      'Produtos de beleza: usar em até 1 ano'
     ]
   },
 ];
