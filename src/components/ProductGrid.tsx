@@ -1,8 +1,18 @@
 import { useState, useEffect } from 'react';
 import { products } from '@/data/products';
 import ProductCard from './ProductCard';
+import {
+  Pagination,
+  PaginationContent,
+  PaginationItem,
+  PaginationLink,
+  PaginationNext,
+  PaginationPrevious,
+  PaginationEllipsis,
+} from '@/components/ui/pagination';
 
 type Category = 'todos' | 'flores' | 'cestas' | 'arranjos';
+const PRODUCTS_PER_PAGE = 21;
 
 // Custom events for search and category filter
 declare global {
@@ -15,6 +25,7 @@ declare global {
 const ProductGrid = () => {
   const [activeCategory, setActiveCategory] = useState<Category>('todos');
   const [searchQuery, setSearchQuery] = useState('');
+  const [currentPage, setCurrentPage] = useState(1);
 
   const categories: { id: Category; label: string; emoji: string }[] = [
     { id: 'todos', label: 'Todos', emoji: '✨' },
@@ -28,6 +39,7 @@ const ProductGrid = () => {
     const handleSearch = (event: CustomEvent<string>) => {
       setSearchQuery(event.detail.toLowerCase());
       setActiveCategory('todos'); // Reset category when searching
+      setCurrentPage(1); // Reset to first page when searching
     };
 
     window.addEventListener('searchProducts', handleSearch);
@@ -45,6 +57,7 @@ const ProductGrid = () => {
       const mappedCategory = categoryMap[event.detail] || 'todos';
       setActiveCategory(mappedCategory);
       setSearchQuery(''); // Clear search when filtering by category
+      setCurrentPage(1); // Reset to first page when filtering
     };
 
     window.addEventListener('filterCategory', handleCategoryFilter);
@@ -58,6 +71,89 @@ const ProductGrid = () => {
       p.description.toLowerCase().includes(searchQuery);
     return matchesCategory && matchesSearch;
   });
+
+  // Pagination logic
+  const totalPages = Math.ceil(filteredProducts.length / PRODUCTS_PER_PAGE);
+  const startIndex = (currentPage - 1) * PRODUCTS_PER_PAGE;
+  const endIndex = startIndex + PRODUCTS_PER_PAGE;
+  const paginatedProducts = filteredProducts.slice(startIndex, endIndex);
+
+  const handlePageChange = (page: number) => {
+    setCurrentPage(page);
+    // Scroll to products section
+    document.getElementById('produtos')?.scrollIntoView({ behavior: 'smooth' });
+  };
+
+  const getVisiblePages = () => {
+    const pages: (number | 'ellipsis')[] = [];
+    
+    if (totalPages <= 5) {
+      for (let i = 1; i <= totalPages; i++) {
+        pages.push(i);
+      }
+    } else {
+      pages.push(1);
+      
+      if (currentPage > 3) {
+        pages.push('ellipsis');
+      }
+      
+      const start = Math.max(2, currentPage - 1);
+      const end = Math.min(totalPages - 1, currentPage + 1);
+      
+      for (let i = start; i <= end; i++) {
+        pages.push(i);
+      }
+      
+      if (currentPage < totalPages - 2) {
+        pages.push('ellipsis');
+      }
+      
+      pages.push(totalPages);
+    }
+    
+    return pages;
+  };
+
+  const PaginationControls = () => {
+    if (totalPages <= 1) return null;
+    
+    return (
+      <Pagination className="my-6">
+        <PaginationContent>
+          <PaginationItem>
+            <PaginationPrevious 
+              onClick={() => currentPage > 1 && handlePageChange(currentPage - 1)}
+              className={currentPage === 1 ? 'pointer-events-none opacity-50' : 'cursor-pointer'}
+            />
+          </PaginationItem>
+          
+          {getVisiblePages().map((page, index) => (
+            <PaginationItem key={index}>
+              {page === 'ellipsis' ? (
+                <PaginationEllipsis />
+              ) : (
+                <PaginationLink
+                  onClick={() => handlePageChange(page)}
+                  isActive={currentPage === page}
+                  className="cursor-pointer"
+                >
+                  {page}
+                </PaginationLink>
+              )}
+            </PaginationItem>
+          ))}
+          
+          <PaginationItem>
+            <PaginationNext 
+              onClick={() => currentPage < totalPages && handlePageChange(currentPage + 1)}
+              className={currentPage === totalPages ? 'pointer-events-none opacity-50' : 'cursor-pointer'}
+            />
+          </PaginationItem>
+        </PaginationContent>
+      </Pagination>
+    );
+  };
 
   return (
     <section id="produtos" className="py-20 md:py-28">
@@ -80,6 +176,7 @@ const ProductGrid = () => {
               <button 
                 onClick={() => {
                   setSearchQuery('');
+                  setCurrentPage(1);
                   window.dispatchEvent(new CustomEvent('clearSearch'));
                 }}
                 className="ml-2 text-primary hover:underline"
@@ -91,13 +188,14 @@ const ProductGrid = () => {
         )}
 
         {/* Category Filter */}
-        <div className="flex flex-wrap justify-center gap-3 mb-12">
+        <div className="flex flex-wrap justify-center gap-3 mb-8">
           {categories.map((cat) => (
             <button
               key={cat.id}
               onClick={() => {
                 setActiveCategory(cat.id);
                 setSearchQuery('');
+                setCurrentPage(1);
                 window.dispatchEvent(new CustomEvent('clearSearch'));
               }}
               className={`flex items-center gap-2 px-5 py-2.5 rounded-full font-medium transition-all duration-300 ${
@@ -112,9 +210,17 @@ const ProductGrid = () => {
           ))}
         </div>
 
+        {/* Products Count & Top Pagination */}
+        <div className="flex flex-col items-center mb-8">
+          <p className="text-sm text-muted-foreground mb-2">
+            Mostrando {startIndex + 1}-{Math.min(endIndex, filteredProducts.length)} de {filteredProducts.length} produtos
+          </p>
+          <PaginationControls />
+        </div>
+
         {/* Products Grid */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 md:gap-8">
-          {filteredProducts.map((product, index) => (
+          {paginatedProducts.map((product, index) => (
             <ProductCard key={product.id} product={product} index={index} />
           ))}
         </div>
@@ -126,6 +232,11 @@ const ProductGrid = () => {
             </p>
           </div>
         )}
+
+        {/* Bottom Pagination */}
+        <div className="mt-12">
+          <PaginationControls />
+        </div>
       </div>
     </section>
   );
