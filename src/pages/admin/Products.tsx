@@ -190,7 +190,7 @@ const AdminProducts = () => {
           name: product.name,
           description: product.description,
           price: product.price,
-          image_url: null, // Imagens locais não podem ser sincronizadas automaticamente - edite e anexe manualmente
+          image_url: product.image, // Usa a imagem do catálogo local
           category: product.category,
           care: product.characteristics || product.care || null,
           stock: 10, // Estoque padrão
