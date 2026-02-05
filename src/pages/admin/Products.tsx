@@ -190,10 +190,10 @@ const AdminProducts = () => {
           name: product.name,
           description: product.description,
           price: product.price,
-          image_url: product.image, // This is the local import path, needs to be uploaded later
+          image_url: null, // Imagens locais não podem ser sincronizadas automaticamente - edite e anexe manualmente
           category: product.category,
-          care: product.care || null,
-          stock: 10, // Default stock
+          care: product.characteristics || product.care || null,
+          stock: 10, // Estoque padrão
           is_active: true,
         };
 
@@ -209,7 +209,7 @@ const AdminProducts = () => {
         }
       }
 
-      toast.success(`Sincronização concluída! ${successCount} produtos atualizados${errorCount > 0 ? `, ${errorCount} erros` : ''}`);
+      toast.success(`Sincronização concluída! ${successCount} produtos cadastrados${errorCount > 0 ? `, ${errorCount} erros` : ''}`);
       fetchProducts();
     } catch (error: any) {
       toast.error(error.message || 'Erro na sincronização');
