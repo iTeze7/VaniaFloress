@@ -72,6 +72,7 @@ export interface Product {
   category: 'flores' | 'cestas' | 'arranjos';
   characteristics: string[];
   care: string[];
+  preOrderNotice?: string;
   colorVariants?: ColorVariant[];
 }
 
@@ -1123,10 +1124,11 @@ export const products: Product[] = [
   {
     id: 50,
     name: 'Cesta Café Girassol',
-    description: 'Baú decorado com café da manhã completo e arranjo de girassol. Cesta sob encomenda com antecedência de 24h. A cor da decoração fica a critério do cliente.',
+    description: 'Baú decorado com café da manhã completo e arranjo de girassol. A cor da decoração fica a critério do cliente.',
     price: 250.00,
     image: cestaCafeGirassol,
     category: 'cestas',
+    preOrderNotice: 'Cesta sob encomenda, pedir com antecedência de 24h',
     characteristics: [
       'Baú decorado com embalagem e laço',
       'Mussarela',
@@ -1143,17 +1145,17 @@ export const products: Product[] = [
     ],
     care: [
       'Consumir no dia da entrega',
-      'Manter refrigerado',
-      'Solicitar com 24h de antecedência'
+      'Manter refrigerado'
     ]
   },
   {
     id: 51,
     name: 'Cesta Copo da Felicidade',
-    description: 'Cesta decorada com café da manhã saudável, xícara de porcelana e copo de frutas. Cesta sob encomenda com antecedência de 24h. A cor da decoração fica a critério do cliente.',
+    description: 'Cesta decorada com café da manhã saudável, xícara de porcelana e copo de frutas. A cor da decoração fica a critério do cliente.',
     price: 298.00,
     image: cestaCopoFelicidade,
     category: 'cestas',
+    preOrderNotice: 'Cesta sob encomenda, pedir com antecedência de 24h',
     characteristics: [
       'Cesta decorada com embalagem e laço',
       'Xícara de porcelana (verificar estampas disponíveis)',
@@ -1172,17 +1174,17 @@ export const products: Product[] = [
     ],
     care: [
       'Consumir no dia da entrega',
-      'Manter refrigerado',
-      'Solicitar com 24h de antecedência'
+      'Manter refrigerado'
     ]
   },
   {
     id: 52,
     name: 'Cesta Rosas e Carinhos',
-    description: 'Cesta decorada com café da manhã premium, frutas frescas e arranjo de rosas. Cesta sob encomenda com antecedência de 24h. A cor da decoração fica a critério do cliente.',
+    description: 'Cesta decorada com café da manhã premium, frutas frescas e arranjo de rosas. A cor da decoração fica a critério do cliente.',
     price: 379.00,
     image: cestaRosasCarinhos,
     category: 'cestas',
+    preOrderNotice: 'Cesta sob encomenda, pedir com antecedência de 24h',
     characteristics: [
       'Cesta decorada com embalagem e laço',
       'Arranjo mix de rosas e folhagens com placa temática',
@@ -1204,7 +1206,6 @@ export const products: Product[] = [
     care: [
       'Consumir no dia da entrega',
       'Manter refrigerado',
-      'Solicitar com 24h de antecedência',
       'Flores: troque a água diariamente'
     ]
   },
