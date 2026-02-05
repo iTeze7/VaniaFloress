@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import { products } from '@/data/products';
+import { supabase } from '@/integrations/supabase/client';
 import ProductCard from './ProductCard';
 import {
   Pagination,
@@ -22,10 +23,59 @@ declare global {
   }
 }
 
+interface StockData {
+  [productId: number]: number;
+}
+
 const ProductGrid = () => {
   const [activeCategory, setActiveCategory] = useState<Category>('todos');
   const [searchQuery, setSearchQuery] = useState('');
   const [currentPage, setCurrentPage] = useState(1);
+  const [stockData, setStockData] = useState<StockData>({});
+
+  // Fetch stock data from database
+  useEffect(() => {
+    const fetchStock = async () => {
+      const { data, error } = await supabase
+        .from('products')
+        .select('id, stock');
+      
+      if (!error && data) {
+        const stockMap: StockData = {};
+        data.forEach(p => {
+          stockMap[p.id] = p.stock;
+        });
+        setStockData(stockMap);
+      }
+    };
+    
+    fetchStock();
+    
+    // Subscribe to realtime updates
+    const channel = supabase
+      .channel('stock-updates')
+      .on(
+        'postgres_changes',
+        {
+          event: 'UPDATE',
+          schema: 'public',
+          table: 'products',
+        },
+        (payload) => {
+          if (payload.new && typeof payload.new.id === 'number') {
+            setStockData(prev => ({
+              ...prev,
+              [payload.new.id as number]: payload.new.stock as number,
+            }));
+          }
+        }
+      )
+      .subscribe();
+    
+    return () => {
+      supabase.removeChannel(channel);
+    };
+  }, []);
 
   const categories: { id: Category; label: string; emoji: string }[] = [
     { id: 'todos', label: 'Todos', emoji: '✨' },
@@ -221,7 +271,12 @@ const ProductGrid = () => {
         {/* Products Grid */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 md:gap-8">
           {paginatedProducts.map((product, index) => (
-            <ProductCard key={product.id} product={product} index={index} />
+            <ProductCard 
+              key={product.id} 
+              product={product} 
+              index={index} 
+              stock={stockData[product.id]}
+            />
           ))}
         </div>
 

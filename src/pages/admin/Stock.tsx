@@ -234,44 +234,48 @@ const AdminStock = () => {
                     <td className="p-4 text-sm">{getCategoryLabel(product.category)}</td>
                     <td className="p-4 font-medium">{formatPrice(product.price)}</td>
                     <td className="p-4 text-center">
-                      {editingStock?.id === product.id ? (
-                        <div className="flex items-center justify-center gap-2">
-                          <Input
-                            type="number"
-                            min="0"
-                            value={editingStock.value}
-                            onChange={(e) => setEditingStock({ ...editingStock, value: e.target.value })}
-                            className="w-20 text-center"
-                            onKeyDown={(e) => {
-                              if (e.key === 'Enter') {
-                                updateStock(product.id, parseInt(editingStock.value) || 0);
-                              } else if (e.key === 'Escape') {
-                                setEditingStock(null);
-                              }
-                            }}
-                            autoFocus
-                          />
-                          <button
-                            onClick={() => updateStock(product.id, parseInt(editingStock.value) || 0)}
-                            className="px-2 py-1 bg-primary text-primary-foreground rounded text-xs"
-                          >
-                            ✓
-                          </button>
-                        </div>
-                      ) : (
+                      <div className="flex items-center justify-center gap-1">
                         <button
-                          onClick={() => setEditingStock({ id: product.id, value: product.stock.toString() })}
-                          className={`px-3 py-1 rounded-full font-bold hover:opacity-80 transition-opacity ${
-                            product.stock === 0
-                              ? 'bg-destructive/10 text-destructive'
-                              : product.stock <= 5
-                                ? 'bg-yellow-100 text-yellow-800'
-                                : 'bg-secondary/50 text-secondary-foreground'
-                          }`}
+                          onClick={() => {
+                            if (product.stock > 0) {
+                              updateStock(product.id, product.stock - 1);
+                            }
+                          }}
+                          className="w-8 h-8 flex items-center justify-center rounded-lg bg-muted hover:bg-accent transition-colors text-lg font-bold"
+                          disabled={product.stock === 0}
                         >
-                          {product.stock}
+                          −
                         </button>
-                      )}
+                        <Input
+                          type="number"
+                          min="0"
+                          value={editingStock?.id === product.id ? editingStock.value : product.stock.toString()}
+                          onChange={(e) => setEditingStock({ id: product.id, value: e.target.value })}
+                          onBlur={() => {
+                            if (editingStock?.id === product.id) {
+                              updateStock(product.id, parseInt(editingStock.value) || 0);
+                            }
+                          }}
+                          onKeyDown={(e) => {
+                            if (e.key === 'Enter') {
+                              updateStock(product.id, parseInt(editingStock?.value || product.stock.toString()) || 0);
+                            }
+                          }}
+                          className={`w-16 text-center font-bold ${
+                            product.stock === 0
+                              ? 'text-destructive'
+                              : product.stock <= 5
+                                ? 'text-yellow-600'
+                                : 'text-secondary-foreground'
+                          }`}
+                        />
+                        <button
+                          onClick={() => updateStock(product.id, product.stock + 1)}
+                          className="w-8 h-8 flex items-center justify-center rounded-lg bg-muted hover:bg-accent transition-colors text-lg font-bold"
+                        >
+                          +
+                        </button>
+                      </div>
                     </td>
                     <td className="p-4 text-center">
                       {product.stock === 0 ? (
