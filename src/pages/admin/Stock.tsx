@@ -87,7 +87,7 @@ const AdminStock = () => {
     const labels: Record<string, string> = {
       flores: '🌸 Flores',
       cestas: '🎁 Cestas',
-      presentes: '🎀 Presentes',
+      arranjos: '💐 Arranjos',
     };
     return labels[category] || category;
   };
