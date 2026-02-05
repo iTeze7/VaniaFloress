@@ -257,7 +257,7 @@ export const products: Product[] = [
     description: 'Arranjo composto por três rosas vermelhas, mix de folhagens, placa temática, embalagem e laço. Perfeito para declarar seu amor.',
     price: 69.00,
     image: arranjoTeAmo,
-    category: 'flores',
+    category: 'arranjos',
     characteristics: [
       'Três rosas vermelhas',
       'Mix de folhagens',
@@ -277,7 +277,7 @@ export const products: Product[] = [
     description: 'Arranjo composto por três rosas pink, mix de folhagens, placa temática, embalagem e laço. Ideal para celebrar datas especiais.',
     price: 69.00,
     image: arranjoFelizAniversario,
-    category: 'flores',
+    category: 'arranjos',
     characteristics: [
       'Três rosas pink',
       'Mix de folhagens',
