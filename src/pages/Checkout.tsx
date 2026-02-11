@@ -1,10 +1,11 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { ArrowLeft, ArrowRight, User, Truck, Gift, CreditCard, Check, Store, MapPin, MessageCircle } from 'lucide-react';
+import { ArrowLeft, ArrowRight, User, Truck, Gift, CreditCard, Check, Store, MapPin, MessageCircle, Clock, CalendarDays } from 'lucide-react';
 import { useCartContext } from '@/contexts/CartContext';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
+import { Textarea } from '@/components/ui/textarea';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { Label } from '@/components/ui/label';
 import { checkoutExtras, CheckoutExtra } from '@/data/checkoutExtras';
@@ -28,10 +29,50 @@ interface DeliveryData {
   neighborhood: string;
   city: string;
   addressType: 'residential' | 'commercial';
+  deliveryTimeSlot: 'morning' | 'afternoon' | 'saturday' | 'schedule' | '';
   pickupPersonName: string;
 }
 
 type PaymentMethod = 'card' | 'pix';
+
+const getAvailableTimeSlots = () => {
+  const now = new Date();
+  const day = now.getDay(); // 0=Sunday, 6=Saturday
+  const hours = now.getHours();
+  const minutes = now.getMinutes();
+  const currentMinutes = hours * 60 + minutes;
+  const bufferMinutes = 90; // 1h30min para preparar
+
+  const slots: { id: 'morning' | 'afternoon' | 'saturday'; label: string; available: boolean }[] = [];
+
+  if (day === 0) {
+    // Sunday - no delivery today
+  } else if (day === 6) {
+    // Saturday - only 10h-14h
+    const saturdayEnd = 14 * 60; // 14:00
+    slots.push({
+      id: 'saturday',
+      label: 'Horário comercial (10h às 14h)',
+      available: currentMinutes + bufferMinutes < saturdayEnd,
+    });
+  } else {
+    // Weekdays Mon-Fri
+    const morningEnd = 13 * 60; // 13:00
+    const afternoonEnd = 18 * 60; // 18:00
+    slots.push({
+      id: 'morning',
+      label: 'Manhã (9h às 13h)',
+      available: currentMinutes + bufferMinutes < morningEnd,
+    });
+    slots.push({
+      id: 'afternoon',
+      label: 'Tarde (14h às 18h)',
+      available: currentMinutes + bufferMinutes < afternoonEnd,
+    });
+  }
+
+  return slots;
+};
 
 const STEPS = [
   { id: 1, name: 'Dados', icon: User },
@@ -59,11 +100,15 @@ const Checkout = () => {
     neighborhood: '',
     city: '',
     addressType: 'residential',
+    deliveryTimeSlot: '',
     pickupPersonName: '',
   });
   const [selectedExtras, setSelectedExtras] = useState<string[]>([]);
+  const [customCardMessage, setCustomCardMessage] = useState('');
   const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>('pix');
   const [errors, setErrors] = useState<Record<string, string>>({});
+
+  const availableTimeSlots = useMemo(() => getAvailableTimeSlots(), []);
 
   useEffect(() => {
     if (items.length === 0) {
@@ -112,6 +157,7 @@ const Checkout = () => {
       if (!deliveryData.number.trim()) newErrors.number = 'Número é obrigatório';
       if (!deliveryData.neighborhood.trim()) newErrors.neighborhood = 'Bairro é obrigatório';
       if (!deliveryData.city.trim()) newErrors.city = 'Cidade é obrigatória';
+      if (!deliveryData.deliveryTimeSlot) newErrors.deliveryTimeSlot = 'Selecione um horário de entrega';
     } else {
       if (!deliveryData.pickupPersonName.trim()) newErrors.pickupPersonName = 'Nome de quem vai retirar é obrigatório';
     }
@@ -164,7 +210,15 @@ const Checkout = () => {
       message += `Bairro: ${deliveryData.neighborhood}\n`;
       message += `Cidade: ${deliveryData.city}\n`;
       message += `CEP: ${deliveryData.cep}\n`;
-      message += `Tipo: ${deliveryData.addressType === 'residential' ? 'Residencial' : 'Comercial'}\n\n`;
+      message += `Tipo: ${deliveryData.addressType === 'residential' ? 'Residencial' : 'Comercial'}\n`;
+      if (deliveryData.deliveryTimeSlot === 'schedule') {
+        message += `Horário: Agendamento para outro dia (cliente entrará em contato)\n\n`;
+      } else {
+        const slotLabel = deliveryData.deliveryTimeSlot === 'morning' ? 'Manhã (9h às 13h)' :
+          deliveryData.deliveryTimeSlot === 'afternoon' ? 'Tarde (14h às 18h)' :
+          deliveryData.deliveryTimeSlot === 'saturday' ? 'Sábado (10h às 14h)' : '';
+        message += `Horário de entrega: ${slotLabel}\n\n`;
+      }
     } else {
       message += '*RETIRADA NO LOCAL:*\n';
       message += `Nome de quem vai retirar: ${deliveryData.pickupPersonName}\n`;
@@ -179,13 +233,16 @@ const Checkout = () => {
       message += `   Subtotal: ${formatPrice(item.price * item.quantity)}\n\n`;
     });
 
-    if (selectedExtras.length > 0) {
+    if (selectedExtras.length > 0 || customCardMessage) {
       message += '━━━━━━━━━━━━━━━━━━━━\n';
       message += '*ADICIONAIS:*\n';
       selectedExtras.forEach(id => {
         const extra = checkoutExtras.find(e => e.id === id);
         if (extra) {
           message += `• ${extra.name} - ${formatPrice(extra.price)}\n`;
+          if (id === 'cartao-personalizado' && customCardMessage) {
+            message += `  📝 Mensagem: "${customCardMessage}"\n`;
+          }
         }
       });
       message += '\n';
@@ -436,6 +493,66 @@ const Checkout = () => {
                           </div>
                         </RadioGroup>
                       </div>
+
+                      {/* Delivery Time Slot */}
+                      <div>
+                        <Label className="flex items-center gap-2">
+                          <Clock size={16} className="text-primary" />
+                          Horário de Entrega *
+                        </Label>
+                        <div className="space-y-3 mt-2">
+                          {availableTimeSlots.map((slot) => (
+                            <button
+                              key={slot.id}
+                              type="button"
+                              disabled={!slot.available}
+                              onClick={() => setDeliveryData({...deliveryData, deliveryTimeSlot: slot.id})}
+                              className={`w-full flex items-center gap-3 p-4 rounded-xl border-2 transition-all text-left ${
+                                !slot.available
+                                  ? 'border-border bg-muted/30 opacity-50 cursor-not-allowed'
+                                  : deliveryData.deliveryTimeSlot === slot.id
+                                    ? 'border-primary bg-primary/10 text-primary'
+                                    : 'border-border hover:border-primary/50'
+                              }`}
+                            >
+                              <Clock size={18} />
+                              <div className="flex-1">
+                                <span className="font-medium">{slot.label}</span>
+                                {!slot.available && (
+                                  <p className="text-xs text-muted-foreground mt-0.5">Indisponível - horário já passou</p>
+                                )}
+                              </div>
+                            </button>
+                          ))}
+
+                          {/* Schedule for another day */}
+                          <button
+                            type="button"
+                            onClick={() => setDeliveryData({...deliveryData, deliveryTimeSlot: 'schedule'})}
+                            className={`w-full flex items-center gap-3 p-4 rounded-xl border-2 transition-all text-left ${
+                              deliveryData.deliveryTimeSlot === 'schedule'
+                                ? 'border-primary bg-primary/10 text-primary'
+                                : 'border-border hover:border-primary/50'
+                            }`}
+                          >
+                            <CalendarDays size={18} />
+                            <div className="flex-1">
+                              <span className="font-medium">Agendar para outro dia</span>
+                              <p className="text-xs text-muted-foreground mt-0.5">Entre em contato para agendar a melhor data</p>
+                            </div>
+                          </button>
+                        </div>
+
+                        {deliveryData.deliveryTimeSlot === 'schedule' && (
+                          <div className="bg-secondary/50 rounded-xl p-4 mt-3">
+                            <p className="text-sm text-muted-foreground">
+                              📅 Nos detalhes do pedido, informe a data desejada. Após finalizar, entre em contato pelo WhatsApp para confirmar o agendamento.
+                            </p>
+                          </div>
+                        )}
+
+                        {errors.deliveryTimeSlot && <p className="text-sm text-destructive mt-1">{errors.deliveryTimeSlot}</p>}
+                      </div>
                     </div>
                   ) : (
                     <div className="space-y-4">
@@ -526,6 +643,57 @@ const Checkout = () => {
                             </div>
                             <span className="font-medium text-primary">{formatPrice(extra.price)}</span>
                           </label>
+                        ))}
+                      </div>
+                    </div>
+
+                    {/* Custom Card */}
+                    <div>
+                      <h3 className="font-medium mb-3">Cartão Personalizado</h3>
+                      <div className="space-y-3">
+                        {checkoutExtras.filter(e => e.category === 'cartao_personalizado').map((extra) => (
+                          <div key={extra.id}>
+                            <label
+                              className={`flex items-center justify-between p-4 rounded-xl border-2 cursor-pointer transition-all ${
+                                selectedExtras.includes(extra.id)
+                                  ? 'border-primary bg-primary/10'
+                                  : 'border-border hover:border-primary/50'
+                              }`}
+                            >
+                              <div className="flex items-center gap-3">
+                                <Checkbox
+                                  checked={selectedExtras.includes(extra.id)}
+                                  onCheckedChange={() => {
+                                    toggleExtra(extra.id);
+                                    if (selectedExtras.includes(extra.id)) {
+                                      setCustomCardMessage('');
+                                    }
+                                  }}
+                                />
+                                <span className="text-sm">{extra.name}</span>
+                              </div>
+                              <span className="font-medium text-primary">{formatPrice(extra.price)}</span>
+                            </label>
+                            {selectedExtras.includes(extra.id) && (
+                              <div className="mt-3 pl-2">
+                                <Label htmlFor="customCardMessage" className="text-sm">
+                                  Escreva sua mensagem (máximo 400 caracteres)
+                                </Label>
+                                <Textarea
+                                  id="customCardMessage"
+                                  value={customCardMessage}
+                                  onChange={(e) => setCustomCardMessage(e.target.value.slice(0, 400))}
+                                  placeholder="Digite aqui a mensagem que deseja no seu cartão..."
+                                  maxLength={400}
+                                  className="mt-1"
+                                  rows={4}
+                                />
+                                <p className="text-xs text-muted-foreground mt-1 text-right">
+                                  {customCardMessage.length}/400 caracteres
+                                </p>
+                              </div>
+                            )}
+                          </div>
                         ))}
                       </div>
                     </div>

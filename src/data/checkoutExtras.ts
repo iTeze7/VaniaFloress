@@ -2,7 +2,7 @@ export interface CheckoutExtra {
   id: string;
   name: string;
   price: number;
-  category: 'cartao' | 'placa';
+  category: 'cartao' | 'placa' | 'cartao_personalizado';
 }
 
 export const checkoutExtras: CheckoutExtra[] = [
@@ -68,5 +68,12 @@ export const checkoutExtras: CheckoutExtra[] = [
     name: 'Placa temática para pessoas queridas',
     price: 10.00,
     category: 'placa',
+  },
+  // Cartão personalizado
+  {
+    id: 'cartao-personalizado',
+    name: 'Cartão com sua própria mensagem',
+    price: 7.00,
+    category: 'cartao_personalizado',
   },
 ];
