@@ -48,6 +48,8 @@ const ProductCard = ({ product, index, stock }: ProductCardProps) => {
     setTimeout(() => setIsAdded(false), 1500);
   };
 
+  const isOutOfStock = stock !== undefined && stock <= 0;
+
   const handleViewDetails = () => {
     navigate(`/produto/${product.id}`);
   };
@@ -74,7 +76,9 @@ const ProductCard = ({ product, index, stock }: ProductCardProps) => {
         <img
           src={product.image}
           alt={product.name}
-          className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
+          className={`w-full h-full object-cover transition-transform duration-700 group-hover:scale-110 ${
+            isOutOfStock ? 'grayscale' : ''
+          }`}
           loading="lazy"
         />
         
