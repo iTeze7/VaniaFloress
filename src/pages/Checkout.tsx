@@ -9,6 +9,8 @@ import { Textarea } from '@/components/ui/textarea';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { Label } from '@/components/ui/label';
 import { checkoutExtras, CheckoutExtra } from '@/data/checkoutExtras';
+import { supabase } from '@/integrations/supabase/client';
+import { toast } from 'sonner';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
 
@@ -321,7 +323,65 @@ const Checkout = () => {
     return encodeURIComponent(message);
   };
 
-  const handleFinalize = () => {
+  const handleFinalize = async () => {
+    try {
+      // Save order to database
+      const shippingPrice = deliveryData.type === 'pickup' ? 0 : (shipping?.price || 0);
+      const notesArr: string[] = [];
+      if (deliveryData.deliveryTimeSlot) {
+        const slotLabel = deliveryData.deliveryTimeSlot === 'morning' ? 'Manhã (9h às 13h)' :
+          deliveryData.deliveryTimeSlot === 'afternoon' ? 'Tarde (14h às 18h)' :
+          deliveryData.deliveryTimeSlot === 'saturday' ? 'Sábado (10h às 14h)' :
+          deliveryData.deliveryTimeSlot === 'schedule' ? 'Agendamento para outro dia' : '';
+        if (slotLabel) notesArr.push(`Horário: ${slotLabel}`);
+      }
+      if (customCardMessage) {
+        notesArr.push(`Cartão personalizado: "${customCardMessage}"`);
+      }
+      selectedExtras.forEach(id => {
+        const extra = checkoutExtras.find(e => e.id === id);
+        if (extra && id !== 'cartao-personalizado') notesArr.push(`Adicional: ${extra.name}`);
+      });
+
+      const { data: order, error: orderError } = await supabase
+        .from('orders')
+        .insert({
+          customer_name: customerData.name,
+          customer_email: customerData.email,
+          customer_phone: customerData.phone,
+          shipping_address: deliveryData.type === 'delivery' 
+            ? `${deliveryData.address}, ${deliveryData.number} - ${deliveryData.neighborhood}, ${deliveryData.city}`
+            : 'Retirada no local',
+          shipping_cep: deliveryData.cep || null,
+          shipping_price: shippingPrice,
+          subtotal: subtotal + extrasTotal,
+          total: finalTotal,
+          status: 'preparing',
+          payment_method: paymentMethod === 'pix' ? 'PIX' : 'Cartão',
+          notes: notesArr.length > 0 ? notesArr.join(' | ') : null,
+        })
+        .select('id')
+        .single();
+
+      if (orderError) {
+        if (import.meta.env.DEV) console.error('Order save error:', orderError);
+      } else if (order) {
+        // Save order items
+        const orderItems = items.map(item => ({
+          order_id: order.id,
+          product_id: item.id,
+          product_name: item.name,
+          product_price: item.price,
+          quantity: item.quantity,
+          total: item.price * item.quantity,
+        }));
+        await supabase.from('order_items').insert(orderItems);
+      }
+    } catch (err) {
+      if (import.meta.env.DEV) console.error('Error saving order:', err);
+    }
+
+    // Always open WhatsApp regardless of DB save result
     const message = generateWhatsAppMessage();
     window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${message}`, '_blank');
   };

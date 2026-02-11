@@ -45,8 +45,9 @@ const AdminDashboard = () => {
   const [dailySales, setDailySales] = useState<SalesData[]>([]);
   const [weeklySales, setWeeklySales] = useState<SalesData[]>([]);
   const [monthlySales, setMonthlySales] = useState<SalesData[]>([]);
+  const [yearlySales, setYearlySales] = useState<SalesData[]>([]);
   const [isLoading, setIsLoading] = useState(true);
-  const [activeChart, setActiveChart] = useState<'daily' | 'weekly' | 'monthly'>('daily');
+  const [activeChart, setActiveChart] = useState<'daily' | 'weekly' | 'monthly' | 'yearly'>('daily');
 
   useEffect(() => {
     fetchDashboardData();
@@ -144,6 +145,19 @@ const AdminDashboard = () => {
       });
     }
     setMonthlySales(monthlyData);
+
+    // Yearly sales (last 3 years)
+    const yearlyData: SalesData[] = [];
+    for (let i = 2; i >= 0; i--) {
+      const year = now.getFullYear() - i;
+      const yearOrders = orders.filter(o => o.created_at.startsWith(String(year)));
+      yearlyData.push({
+        date: String(year),
+        total: yearOrders.reduce((sum, o) => sum + Number(o.total), 0),
+        orders: yearOrders.length,
+      });
+    }
+    setYearlySales(yearlyData);
   };
 
   const formatCurrency = (value: number) => {
@@ -155,6 +169,7 @@ const AdminDashboard = () => {
       case 'daily': return dailySales;
       case 'weekly': return weeklySales;
       case 'monthly': return monthlySales;
+      case 'yearly': return yearlySales;
     }
   };
 
@@ -271,6 +286,16 @@ const AdminDashboard = () => {
                 }`}
               >
                 Mensal
+              </button>
+              <button
+                onClick={() => setActiveChart('yearly')}
+                className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors ${
+                  activeChart === 'yearly' 
+                    ? 'bg-primary text-primary-foreground' 
+                    : 'bg-muted hover:bg-accent'
+                }`}
+              >
+                Anual
               </button>
             </div>
           </div>

@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Search, Eye, Package, Truck, CheckCircle, XCircle, Clock } from 'lucide-react';
+import { Search, Eye, Package, CheckCircle, XCircle } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
@@ -30,10 +30,8 @@ interface OrderItem {
 }
 
 const statusConfig: Record<string, { label: string; color: string; icon: any }> = {
-  pending: { label: 'Pendente', color: 'bg-yellow-100 text-yellow-800', icon: Clock },
-  confirmed: { label: 'Confirmado', color: 'bg-blue-100 text-blue-800', icon: CheckCircle },
   preparing: { label: 'Preparando', color: 'bg-purple-100 text-purple-800', icon: Package },
-  shipped: { label: 'Enviado', color: 'bg-indigo-100 text-indigo-800', icon: Truck },
+  confirmed: { label: 'Confirmando', color: 'bg-blue-100 text-blue-800', icon: CheckCircle },
   delivered: { label: 'Entregue', color: 'bg-green-100 text-green-800', icon: CheckCircle },
   cancelled: { label: 'Cancelado', color: 'bg-red-100 text-red-800', icon: XCircle },
 };
@@ -182,7 +180,7 @@ const AdminSales = () => {
       ) : (
         <div className="space-y-4">
           {filteredOrders.map((order) => {
-            const status = statusConfig[order.status] || statusConfig.pending;
+            const status = statusConfig[order.status] || statusConfig.preparing;
             const StatusIcon = status.icon;
 
             return (
