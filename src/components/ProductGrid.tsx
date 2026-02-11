@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
-import { products } from '@/data/products';
 import { supabase } from '@/integrations/supabase/client';
+import { Product } from '@/data/products';
+import { products as staticProducts } from '@/data/products';
 import ProductCard from './ProductCard';
 import {
   Pagination,
@@ -32,13 +33,15 @@ const ProductGrid = () => {
   const [searchQuery, setSearchQuery] = useState('');
   const [currentPage, setCurrentPage] = useState(1);
   const [stockData, setStockData] = useState<StockData>({});
+  const [dbProducts, setDbProducts] = useState<Product[]>([]);
 
-  // Fetch stock data from database
+  // Fetch products from database and merge with static catalog
   useEffect(() => {
-    const fetchStock = async () => {
+    const fetchProducts = async () => {
       const { data, error } = await supabase
         .from('products')
-        .select('id, stock');
+        .select('*')
+        .eq('is_active', true);
       
       if (!error && data) {
         const stockMap: StockData = {};
@@ -46,10 +49,29 @@ const ProductGrid = () => {
           stockMap[p.id] = p.stock;
         });
         setStockData(stockMap);
+
+        // Build product list: use static product data when available (has local images),
+        // otherwise create Product from DB data (for admin-added products)
+        const staticIds = new Set(staticProducts.map(p => p.id));
+        const extraDbProducts: Product[] = data
+          .filter(p => !staticIds.has(p.id))
+          .filter(p => ['flores', 'cestas', 'arranjos'].includes(p.category))
+          .map(p => ({
+            id: p.id,
+            name: p.name,
+            description: p.description,
+            price: p.price,
+            image: p.image_url || '/placeholder.svg',
+            category: p.category as 'flores' | 'cestas' | 'arranjos',
+            characteristics: [],
+            care: p.care || [],
+          }));
+        
+        setDbProducts(extraDbProducts);
       }
     };
     
-    fetchStock();
+    fetchProducts();
     
     // Subscribe to realtime updates
     const channel = supabase
@@ -57,16 +79,20 @@ const ProductGrid = () => {
       .on(
         'postgres_changes',
         {
-          event: 'UPDATE',
+          event: '*',
           schema: 'public',
           table: 'products',
         },
         (payload) => {
-          if (payload.new && typeof payload.new.id === 'number') {
+          if (payload.eventType === 'UPDATE' && payload.new && typeof payload.new.id === 'number') {
             setStockData(prev => ({
               ...prev,
               [payload.new.id as number]: payload.new.stock as number,
             }));
+          }
+          // Re-fetch products on insert/delete to pick up new products
+          if (payload.eventType === 'INSERT' || payload.eventType === 'DELETE') {
+            fetchProducts();
           }
         }
       )
@@ -77,6 +103,8 @@ const ProductGrid = () => {
     };
   }, []);
 
+  // Merge static products with DB-only products
+  const allProducts = [...staticProducts, ...dbProducts];
   const categories: { id: Category; label: string; emoji: string }[] = [
     { id: 'todos', label: 'Todos', emoji: '✨' },
     { id: 'flores', label: 'Buquês', emoji: '💐' },
@@ -114,7 +142,7 @@ const ProductGrid = () => {
     return () => window.removeEventListener('filterCategory', handleCategoryFilter);
   }, []);
 
-  const filteredProducts = products.filter(p => {
+  const filteredProducts = allProducts.filter(p => {
     const matchesCategory = activeCategory === 'todos' || p.category === activeCategory;
     const matchesSearch = searchQuery === '' || 
       p.name.toLowerCase().includes(searchQuery) ||
