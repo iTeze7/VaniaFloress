@@ -186,7 +186,9 @@ const AdminDashboard = () => {
       {/* Header */}
       <div>
         <h1 className="text-3xl font-serif font-bold text-foreground">Dashboard</h1>
-        <p className="text-muted-foreground">Visão geral do seu negócio</p>
+        <p className="text-muted-foreground">
+          Visão geral do seu negócio — {new Date().toLocaleDateString('pt-BR', { weekday: 'long', day: '2-digit', month: 'long', year: 'numeric' })}
+        </p>
       </div>
 
       {/* Stats Cards */}
