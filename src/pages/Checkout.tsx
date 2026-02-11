@@ -43,32 +43,85 @@ const getAvailableTimeSlots = () => {
   const currentMinutes = hours * 60 + minutes;
   const bufferMinutes = 90; // 1h30min para preparar
 
-  const slots: { id: 'morning' | 'afternoon' | 'saturday'; label: string; available: boolean }[] = [];
+  const slots: { id: 'morning' | 'afternoon' | 'saturday'; label: string; available: boolean; isNextDay?: boolean }[] = [];
 
-  if (day === 0) {
-    // Sunday - no delivery today
-  } else if (day === 6) {
+  // Try today's slots first
+  let hasTodaySlot = false;
+
+  if (day === 6) {
     // Saturday - only 10h-14h
-    const saturdayEnd = 14 * 60; // 14:00
+    const saturdayEnd = 14 * 60;
+    const available = currentMinutes + bufferMinutes < saturdayEnd;
+    if (available) hasTodaySlot = true;
     slots.push({
       id: 'saturday',
-      label: 'Horário comercial (10h às 14h)',
-      available: currentMinutes + bufferMinutes < saturdayEnd,
+      label: 'Hoje - Horário comercial (10h às 14h)',
+      available,
     });
-  } else {
+  } else if (day >= 1 && day <= 5) {
     // Weekdays Mon-Fri
-    const morningEnd = 13 * 60; // 13:00
-    const afternoonEnd = 18 * 60; // 18:00
+    const morningEnd = 13 * 60;
+    const afternoonEnd = 18 * 60;
+    const morningAvail = currentMinutes + bufferMinutes < morningEnd;
+    const afternoonAvail = currentMinutes + bufferMinutes < afternoonEnd;
+    if (morningAvail || afternoonAvail) hasTodaySlot = true;
     slots.push({
       id: 'morning',
-      label: 'Manhã (9h às 13h)',
-      available: currentMinutes + bufferMinutes < morningEnd,
+      label: 'Hoje - Manhã (9h às 13h)',
+      available: morningAvail,
     });
     slots.push({
       id: 'afternoon',
-      label: 'Tarde (14h às 18h)',
-      available: currentMinutes + bufferMinutes < afternoonEnd,
+      label: 'Hoje - Tarde (14h às 18h)',
+      available: afternoonAvail,
     });
+  }
+  // Sunday (day === 0) - no today slots
+
+  // If no slots available today, show next business day slots
+  if (!hasTodaySlot) {
+    const nextDay = (day + 1) % 7;
+    if (nextDay === 6) {
+      // Next day is Saturday
+      slots.length = 0;
+      slots.push({
+        id: 'saturday',
+        label: 'Amanhã (Sábado) - Horário comercial (10h às 14h)',
+        available: true,
+        isNextDay: true,
+      });
+    } else if (nextDay === 0) {
+      // Next day is Sunday, show Monday
+      slots.length = 0;
+      slots.push({
+        id: 'morning',
+        label: 'Segunda-feira - Manhã (9h às 13h)',
+        available: true,
+        isNextDay: true,
+      });
+      slots.push({
+        id: 'afternoon',
+        label: 'Segunda-feira - Tarde (14h às 18h)',
+        available: true,
+        isNextDay: true,
+      });
+    } else {
+      // Next day is a weekday
+      const dayNames = ['Domingo', 'Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado'];
+      slots.length = 0;
+      slots.push({
+        id: 'morning',
+        label: `Amanhã (${dayNames[nextDay]}) - Manhã (9h às 13h)`,
+        available: true,
+        isNextDay: true,
+      });
+      slots.push({
+        id: 'afternoon',
+        label: `Amanhã (${dayNames[nextDay]}) - Tarde (14h às 18h)`,
+        available: true,
+        isNextDay: true,
+      });
+    }
   }
 
   return slots;
