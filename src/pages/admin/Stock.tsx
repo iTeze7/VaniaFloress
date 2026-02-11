@@ -264,9 +264,9 @@ const AdminStock = () => {
                           className={`w-16 text-center font-bold ${
                             product.stock === 0
                               ? 'text-destructive'
-                              : product.stock <= 5
+                              : product.stock <= 3
                                 ? 'text-yellow-600'
-                                : 'text-secondary-foreground'
+                                : 'text-green-600'
                           }`}
                         />
                         <button
