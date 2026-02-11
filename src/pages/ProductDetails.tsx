@@ -1,7 +1,8 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { ArrowLeft, ShoppingBag, Heart, Check, Package, ChevronLeft, ChevronRight } from 'lucide-react';
-import { getProductById, ColorVariant } from '@/data/products';
+import { getProductById, ColorVariant, Product } from '@/data/products';
+import { supabase } from '@/integrations/supabase/client';
 import { useCartContext } from '@/contexts/CartContext';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
@@ -13,11 +14,55 @@ const ProductDetails = () => {
   const navigate = useNavigate();
   const { addItem, openCart } = useCartContext();
 
-  const product = id ? getProductById(Number(id)) : undefined;
+  const staticProduct = id ? getProductById(Number(id)) : undefined;
+  const [dbProduct, setDbProduct] = useState<Product | null>(null);
+  const [isLoading, setIsLoading] = useState(!staticProduct);
+
+  useEffect(() => {
+    if (!staticProduct && id) {
+      const fetchProduct = async () => {
+        const { data } = await supabase
+          .from('products')
+          .select('*')
+          .eq('id', Number(id))
+          .eq('is_active', true)
+          .single();
+        
+        if (data) {
+          setDbProduct({
+            id: data.id,
+            name: data.name,
+            description: data.description,
+            price: data.price,
+            image: data.image_url || '/placeholder.svg',
+            category: data.category as 'flores' | 'cestas' | 'arranjos',
+            characteristics: [],
+            care: data.care || [],
+          });
+        }
+        setIsLoading(false);
+      };
+      fetchProduct();
+    }
+  }, [id, staticProduct]);
+
+  const product = staticProduct || dbProduct;
   
   const [selectedColor, setSelectedColor] = useState<string>(
     product?.colorVariants?.[0]?.color || ''
   );
+
+  if (isLoading) {
+    return (
+      <div className="min-h-screen flex flex-col">
+        <Header />
+        <main className="flex-1 flex items-center justify-center pt-20">
+          <div className="animate-spin w-8 h-8 border-4 border-primary border-t-transparent rounded-full" />
+        </main>
+        <Footer />
+      </div>
+    );
+  }
 
   if (!product) {
     return (
