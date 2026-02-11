@@ -103,7 +103,7 @@ const AdminDashboard = () => {
       const dateStr = date.toISOString().split('T')[0];
       const dayOrders = orders.filter(o => o.created_at.startsWith(dateStr));
       dailyData.push({
-        date: date.toLocaleDateString('pt-BR', { weekday: 'short', day: '2-digit' }),
+        date: date.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' }),
         total: dayOrders.reduce((sum, o) => sum + Number(o.total), 0),
         orders: dayOrders.length,
       });
@@ -123,8 +123,10 @@ const AdminDashboard = () => {
         return orderDate >= weekStart && orderDate <= weekEnd;
       });
       
+      const startLabel = weekStart.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' });
+      const endLabel = weekEnd.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' });
       weeklyData.push({
-        date: `Sem ${4 - i}`,
+        date: `${startLabel} - ${endLabel}`,
         total: weekOrders.reduce((sum, o) => sum + Number(o.total), 0),
         orders: weekOrders.length,
       });
