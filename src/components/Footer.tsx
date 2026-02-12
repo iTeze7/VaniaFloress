@@ -1,4 +1,4 @@
-import { Instagram, Phone, MapPin, Heart } from 'lucide-react';
+import { Instagram, Phone, MapPin, Laptop } from 'lucide-react';
 import logoImage from '@/assets/logo.png';
 
 const Footer = () => {
@@ -65,9 +65,15 @@ const Footer = () => {
             <p className="text-sm text-muted-foreground text-center md:text-left">
               © {new Date().getFullYear()} Vânia Flores. Todos os direitos reservados.
             </p>
-            <p className="flex items-center gap-1 text-sm text-muted-foreground">
-              Feito com <Heart size={14} className="text-primary fill-primary" /> para você
-            </p>
+            <a 
+              href="https://iteze.vercel.app" 
+              target="_blank" 
+              rel="noopener noreferrer"
+              className="flex items-center gap-2 text-sm text-muted-foreground hover:text-primary transition-colors"
+            >
+              <Laptop size={14} />
+              Site Desenvolvido por iTezedev
+            </a>
           </div>
         </div>
       </div>
