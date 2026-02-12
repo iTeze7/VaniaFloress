@@ -5,6 +5,7 @@ import { Card, CardContent } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { toast } from 'sonner';
 import { products as catalogProducts } from '@/data/products';
+import { extraProducts } from '@/data/extras';
 
 interface Product {
   id: number;
@@ -191,11 +192,9 @@ const AdminProducts = () => {
       
       const existingIds = new Set(existingProducts?.map(p => p.id) || []);
 
+      // Sync catalog products
       for (const product of catalogProducts) {
         const isNew = !existingIds.has(product.id);
-        
-        // Para produtos novos, define estoque inicial de 10
-        // Para produtos existentes, não atualiza o estoque
         const productData: any = {
           id: product.id,
           name: product.name,
@@ -206,25 +205,35 @@ const AdminProducts = () => {
           care: product.characteristics || product.care || null,
           is_active: true,
         };
-
-        // Só define estoque para produtos novos
-        if (isNew) {
-          productData.stock = 10;
-        }
+        if (isNew) productData.stock = 10;
 
         const { error } = await supabase
           .from('products')
-          .upsert(productData, { 
-            onConflict: 'id',
-            ignoreDuplicates: false 
-          });
+          .upsert(productData, { onConflict: 'id', ignoreDuplicates: false });
+        if (error) { errorCount++; console.error(`Erro ao sincronizar ${product.name}:`, error); }
+        else { successCount++; }
+      }
 
-        if (error) {
-          errorCount++;
-          console.error(`Erro ao sincronizar ${product.name}:`, error);
-        } else {
-          successCount++;
-        }
+      // Sync extra products (pelúcias e chocolates)
+      for (const extra of extraProducts) {
+        const isNew = !existingIds.has(extra.id);
+        const productData: any = {
+          id: extra.id,
+          name: extra.name,
+          description: extra.description,
+          price: extra.price,
+          image_url: extra.image,
+          category: extra.category,
+          care: extra.characteristics || null,
+          is_active: true,
+        };
+        if (isNew) productData.stock = 10;
+
+        const { error } = await supabase
+          .from('products')
+          .upsert(productData, { onConflict: 'id', ignoreDuplicates: false });
+        if (error) { errorCount++; console.error(`Erro ao sincronizar ${extra.name}:`, error); }
+        else { successCount++; }
       }
 
       toast.success(`Sincronização concluída! ${successCount} produtos atualizados${errorCount > 0 ? `, ${errorCount} erros` : ''}`);
@@ -308,6 +317,9 @@ const AdminProducts = () => {
       flores: '🌸 Flores',
       cestas: '🎁 Cestas',
       arranjos: '💐 Arranjos',
+      pelucias: '🧸 Pelúcias',
+      chocolates: '🍫 Chocolates',
+      extras: '✨ Extras',
     };
     return labels[category] || category;
   };
@@ -485,6 +497,8 @@ const AdminProducts = () => {
                     <option value="flores">🌸 Flores</option>
                     <option value="cestas">🎁 Cestas</option>
                     <option value="arranjos">💐 Arranjos</option>
+                    <option value="pelucias">🧸 Pelúcias</option>
+                    <option value="chocolates">🍫 Chocolates</option>
                   </select>
                 </div>
 
