@@ -376,6 +376,14 @@ const Checkout = () => {
           total: item.price * item.quantity,
         }));
         await supabase.from('order_items').insert(orderItems);
+
+        // Decrement stock for each item
+        for (const item of items) {
+          await supabase.rpc('decrement_stock', {
+            p_product_id: item.id,
+            p_quantity: item.quantity,
+          });
+        }
       }
     } catch (err) {
       if (import.meta.env.DEV) console.error('Error saving order:', err);
