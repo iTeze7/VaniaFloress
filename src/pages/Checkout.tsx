@@ -377,9 +377,9 @@ const Checkout = () => {
         }));
         await supabase.from('order_items').insert(orderItems);
 
-        // Decrement stock for each item
+        // Decrement stock for each item using database function
         for (const item of items) {
-          await supabase.rpc('decrement_stock', {
+          await (supabase.rpc as any)('decrement_stock', {
             p_product_id: item.id,
             p_quantity: item.quantity,
           });
