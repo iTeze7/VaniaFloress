@@ -9,7 +9,7 @@ const reasons = [
   {
     icon: Truck,
     title: 'Entrega Rápida',
-    description: 'Entregamos no mesmo dia para pedidos feitos até às 14h na região do bairro.'
+    description: 'Entregamos no mesmo dia para pedidos feitos até às 16h na região do bairro.'
   },
   {
     icon: Award,

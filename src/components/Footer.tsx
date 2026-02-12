@@ -3,7 +3,7 @@ import logoImage from '@/assets/logo.png';
 
 const Footer = () => {
   return (
-    <footer id="contato" className="bg-muted/50 pt-16 pb-8">
+    <footer id="contato" className="bg-accent/30 pt-16 pb-8">
       <div className="container mx-auto px-4">
         <div className="grid grid-cols-1 md:grid-cols-3 gap-10 mb-12">
           {/* Brand */}
