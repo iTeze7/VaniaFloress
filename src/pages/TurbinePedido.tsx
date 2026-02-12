@@ -6,7 +6,8 @@ import Cart from '@/components/Cart';
 import WhatsAppFloat from '@/components/WhatsAppFloat';
 import { extraProducts, ExtraProduct, ExtraVariant } from '@/data/extras';
 import { useCartContext } from '@/contexts/CartContext';
-import { Plus, Check, ArrowLeft } from 'lucide-react';
+import { supabase } from '@/integrations/supabase/client';
+import { Plus, Check, ArrowLeft, Package } from 'lucide-react';
 
 type ExtraCategory = 'todos' | 'pelucias' | 'chocolates';
 
@@ -18,6 +19,7 @@ const TurbinePedido = () => {
   const { addItem } = useCartContext();
   const [addedItems, setAddedItems] = useState<Record<string, boolean>>({});
   const [selectedVariants, setSelectedVariants] = useState<Record<number, ExtraVariant>>({});
+  const [stockData, setStockData] = useState<Record<number, number>>({});
 
   useEffect(() => {
     const categoria = searchParams.get('categoria') as ExtraCategory;
@@ -25,6 +27,24 @@ const TurbinePedido = () => {
       setActiveCategory(categoria);
     }
   }, [searchParams]);
+
+  // Fetch stock data from DB
+  useEffect(() => {
+    const fetchStock = async () => {
+      const extraIds = extraProducts.map(p => p.id);
+      const { data } = await supabase
+        .from('products')
+        .select('id, stock')
+        .in('id', extraIds);
+      
+      if (data) {
+        const stockMap: Record<number, number> = {};
+        data.forEach(p => { stockMap[p.id] = p.stock; });
+        setStockData(stockMap);
+      }
+    };
+    fetchStock();
+  }, []);
 
   const categories: { id: ExtraCategory; label: string; emoji: string }[] = [
     { id: 'todos', label: 'Todos', emoji: '✨' },
@@ -118,6 +138,8 @@ const TurbinePedido = () => {
               const isAdded = addedItems[itemKey];
               const selectedVariant = selectedVariants[product.id];
               const displayImage = selectedVariant ? selectedVariant.image : product.image;
+              const stock = stockData[product.id];
+              const isOutOfStock = stock !== undefined && stock <= 0;
 
               return (
                 <article key={product.id} className="card-product group">
@@ -126,7 +148,9 @@ const TurbinePedido = () => {
                     <img
                       src={displayImage}
                       alt={product.name}
-                      className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
+                      className={`w-full h-full object-cover transition-transform duration-700 group-hover:scale-110 ${
+                        isOutOfStock ? 'grayscale' : ''
+                      }`}
                       loading="lazy"
                     />
                     
@@ -180,16 +204,34 @@ const TurbinePedido = () => {
                     )}
 
                     <div className="flex items-center justify-between">
-                      <span className="text-2xl font-bold text-primary">
-                        {formatPrice(product.price)}
-                      </span>
+                      <div className="flex flex-col gap-1">
+                        <span className="text-2xl font-bold text-primary">
+                          {formatPrice(product.price)}
+                        </span>
+                        {stock !== undefined && (
+                          <div className={`flex items-center gap-1 text-xs ${
+                            stock === 0
+                              ? 'text-destructive'
+                              : stock <= 5
+                                ? 'text-yellow-600'
+                                : 'text-muted-foreground'
+                          }`}>
+                            <Package size={12} />
+                            <span>
+                              {stock === 0 ? 'Esgotado' : stock <= 5 ? `Apenas ${stock}` : `${stock} em estoque`}
+                            </span>
+                          </div>
+                        )}
+                      </div>
 
                       <button
                         onClick={() => handleAddToCart(product)}
-                        disabled={isAdded || (product.variants && !selectedVariant)}
+                        disabled={isAdded || isOutOfStock || (product.variants && !selectedVariant)}
                         className={`flex items-center gap-2 px-4 py-2.5 rounded-full font-medium transition-all duration-300 ${
                           isAdded
                             ? 'bg-secondary text-secondary-foreground'
+                            : isOutOfStock
+                            ? 'bg-muted text-muted-foreground cursor-not-allowed'
                             : product.variants && !selectedVariant
                             ? 'bg-muted text-muted-foreground cursor-not-allowed'
                             : 'bg-primary text-primary-foreground hover:shadow-lg hover:-translate-y-0.5'
@@ -200,6 +242,8 @@ const TurbinePedido = () => {
                             <Check size={18} />
                             Adicionado
                           </>
+                        ) : isOutOfStock ? (
+                          <>Esgotado</>
                         ) : (
                           <>
                             <Plus size={18} />
