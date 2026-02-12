@@ -62,14 +62,14 @@ const Footer = () => {
         {/* Divider */}
         <div className="border-t border-border pt-8">
           <div className="flex flex-col md:flex-row items-center justify-between gap-4">
-            <p className="text-sm text-muted-foreground text-center md:text-left">
+            <p className="text-sm text-muted-foreground text-center md:text-left font-bold">
               © {new Date().getFullYear()} Vânia Flores. Todos os direitos reservados.
             </p>
             <a 
               href="https://iteze.vercel.app" 
               target="_blank" 
               rel="noopener noreferrer"
-              className="flex items-center gap-2 text-sm text-muted-foreground hover:text-primary transition-colors"
+              className="flex items-center gap-2 text-sm text-muted-foreground hover:text-primary transition-colors font-bold"
             >
               <Laptop size={14} />
               Site Desenvolvido por iTezedev
