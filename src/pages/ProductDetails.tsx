@@ -17,8 +17,19 @@ const ProductDetails = () => {
   const staticProduct = id ? getProductById(Number(id)) : undefined;
   const [dbProduct, setDbProduct] = useState<Product | null>(null);
   const [isLoading, setIsLoading] = useState(!staticProduct);
+  const [stock, setStock] = useState<number | undefined>(undefined);
 
   useEffect(() => {
+    const fetchStock = async () => {
+      if (!id) return;
+      const { data } = await supabase
+        .from('products')
+        .select('stock')
+        .eq('id', Number(id))
+        .single();
+      if (data) setStock(data.stock);
+    };
+
     if (!staticProduct && id) {
       const fetchProduct = async () => {
         const { data } = await supabase
@@ -29,6 +40,7 @@ const ProductDetails = () => {
           .single();
         
         if (data) {
+          setStock(data.stock);
           setDbProduct({
             id: data.id,
             name: data.name,
@@ -43,6 +55,8 @@ const ProductDetails = () => {
         setIsLoading(false);
       };
       fetchProduct();
+    } else {
+      fetchStock();
     }
   }, [id, staticProduct]);
 
@@ -248,10 +262,15 @@ const ProductDetails = () => {
               {/* Add to cart button */}
               <button
                 onClick={handleAddToCart}
-                className="w-full btn-primary flex items-center justify-center gap-3 text-lg py-4"
+                disabled={stock !== undefined && stock <= 0}
+                className={`w-full flex items-center justify-center gap-3 text-lg py-4 rounded-full font-medium transition-all ${
+                  stock !== undefined && stock <= 0
+                    ? 'bg-muted text-muted-foreground cursor-not-allowed'
+                    : 'btn-primary'
+                }`}
               >
                 <ShoppingBag size={22} />
-                Adicionar ao Carrinho
+                {stock !== undefined && stock <= 0 ? 'Produto Esgotado' : 'Adicionar ao Carrinho'}
               </button>
             </div>
           </div>
