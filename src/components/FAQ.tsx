@@ -8,7 +8,7 @@ import {
 const faqs = [
   {
     question: 'Qual o prazo de entrega?',
-    answer: 'Para pedidos realizados até às 14h, entregamos no mesmo dia na região do bairro. Para outras localidades, o prazo pode variar de 1 a 2 dias úteis.'
+    answer: 'Para entregas pedimos até 1h para confecção do buquê. Entregamos no mesmo dia na região do bairro.'
   },
   {
     question: 'Posso personalizar meu arranjo?',
@@ -16,7 +16,7 @@ const faqs = [
   },
   {
     question: 'Quais formas de pagamento são aceitas?',
-    answer: 'Aceitamos PIX, cartões de crédito e débito, e transferência bancária. O pagamento pode ser feito no ato da entrega ou antecipadamente.'
+    answer: 'Aceitamos PIX e cartões de crédito e débito. O pagamento deve ser feito antes da entrega.'
   },
   {
     question: 'As flores são frescas?',
@@ -24,7 +24,7 @@ const faqs = [
   },
   {
     question: 'Vocês entregam em qual região?',
-    answer: 'Realizamos entregas em toda a cidade e região metropolitana. Para localidades mais distantes, entre em contato para verificar disponibilidade e valor do frete.'
+    answer: 'Realizamos entregas em toda a região e bairros próximos. Para localidades mais distantes, entre em contato para verificar disponibilidade e valor do frete.'
   },
   {
     question: 'Como cuidar das flores para durarem mais?',
