@@ -42,12 +42,12 @@ function calculatePrice(distanceKm: number): { price: number; estimatedDays: str
   // Round distance up to nearest integer for pricing
   const roundedKm = Math.ceil(distanceKm);
 
-  if (roundedKm <= 3) {
+  if (roundedKm <= 4) {
     return { price: 14.0, estimatedDays: "1 dia útil" };
   }
 
-  // Above 3km: R$14 base + R$3 for each km above 3
-  const extraKm = roundedKm - 3;
+  // Above 4km: R$14 base + R$3 for each km above 4
+  const extraKm = roundedKm - 4;
   const price = 14.0 + extraKm * 3.0;
 
   let estimatedDays = "1 dia útil";
