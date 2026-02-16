@@ -5,9 +5,15 @@ const corsHeaders = {
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
 };
 
-// Store coordinates (Rua Benedito Valadares Ribeiro, 413, Vila Nova Cumbica, Guarulhos)
-const STORE_LAT = -23.4448;
-const STORE_LON = -46.4780;
+// Store address for geocoding (same API ensures consistent coordinates)
+const STORE_ADDRESS = "Rua Benedito Valadares Ribeiro";
+const STORE_NUMBER = "413";
+const STORE_NEIGHBORHOOD = "Vila Nova Cumbica";
+const STORE_CITY = "Guarulhos";
+const STORE_CEP = "07232080";
+
+// Cache store coordinates after first geocode
+let storeCoords: { lat: number; lon: number } | null = null;
 
 function haversineDistance(lat1: number, lon1: number, lat2: number, lon2: number): number {
   const R = 6371;
@@ -97,6 +103,16 @@ serve(async (req) => {
       );
     }
 
+    // Geocode store address on first request (ensures same API = consistent coords)
+    if (!storeCoords) {
+      storeCoords = await geocodeAddress(STORE_ADDRESS, STORE_NUMBER, STORE_NEIGHBORHOOD, STORE_CITY, STORE_CEP);
+      if (!storeCoords) {
+        // Fallback to hardcoded if geocoding fails
+        storeCoords = { lat: -23.4448, lon: -46.4780 };
+      }
+      console.log("Store coordinates:", storeCoords);
+    }
+
     const coords = await geocodeAddress(
       address || "",
       number || "",
@@ -112,7 +128,7 @@ serve(async (req) => {
       );
     }
 
-    const distance = haversineDistance(STORE_LAT, STORE_LON, coords.lat, coords.lon);
+    const distance = haversineDistance(storeCoords.lat, storeCoords.lon, coords.lat, coords.lon);
     const roundedDistance = Math.round(distance * 10) / 10;
     const { price, estimatedDays } = calculatePrice(distance);
 
