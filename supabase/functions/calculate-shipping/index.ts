@@ -63,42 +63,41 @@ serve(async (req) => {
   }
 
   try {
-    const { address, number, neighborhood, city, cep } = await req.json();
+    const { cep } = await req.json();
 
-    if (!address || !city) {
+    if (!cep) {
       return new Response(
-        JSON.stringify({ error: "Endereço e cidade são obrigatórios" }),
+        JSON.stringify({ error: "CEP é obrigatório" }),
         { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } }
       );
     }
 
-    // Build search queries - try multiple formats for better geocoding
-    const queries = [
-      `${address}, ${number || ""}, ${neighborhood || ""}, ${city}, SP, Brasil`,
-      `${address} ${number || ""}, ${city}, SP, Brasil`,
-      `${neighborhood || ""}, ${city}, SP, Brasil`,
-    ];
-
-    if (cep) {
-      const cepClean = cep.replace(/\D/g, "");
-      queries.push(cepClean);
+    const cepClean = cep.replace(/\D/g, "");
+    if (cepClean.length !== 8) {
+      return new Response(
+        JSON.stringify({ error: "CEP inválido. Informe um CEP com 8 dígitos." }),
+        { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+      );
     }
 
+    // Geocode CEP using Nominatim
     let customerLat: number | null = null;
     let customerLon: number | null = null;
 
+    const queries = [
+      cepClean,
+      `${cepClean}, Brasil`,
+    ];
+
     for (const query of queries) {
       if (customerLat !== null) break;
-      
       const encodedQuery = encodeURIComponent(query.trim());
       const url = `https://nominatim.openstreetmap.org/search?q=${encodedQuery}&format=json&limit=1&countrycodes=br`;
-      
       try {
         const res = await fetch(url, {
           headers: { "User-Agent": "VaniaFlores/1.0" },
         });
         const data = await res.json();
-        
         if (data && data.length > 0) {
           customerLat = parseFloat(data[0].lat);
           customerLon = parseFloat(data[0].lon);
@@ -110,18 +109,14 @@ serve(async (req) => {
 
     if (customerLat === null || customerLon === null) {
       return new Response(
-        JSON.stringify({ error: "Não foi possível localizar o endereço. Verifique os dados informados." }),
+        JSON.stringify({ error: "Não foi possível localizar o CEP. Verifique se está correto." }),
         { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } }
       );
     }
 
-    // Get store coordinates
     const store = await getStoreCoords();
-
-    // Calculate straight-line distance (no multiplier - haversine is close enough for urban areas)
     const distance = haversineDistance(store.lat, store.lon, customerLat, customerLon);
     const roundedDistance = Math.round(distance * 10) / 10;
-
     const { price, estimatedDays } = calculatePrice(distance);
 
     return new Response(

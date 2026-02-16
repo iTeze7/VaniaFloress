@@ -226,8 +226,8 @@ const Checkout = () => {
   };
 
   const handleCalculateShipping = async () => {
-    if (!deliveryData.address.trim() || !deliveryData.city.trim()) {
-      setShippingError('Preencha o endereço e a cidade para calcular o frete.');
+    if (!deliveryData.cep || deliveryData.cep.replace(/\D/g, '').length !== 8) {
+      setShippingError('Preencha o CEP corretamente para calcular o frete.');
       return;
     }
     setIsCalculatingShipping(true);
@@ -236,10 +236,6 @@ const Checkout = () => {
     try {
       const { data, error } = await supabase.functions.invoke('calculate-shipping', {
         body: {
-          address: deliveryData.address,
-          number: deliveryData.number,
-          neighborhood: deliveryData.neighborhood,
-          city: deliveryData.city,
           cep: deliveryData.cep,
         },
       });
