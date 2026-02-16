@@ -22,7 +22,8 @@ function haversineDistance(lat1: number, lon1: number, lat2: number, lon2: numbe
 }
 
 function calculatePrice(distanceKm: number): { price: number; estimatedDays: string } {
-  const roundedKm = Math.ceil(distanceKm);
+  // Use floor so 4.1-4.9 = 4km, 5.0-5.9 = 5km, etc.
+  const roundedKm = Math.floor(distanceKm);
 
   if (roundedKm <= 4) {
     return { price: 14.0, estimatedDays: "1 dia útil" };
