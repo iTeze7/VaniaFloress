@@ -1,6 +1,6 @@
-import { useState, useEffect, useMemo } from 'react';
+import { useState, useEffect, useMemo, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { ArrowLeft, ArrowRight, User, Truck, Gift, CreditCard, Check, Store, MapPin, MessageCircle, Clock, CalendarDays } from 'lucide-react';
+import { ArrowLeft, ArrowRight, User, Truck, Gift, CreditCard, Check, Store, MapPin, MessageCircle, Clock, CalendarDays, Loader2, Copy, CheckCircle2 } from 'lucide-react';
 import { useCartContext } from '@/contexts/CartContext';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
@@ -35,94 +35,59 @@ interface DeliveryData {
   pickupPersonName: string;
 }
 
+interface CardData {
+  number: string;
+  holderName: string;
+  holderCpf: string;
+  expMonth: string;
+  expYear: string;
+  cvv: string;
+  installments: number;
+}
+
 type PaymentMethod = 'card' | 'pix';
 
 const getAvailableTimeSlots = () => {
   const now = new Date();
-  const day = now.getDay(); // 0=Sunday, 6=Saturday
+  const day = now.getDay();
   const hours = now.getHours();
   const minutes = now.getMinutes();
   const currentMinutes = hours * 60 + minutes;
-  const bufferMinutes = 90; // 1h30min para preparar
+  const bufferMinutes = 90;
 
   const slots: { id: 'morning' | 'afternoon' | 'saturday'; label: string; available: boolean; isNextDay?: boolean }[] = [];
 
-  // Try today's slots first
   let hasTodaySlot = false;
 
   if (day === 6) {
-    // Saturday - only 10h-14h
     const saturdayEnd = 14 * 60;
     const available = currentMinutes + bufferMinutes < saturdayEnd;
     if (available) hasTodaySlot = true;
-    slots.push({
-      id: 'saturday',
-      label: 'Hoje - Horário comercial (10h às 14h)',
-      available,
-    });
+    slots.push({ id: 'saturday', label: 'Hoje - Horário comercial (10h às 14h)', available });
   } else if (day >= 1 && day <= 5) {
-    // Weekdays Mon-Fri
     const morningEnd = 13 * 60;
     const afternoonEnd = 18 * 60;
     const morningAvail = currentMinutes + bufferMinutes < morningEnd;
     const afternoonAvail = currentMinutes + bufferMinutes < afternoonEnd;
     if (morningAvail || afternoonAvail) hasTodaySlot = true;
-    slots.push({
-      id: 'morning',
-      label: 'Hoje - Manhã (9h às 13h)',
-      available: morningAvail,
-    });
-    slots.push({
-      id: 'afternoon',
-      label: 'Hoje - Tarde (14h às 18h)',
-      available: afternoonAvail,
-    });
+    slots.push({ id: 'morning', label: 'Hoje - Manhã (9h às 13h)', available: morningAvail });
+    slots.push({ id: 'afternoon', label: 'Hoje - Tarde (14h às 18h)', available: afternoonAvail });
   }
-  // Sunday (day === 0) - no today slots
 
-  // If no slots available today, show next business day slots
   if (!hasTodaySlot) {
     const nextDay = (day + 1) % 7;
     if (nextDay === 6) {
-      // Next day is Saturday
       slots.length = 0;
-      slots.push({
-        id: 'saturday',
-        label: 'Amanhã (Sábado) - Horário comercial (10h às 14h)',
-        available: true,
-        isNextDay: true,
-      });
+      slots.push({ id: 'saturday', label: 'Amanhã (Sábado) - Horário comercial (10h às 14h)', available: true, isNextDay: true });
     } else if (nextDay === 0) {
-      // Next day is Sunday, show Monday
       slots.length = 0;
-      slots.push({
-        id: 'morning',
-        label: 'Segunda-feira - Manhã (9h às 13h)',
-        available: true,
-        isNextDay: true,
-      });
-      slots.push({
-        id: 'afternoon',
-        label: 'Segunda-feira - Tarde (14h às 18h)',
-        available: true,
-        isNextDay: true,
-      });
+      slots.push({ id: 'morning', label: 'Segunda-feira - Manhã (9h às 13h)', available: true, isNextDay: true });
+      slots.push({ id: 'afternoon', label: 'Segunda-feira - Tarde (14h às 18h)', available: true, isNextDay: true });
     } else {
-      // Next day is a weekday
       const dayNames = ['Domingo', 'Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado'];
       slots.length = 0;
-      slots.push({
-        id: 'morning',
-        label: `Amanhã (${dayNames[nextDay]}) - Manhã (9h às 13h)`,
-        available: true,
-        isNextDay: true,
-      });
-      slots.push({
-        id: 'afternoon',
-        label: `Amanhã (${dayNames[nextDay]}) - Tarde (14h às 18h)`,
-        available: true,
-        isNextDay: true,
-      });
+      slots.push({ id: 'morning', label: `Amanhã (${dayNames[nextDay]}) - Manhã (9h às 13h)`, available: true, isNextDay: true });
+      slots.push({ id: 'afternoon', label: `Amanhã (${dayNames[nextDay]}) - Tarde (14h às 18h)`, available: true, isNextDay: true });
     }
   }
 
@@ -138,7 +103,7 @@ const STEPS = [
 
 const Checkout = () => {
   const navigate = useNavigate();
-  const { items, subtotal, shipping, total } = useCartContext();
+  const { items, subtotal, shipping, total, clearCart } = useCartContext();
   
   const [currentStep, setCurrentStep] = useState(1);
   const [customerData, setCustomerData] = useState<CustomerData>({
@@ -163,19 +128,39 @@ const Checkout = () => {
   const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>('pix');
   const [errors, setErrors] = useState<Record<string, string>>({});
 
+  // Payment states
+  const [isProcessing, setIsProcessing] = useState(false);
+  const [paymentStep, setPaymentStep] = useState<'select' | 'pix_waiting' | 'card_form' | 'success'>('select');
+  const [pixData, setPixData] = useState<{ qrCodeText: string; qrCodeImage: string; orderId: string } | null>(null);
+  const [cardData, setCardData] = useState<CardData>({
+    number: '',
+    holderName: '',
+    holderCpf: '',
+    expMonth: '',
+    expYear: '',
+    cvv: '',
+    installments: 1,
+  });
+  const [pixCopied, setPixCopied] = useState(false);
+  const pixPollRef = useRef<NodeJS.Timeout | null>(null);
+
   const availableTimeSlots = useMemo(() => getAvailableTimeSlots(), []);
 
   useEffect(() => {
-    if (items.length === 0) {
+    if (items.length === 0 && paymentStep !== 'success') {
       navigate('/');
     }
-  }, [items, navigate]);
+  }, [items, navigate, paymentStep]);
+
+  // Cleanup polling on unmount
+  useEffect(() => {
+    return () => {
+      if (pixPollRef.current) clearInterval(pixPollRef.current);
+    };
+  }, []);
 
   const formatPrice = (price: number) => {
-    return price.toLocaleString('pt-BR', {
-      style: 'currency',
-      currency: 'BRL',
-    });
+    return price.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
   };
 
   const formatPhone = (value: string) => {
@@ -190,6 +175,20 @@ const Checkout = () => {
     const numbers = value.replace(/\D/g, '');
     if (numbers.length <= 5) return numbers;
     return `${numbers.slice(0, 5)}-${numbers.slice(5, 8)}`;
+  };
+
+  const formatCardNumber = (value: string) => {
+    const numbers = value.replace(/\D/g, '');
+    const groups = numbers.match(/.{1,4}/g);
+    return groups ? groups.join(' ') : numbers;
+  };
+
+  const formatCpf = (value: string) => {
+    const numbers = value.replace(/\D/g, '');
+    if (numbers.length <= 3) return numbers;
+    if (numbers.length <= 6) return `${numbers.slice(0, 3)}.${numbers.slice(3)}`;
+    if (numbers.length <= 9) return `${numbers.slice(0, 3)}.${numbers.slice(3, 6)}.${numbers.slice(6)}`;
+    return `${numbers.slice(0, 3)}.${numbers.slice(3, 6)}.${numbers.slice(6, 9)}-${numbers.slice(9, 11)}`;
   };
 
   const validateStep1 = () => {
@@ -220,6 +219,19 @@ const Checkout = () => {
     return Object.keys(newErrors).length === 0;
   };
 
+  const validateCardData = () => {
+    const newErrors: Record<string, string> = {};
+    const cardNum = cardData.number.replace(/\s/g, '');
+    if (cardNum.length < 13 || cardNum.length > 19) newErrors.cardNumber = 'Número do cartão inválido';
+    if (!cardData.holderName.trim()) newErrors.cardHolder = 'Nome do titular é obrigatório';
+    const cpfDigits = cardData.holderCpf.replace(/\D/g, '');
+    if (cpfDigits.length !== 11) newErrors.cardCpf = 'CPF inválido';
+    if (!cardData.expMonth || !cardData.expYear) newErrors.cardExp = 'Data de validade inválida';
+    if (cardData.cvv.length < 3) newErrors.cardCvv = 'CVV inválido';
+    setErrors(newErrors);
+    return Object.keys(newErrors).length === 0;
+  };
+
   const handleNext = () => {
     if (currentStep === 1 && !validateStep1()) return;
     if (currentStep === 2 && !validateStep2()) return;
@@ -230,6 +242,11 @@ const Checkout = () => {
   };
 
   const handleBack = () => {
+    if (paymentStep !== 'select') {
+      setPaymentStep('select');
+      if (pixPollRef.current) clearInterval(pixPollRef.current);
+      return;
+    }
     if (currentStep > 1) {
       setCurrentStep(currentStep - 1);
       window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -249,83 +266,8 @@ const Checkout = () => {
 
   const finalTotal = (deliveryData.type === 'pickup' ? subtotal : total) + extrasTotal;
 
-  const generateWhatsAppMessage = () => {
-    let message = '🌸 *PEDIDO VÂNIA FLORES*\n\n';
-    message += '━━━━━━━━━━━━━━━━━━━━\n';
-    message += '*DADOS DO CLIENTE:*\n';
-    message += `Nome: ${customerData.name}\n`;
-    message += `Email: ${customerData.email}\n`;
-    message += `Telefone: ${customerData.phone}\n\n`;
-    
-    message += '━━━━━━━━━━━━━━━━━━━━\n';
-    if (deliveryData.type === 'delivery') {
-      message += '*DADOS DE ENTREGA:*\n';
-      message += `Destinatário: ${deliveryData.recipientName}\n`;
-      message += `Endereço: ${deliveryData.address}, ${deliveryData.number}\n`;
-      message += `Bairro: ${deliveryData.neighborhood}\n`;
-      message += `Cidade: ${deliveryData.city}\n`;
-      message += `CEP: ${deliveryData.cep}\n`;
-      message += `Tipo: ${deliveryData.addressType === 'residential' ? 'Residencial' : 'Comercial'}\n`;
-      if (deliveryData.deliveryTimeSlot === 'schedule') {
-        message += `Horário: Agendamento para outro dia (cliente entrará em contato)\n\n`;
-      } else {
-        const slotLabel = deliveryData.deliveryTimeSlot === 'morning' ? 'Manhã (9h às 13h)' :
-          deliveryData.deliveryTimeSlot === 'afternoon' ? 'Tarde (14h às 18h)' :
-          deliveryData.deliveryTimeSlot === 'saturday' ? 'Sábado (10h às 14h)' : '';
-        message += `Horário de entrega: ${slotLabel}\n\n`;
-      }
-    } else {
-      message += '*RETIRADA NO LOCAL:*\n';
-      message += `Nome de quem vai retirar: ${deliveryData.pickupPersonName}\n`;
-      message += 'Endereço: Rua Benedito Valadares Ribeiro, 413 - Vila Nova Cumbica - Guarulhos\n\n';
-    }
-    
-    message += '━━━━━━━━━━━━━━━━━━━━\n';
-    message += '*PRODUTOS:*\n\n';
-    items.forEach((item, index) => {
-      message += `${index + 1}. ${item.name}\n`;
-      message += `   Qtd: ${item.quantity} x ${formatPrice(item.price)}\n`;
-      message += `   Subtotal: ${formatPrice(item.price * item.quantity)}\n\n`;
-    });
-
-    if (selectedExtras.length > 0 || customCardMessage) {
-      message += '━━━━━━━━━━━━━━━━━━━━\n';
-      message += '*ADICIONAIS:*\n';
-      selectedExtras.forEach(id => {
-        const extra = checkoutExtras.find(e => e.id === id);
-        if (extra) {
-          message += `• ${extra.name} - ${formatPrice(extra.price)}\n`;
-          if (id === 'cartao-personalizado' && customCardMessage) {
-            message += `  📝 Mensagem: "${customCardMessage}"\n`;
-          }
-        }
-      });
-      message += '\n';
-    }
-    
-    message += '━━━━━━━━━━━━━━━━━━━━\n';
-    message += `*Subtotal Produtos:* ${formatPrice(subtotal)}\n`;
-    if (extrasTotal > 0) {
-      message += `*Adicionais:* ${formatPrice(extrasTotal)}\n`;
-    }
-    if (deliveryData.type === 'pickup') {
-      message += `*Entrega:* Retirada no local (GRÁTIS)\n`;
-    } else if (shipping) {
-      message += `*Frete (${shipping.regionName}):* ${formatPrice(shipping.price)}\n`;
-    }
-    message += '━━━━━━━━━━━━━━━━━━━━\n';
-    message += `*💰 TOTAL: ${formatPrice(finalTotal)}*\n\n`;
-    message += '━━━━━━━━━━━━━━━━━━━━\n';
-    message += `*Forma de Pagamento:* ${paymentMethod === 'pix' ? 'PIX' : 'Cartão'}\n\n`;
-    message += 'Olá! Gostaria de finalizar este pedido.\n';
-    message += 'Por favor, me envie o link de pagamento. 💐';
-    
-    return encodeURIComponent(message);
-  };
-
-  const handleFinalize = async () => {
+  const saveOrderToDatabase = async (paymentId?: string) => {
     try {
-      // Save order to database
       const shippingPrice = deliveryData.type === 'pickup' ? 0 : (shipping?.price || 0);
       const notesArr: string[] = [];
       if (deliveryData.deliveryTimeSlot) {
@@ -335,9 +277,7 @@ const Checkout = () => {
           deliveryData.deliveryTimeSlot === 'schedule' ? 'Agendamento para outro dia' : '';
         if (slotLabel) notesArr.push(`Horário: ${slotLabel}`);
       }
-      if (customCardMessage) {
-        notesArr.push(`Cartão personalizado: "${customCardMessage}"`);
-      }
+      if (customCardMessage) notesArr.push(`Cartão personalizado: "${customCardMessage}"`);
       selectedExtras.forEach(id => {
         const extra = checkoutExtras.find(e => e.id === id);
         if (extra && id !== 'cartao-personalizado') notesArr.push(`Adicional: ${extra.name}`);
@@ -349,7 +289,7 @@ const Checkout = () => {
           customer_name: customerData.name,
           customer_email: customerData.email,
           customer_phone: customerData.phone,
-          shipping_address: deliveryData.type === 'delivery' 
+          shipping_address: deliveryData.type === 'delivery'
             ? `${deliveryData.address}, ${deliveryData.number} - ${deliveryData.neighborhood}, ${deliveryData.city}`
             : 'Retirada no local',
           shipping_cep: deliveryData.cep || null,
@@ -358,6 +298,7 @@ const Checkout = () => {
           total: finalTotal,
           status: 'preparing',
           payment_method: paymentMethod === 'pix' ? 'PIX' : 'Cartão',
+          payment_id: paymentId || null,
           notes: notesArr.length > 0 ? notesArr.join(' | ') : null,
         })
         .select('id')
@@ -365,8 +306,10 @@ const Checkout = () => {
 
       if (orderError) {
         if (import.meta.env.DEV) console.error('Order save error:', orderError);
-      } else if (order) {
-        // Save order items
+        return null;
+      }
+
+      if (order) {
         const orderItems = items.map(item => ({
           order_id: order.id,
           product_id: item.id,
@@ -377,7 +320,6 @@ const Checkout = () => {
         }));
         await supabase.from('order_items').insert(orderItems);
 
-        // Decrement stock for each item using database function
         for (const item of items) {
           await (supabase.rpc as any)('decrement_stock', {
             p_product_id: item.id,
@@ -385,16 +327,167 @@ const Checkout = () => {
           });
         }
       }
+
+      return order?.id;
     } catch (err) {
       if (import.meta.env.DEV) console.error('Error saving order:', err);
+      return null;
     }
-
-    // Always open WhatsApp regardless of DB save result
-    const message = generateWhatsAppMessage();
-    window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${message}`, '_blank');
   };
 
-  if (items.length === 0) return null;
+  const handlePixPayment = async () => {
+    setIsProcessing(true);
+    try {
+      const { data, error } = await supabase.functions.invoke('pagbank-payment', {
+        body: {
+          action: 'create_pix',
+          orderData: {
+            referenceId: `VF-${Date.now()}`,
+            customerName: customerData.name,
+            customerEmail: customerData.email,
+            customerPhone: customerData.phone,
+            items: items.map(item => ({
+              name: item.name,
+              quantity: item.quantity,
+              price: item.price,
+            })),
+            totalAmount: finalTotal,
+          },
+        },
+      });
+
+      if (error) throw error;
+      if (data.error) throw new Error(data.error);
+
+      setPixData({
+        qrCodeText: data.qrCodeText,
+        qrCodeImage: data.qrCodeImage,
+        orderId: data.orderId,
+      });
+      setPaymentStep('pix_waiting');
+
+      // Start polling for payment status
+      pixPollRef.current = setInterval(async () => {
+        try {
+          const { data: statusData } = await supabase.functions.invoke('pagbank-payment', {
+            body: { action: 'check_status', orderId: data.orderId },
+          });
+
+          if (statusData?.status === 'PAID') {
+            if (pixPollRef.current) clearInterval(pixPollRef.current);
+            await saveOrderToDatabase(data.orderId);
+            setPaymentStep('success');
+            clearCart();
+            toast.success('Pagamento confirmado! 🎉');
+          }
+        } catch {
+          // Ignore polling errors
+        }
+      }, 5000);
+    } catch (err: any) {
+      console.error('PIX error:', err);
+      toast.error('Erro ao gerar PIX. Tente novamente.');
+    } finally {
+      setIsProcessing(false);
+    }
+  };
+
+  const handleCardPayment = async () => {
+    if (!validateCardData()) return;
+
+    setIsProcessing(true);
+    try {
+      const { data, error } = await supabase.functions.invoke('pagbank-payment', {
+        body: {
+          action: 'create_card',
+          orderData: {
+            referenceId: `VF-${Date.now()}`,
+            customerName: customerData.name,
+            customerEmail: customerData.email,
+            customerPhone: customerData.phone,
+            items: items.map(item => ({
+              name: item.name,
+              quantity: item.quantity,
+              price: item.price,
+            })),
+            totalAmount: finalTotal,
+            card: {
+              number: cardData.number,
+              holderName: cardData.holderName,
+              holderCpf: cardData.holderCpf,
+              expMonth: cardData.expMonth,
+              expYear: cardData.expYear,
+              cvv: cardData.cvv,
+              installments: cardData.installments,
+            },
+          },
+        },
+      });
+
+      if (error) throw error;
+      if (data.error) throw new Error(data.error);
+
+      if (data.status === 'PAID' || data.status === 'AUTHORIZED') {
+        await saveOrderToDatabase(data.orderId);
+        setPaymentStep('success');
+        clearCart();
+        toast.success('Pagamento aprovado! 🎉');
+      } else {
+        toast.error('Pagamento não aprovado. Verifique os dados do cartão.');
+      }
+    } catch (err: any) {
+      console.error('Card error:', err);
+      toast.error('Erro ao processar pagamento. Verifique os dados.');
+    } finally {
+      setIsProcessing(false);
+    }
+  };
+
+  const handleFinalize = () => {
+    if (paymentMethod === 'pix') {
+      handlePixPayment();
+    } else {
+      setPaymentStep('card_form');
+    }
+  };
+
+  const copyPixCode = () => {
+    if (pixData?.qrCodeText) {
+      navigator.clipboard.writeText(pixData.qrCodeText);
+      setPixCopied(true);
+      toast.success('Código PIX copiado!');
+      setTimeout(() => setPixCopied(false), 3000);
+    }
+  };
+
+  if (items.length === 0 && paymentStep !== 'success') return null;
+
+  // Success screen
+  if (paymentStep === 'success') {
+    return (
+      <div className="min-h-screen bg-background flex flex-col">
+        <Header />
+        <main className="flex-1 container mx-auto px-4 py-8 flex items-center justify-center">
+          <div className="text-center max-w-md">
+            <div className="w-20 h-20 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-6">
+              <CheckCircle2 className="text-green-600" size={40} />
+            </div>
+            <h1 className="font-serif text-3xl font-bold mb-4">Pagamento Confirmado!</h1>
+            <p className="text-muted-foreground mb-6">
+              Seu pedido foi recebido e está sendo preparado com muito carinho. 💐
+            </p>
+            <p className="text-sm text-muted-foreground mb-8">
+              Você receberá atualizações por email em {customerData.email}
+            </p>
+            <Button onClick={() => navigate('/')} className="gap-2">
+              Voltar para a loja
+            </Button>
+          </div>
+        </main>
+        <Footer />
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen bg-background flex flex-col">
@@ -496,7 +589,6 @@ const Checkout = () => {
                     Entrega
                   </h2>
 
-                  {/* Delivery Type Toggle */}
                   <div className="grid grid-cols-2 gap-4">
                     <button
                       type="button"
@@ -646,7 +738,6 @@ const Checkout = () => {
                             </button>
                           ))}
 
-                          {/* Schedule for another day */}
                           <button
                             type="button"
                             onClick={() => setDeliveryData({...deliveryData, deliveryTimeSlot: 'schedule'})}
@@ -829,38 +920,182 @@ const Checkout = () => {
                     <CreditCard className="text-primary" size={24} />
                     Forma de Pagamento
                   </h2>
-                  <RadioGroup 
-                    value={paymentMethod} 
-                    onValueChange={(value: PaymentMethod) => setPaymentMethod(value)}
-                    className="space-y-3"
-                  >
-                    <label
-                      className={`flex items-center gap-4 p-4 rounded-xl border-2 cursor-pointer transition-all ${
-                        paymentMethod === 'pix'
-                          ? 'border-primary bg-primary/10'
-                          : 'border-border hover:border-primary/50'
-                      }`}
+
+                  {paymentStep === 'select' && (
+                    <RadioGroup 
+                      value={paymentMethod} 
+                      onValueChange={(value: PaymentMethod) => setPaymentMethod(value)}
+                      className="space-y-3"
                     >
-                      <RadioGroupItem value="pix" id="pix" />
-                      <div className="flex-1">
-                        <p className="font-medium">PIX</p>
-                        <p className="text-sm text-muted-foreground">Pagamento instantâneo</p>
+                      <label
+                        className={`flex items-center gap-4 p-4 rounded-xl border-2 cursor-pointer transition-all ${
+                          paymentMethod === 'pix'
+                            ? 'border-primary bg-primary/10'
+                            : 'border-border hover:border-primary/50'
+                        }`}
+                      >
+                        <RadioGroupItem value="pix" id="pix" />
+                        <div className="flex-1">
+                          <p className="font-medium">PIX</p>
+                          <p className="text-sm text-muted-foreground">Pagamento instantâneo via QR Code</p>
+                        </div>
+                      </label>
+                      <label
+                        className={`flex items-center gap-4 p-4 rounded-xl border-2 cursor-pointer transition-all ${
+                          paymentMethod === 'card'
+                            ? 'border-primary bg-primary/10'
+                            : 'border-border hover:border-primary/50'
+                        }`}
+                      >
+                        <RadioGroupItem value="card" id="card" />
+                        <div className="flex-1">
+                          <p className="font-medium">Cartão de Crédito</p>
+                          <p className="text-sm text-muted-foreground">Pagamento seguro via PagBank</p>
+                        </div>
+                      </label>
+                    </RadioGroup>
+                  )}
+
+                  {/* PIX Waiting */}
+                  {paymentStep === 'pix_waiting' && pixData && (
+                    <div className="space-y-6 text-center">
+                      <div className="bg-muted/50 rounded-2xl p-6">
+                        <h3 className="font-semibold text-lg mb-4">Escaneie o QR Code para pagar</h3>
+                        {pixData.qrCodeImage && (
+                          <div className="flex justify-center mb-4">
+                            <img 
+                              src={pixData.qrCodeImage} 
+                              alt="QR Code PIX" 
+                              className="w-56 h-56 rounded-lg"
+                            />
+                          </div>
+                        )}
+                        <p className="text-sm text-muted-foreground mb-4">
+                          Ou copie o código PIX abaixo:
+                        </p>
+                        <div className="flex gap-2 max-w-md mx-auto">
+                          <Input 
+                            value={pixData.qrCodeText} 
+                            readOnly 
+                            className="text-xs font-mono"
+                          />
+                          <Button 
+                            variant="outline" 
+                            size="icon" 
+                            onClick={copyPixCode}
+                            className="shrink-0"
+                          >
+                            {pixCopied ? <Check size={16} /> : <Copy size={16} />}
+                          </Button>
+                        </div>
                       </div>
-                    </label>
-                    <label
-                      className={`flex items-center gap-4 p-4 rounded-xl border-2 cursor-pointer transition-all ${
-                        paymentMethod === 'card'
-                          ? 'border-primary bg-primary/10'
-                          : 'border-border hover:border-primary/50'
-                      }`}
-                    >
-                      <RadioGroupItem value="card" id="card" />
-                      <div className="flex-1">
-                        <p className="font-medium">Cartão de Crédito/Débito</p>
-                        <p className="text-sm text-muted-foreground">Via link de pagamento PagBank</p>
+                      <div className="flex items-center justify-center gap-2 text-muted-foreground">
+                        <Loader2 className="animate-spin" size={18} />
+                        <span className="text-sm">Aguardando confirmação do pagamento...</span>
                       </div>
-                    </label>
-                  </RadioGroup>
+                      <p className="text-xs text-muted-foreground">
+                        O QR Code expira em 30 minutos. A página será atualizada automaticamente após o pagamento.
+                      </p>
+                    </div>
+                  )}
+
+                  {/* Card Form */}
+                  {paymentStep === 'card_form' && (
+                    <div className="space-y-4">
+                      <div>
+                        <Label htmlFor="cardNumber">Número do Cartão *</Label>
+                        <Input
+                          id="cardNumber"
+                          value={cardData.number}
+                          onChange={(e) => setCardData({...cardData, number: formatCardNumber(e.target.value)})}
+                          className={errors.cardNumber ? 'border-destructive' : ''}
+                          placeholder="0000 0000 0000 0000"
+                          maxLength={19}
+                        />
+                        {errors.cardNumber && <p className="text-sm text-destructive mt-1">{errors.cardNumber}</p>}
+                      </div>
+                      <div>
+                        <Label htmlFor="cardHolder">Nome do Titular *</Label>
+                        <Input
+                          id="cardHolder"
+                          value={cardData.holderName}
+                          onChange={(e) => setCardData({...cardData, holderName: e.target.value.toUpperCase()})}
+                          className={errors.cardHolder ? 'border-destructive' : ''}
+                          placeholder="NOME COMO NO CARTÃO"
+                        />
+                        {errors.cardHolder && <p className="text-sm text-destructive mt-1">{errors.cardHolder}</p>}
+                      </div>
+                      <div>
+                        <Label htmlFor="cardCpf">CPF do Titular *</Label>
+                        <Input
+                          id="cardCpf"
+                          value={cardData.holderCpf}
+                          onChange={(e) => setCardData({...cardData, holderCpf: formatCpf(e.target.value)})}
+                          className={errors.cardCpf ? 'border-destructive' : ''}
+                          placeholder="000.000.000-00"
+                          maxLength={14}
+                        />
+                        {errors.cardCpf && <p className="text-sm text-destructive mt-1">{errors.cardCpf}</p>}
+                      </div>
+                      <div className="grid grid-cols-3 gap-4">
+                        <div>
+                          <Label htmlFor="expMonth">Mês *</Label>
+                          <Input
+                            id="expMonth"
+                            value={cardData.expMonth}
+                            onChange={(e) => setCardData({...cardData, expMonth: e.target.value.replace(/\D/g, '').slice(0, 2)})}
+                            className={errors.cardExp ? 'border-destructive' : ''}
+                            placeholder="MM"
+                            maxLength={2}
+                          />
+                        </div>
+                        <div>
+                          <Label htmlFor="expYear">Ano *</Label>
+                          <Input
+                            id="expYear"
+                            value={cardData.expYear}
+                            onChange={(e) => setCardData({...cardData, expYear: e.target.value.replace(/\D/g, '').slice(0, 4)})}
+                            className={errors.cardExp ? 'border-destructive' : ''}
+                            placeholder="AAAA"
+                            maxLength={4}
+                          />
+                        </div>
+                        <div>
+                          <Label htmlFor="cvv">CVV *</Label>
+                          <Input
+                            id="cvv"
+                            value={cardData.cvv}
+                            onChange={(e) => setCardData({...cardData, cvv: e.target.value.replace(/\D/g, '').slice(0, 4)})}
+                            className={errors.cardCvv ? 'border-destructive' : ''}
+                            placeholder="000"
+                            maxLength={4}
+                          />
+                        </div>
+                      </div>
+                      {errors.cardExp && <p className="text-sm text-destructive">{errors.cardExp}</p>}
+
+                      <Button 
+                        onClick={handleCardPayment} 
+                        disabled={isProcessing} 
+                        className="w-full gap-2 mt-4"
+                      >
+                        {isProcessing ? (
+                          <>
+                            <Loader2 className="animate-spin" size={18} />
+                            Processando...
+                          </>
+                        ) : (
+                          <>
+                            <CreditCard size={18} />
+                            Pagar {formatPrice(finalTotal)}
+                          </>
+                        )}
+                      </Button>
+                      <p className="text-xs text-muted-foreground text-center">
+                        🔒 Pagamento processado com segurança pelo PagBank
+                      </p>
+                    </div>
+                  )}
                 </div>
               )}
 
@@ -869,7 +1104,7 @@ const Checkout = () => {
                 <Button
                   variant="outline"
                   onClick={handleBack}
-                  disabled={currentStep === 1}
+                  disabled={currentStep === 1 && paymentStep === 'select'}
                   className="gap-2"
                 >
                   <ArrowLeft size={18} />
@@ -880,12 +1115,26 @@ const Checkout = () => {
                     Avançar
                     <ArrowRight size={18} />
                   </Button>
-                ) : (
-                  <Button onClick={handleFinalize} className="gap-2 bg-green-600 hover:bg-green-700">
-                    <MessageCircle size={18} />
-                    Finalizar no WhatsApp
+                ) : paymentStep === 'select' ? (
+                  <Button onClick={handleFinalize} disabled={isProcessing} className="gap-2">
+                    {isProcessing ? (
+                      <>
+                        <Loader2 className="animate-spin" size={18} />
+                        Processando...
+                      </>
+                    ) : paymentMethod === 'pix' ? (
+                      <>
+                        Gerar PIX
+                        <ArrowRight size={18} />
+                      </>
+                    ) : (
+                      <>
+                        Preencher Cartão
+                        <ArrowRight size={18} />
+                      </>
+                    )}
                   </Button>
-                )}
+                ) : null}
               </div>
             </div>
           </div>
