@@ -5,29 +5,12 @@ const corsHeaders = {
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
 };
 
-// Store address for geocoding
-const STORE_ADDRESS = "Rua Benedito Valadares Ribeiro, 413, Vila Nova Cumbica, Guarulhos, SP, Brasil";
-let cachedStoreLat: number | null = null;
-let cachedStoreLon: number | null = null;
-
-async function getStoreCoords(): Promise<{ lat: number; lon: number }> {
-  if (cachedStoreLat !== null && cachedStoreLon !== null) {
-    return { lat: cachedStoreLat, lon: cachedStoreLon };
-  }
-  const url = `https://nominatim.openstreetmap.org/search?q=${encodeURIComponent(STORE_ADDRESS)}&format=json&limit=1&countrycodes=br`;
-  const res = await fetch(url, { headers: { "User-Agent": "VaniaFlores/1.0" } });
-  const data = await res.json();
-  if (data && data.length > 0) {
-    cachedStoreLat = parseFloat(data[0].lat);
-    cachedStoreLon = parseFloat(data[0].lon);
-    return { lat: cachedStoreLat, lon: cachedStoreLon };
-  }
-  // Fallback coordinates if geocoding fails
-  return { lat: -23.4448, lon: -46.4780 };
-}
+// Store coordinates (Rua Benedito Valadares Ribeiro, 413, Vila Nova Cumbica, Guarulhos)
+const STORE_LAT = -23.4448;
+const STORE_LON = -46.4780;
 
 function haversineDistance(lat1: number, lon1: number, lat2: number, lon2: number): number {
-  const R = 6371; // Earth radius in km
+  const R = 6371;
   const dLat = (lat2 - lat1) * Math.PI / 180;
   const dLon = (lon2 - lon1) * Math.PI / 180;
   const a =
@@ -39,14 +22,12 @@ function haversineDistance(lat1: number, lon1: number, lat2: number, lon2: numbe
 }
 
 function calculatePrice(distanceKm: number): { price: number; estimatedDays: string } {
-  // Round distance up to nearest integer for pricing
   const roundedKm = Math.ceil(distanceKm);
 
   if (roundedKm <= 4) {
     return { price: 14.0, estimatedDays: "1 dia útil" };
   }
 
-  // Above 4km: R$14 base + R$3 for each km above 4
   const extraKm = roundedKm - 4;
   const price = 14.0 + extraKm * 3.0;
 
@@ -55,6 +36,49 @@ function calculatePrice(distanceKm: number): { price: number; estimatedDays: str
   if (roundedKm > 30) estimatedDays = "2-3 dias úteis";
 
   return { price, estimatedDays };
+}
+
+async function geocodeWithNominatim(query: string): Promise<{ lat: number; lon: number } | null> {
+  try {
+    const url = `https://nominatim.openstreetmap.org/search?q=${encodeURIComponent(query)}&format=json&limit=1&countrycodes=br`;
+    const res = await fetch(url, { headers: { "User-Agent": "VaniaFlores/1.0" } });
+    const data = await res.json();
+    if (data && data.length > 0) {
+      return { lat: parseFloat(data[0].lat), lon: parseFloat(data[0].lon) };
+    }
+  } catch {
+    // ignore
+  }
+  return null;
+}
+
+async function geocodeAddress(address: string, number: string, neighborhood: string, city: string, cep: string): Promise<{ lat: number; lon: number } | null> {
+  // Strategy 1: Full address with number
+  let result = await geocodeWithNominatim(`${address} ${number}, ${neighborhood}, ${city}, SP, Brasil`);
+  if (result) return result;
+
+  // Strategy 2: Address without number
+  result = await geocodeWithNominatim(`${address}, ${city}, SP, Brasil`);
+  if (result) return result;
+
+  // Strategy 3: Neighborhood + city
+  if (neighborhood) {
+    result = await geocodeWithNominatim(`${neighborhood}, ${city}, SP, Brasil`);
+    if (result) return result;
+  }
+
+  // Strategy 4: CEP only
+  if (cep) {
+    const cepClean = cep.replace(/\D/g, "");
+    result = await geocodeWithNominatim(`${cepClean}, Brasil`);
+    if (result) return result;
+  }
+
+  // Strategy 5: City only (last resort - least precise)
+  result = await geocodeWithNominatim(`${city}, SP, Brasil`);
+  if (result) return result;
+
+  return null;
 }
 
 serve(async (req) => {
@@ -72,56 +96,23 @@ serve(async (req) => {
       );
     }
 
-    // Build search queries - try multiple formats for better geocoding
-    const queries = [
-      `${address}, ${number || ""}, ${neighborhood || ""}, ${city}, SP, Brasil`,
-      `${address} ${number || ""}, ${city}, SP, Brasil`,
-      `${neighborhood || ""}, ${city}, SP, Brasil`,
-    ];
+    const coords = await geocodeAddress(
+      address || "",
+      number || "",
+      neighborhood || "",
+      city || "",
+      cep || ""
+    );
 
-    if (cep) {
-      const cepClean = cep.replace(/\D/g, "");
-      queries.push(cepClean);
-    }
-
-    let customerLat: number | null = null;
-    let customerLon: number | null = null;
-
-    for (const query of queries) {
-      if (customerLat !== null) break;
-      
-      const encodedQuery = encodeURIComponent(query.trim());
-      const url = `https://nominatim.openstreetmap.org/search?q=${encodedQuery}&format=json&limit=1&countrycodes=br`;
-      
-      try {
-        const res = await fetch(url, {
-          headers: { "User-Agent": "VaniaFlores/1.0" },
-        });
-        const data = await res.json();
-        
-        if (data && data.length > 0) {
-          customerLat = parseFloat(data[0].lat);
-          customerLon = parseFloat(data[0].lon);
-        }
-      } catch {
-        // Try next query
-      }
-    }
-
-    if (customerLat === null || customerLon === null) {
+    if (!coords) {
       return new Response(
         JSON.stringify({ error: "Não foi possível localizar o endereço. Verifique os dados informados." }),
         { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } }
       );
     }
 
-    // Get store coordinates
-    const store = await getStoreCoords();
-
-    // Calculate straight-line distance (no multiplier - haversine is close enough for urban areas)
-    const distance = haversineDistance(store.lat, store.lon, customerLat, customerLon);
+    const distance = haversineDistance(STORE_LAT, STORE_LON, coords.lat, coords.lon);
     const roundedDistance = Math.round(distance * 10) / 10;
-
     const { price, estimatedDays } = calculatePrice(distance);
 
     return new Response(
