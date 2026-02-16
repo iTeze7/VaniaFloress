@@ -5,9 +5,26 @@ const corsHeaders = {
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
 };
 
-// Store coordinates: Rua Benedito Valadares Ribeiro, 413 - Vila Nova Cumbica - Guarulhos - SP
-const STORE_LAT = -23.4448;
-const STORE_LON = -46.4780;
+// Store address for geocoding
+const STORE_ADDRESS = "Rua Benedito Valadares Ribeiro, 413, Vila Nova Cumbica, Guarulhos, SP, Brasil";
+let cachedStoreLat: number | null = null;
+let cachedStoreLon: number | null = null;
+
+async function getStoreCoords(): Promise<{ lat: number; lon: number }> {
+  if (cachedStoreLat !== null && cachedStoreLon !== null) {
+    return { lat: cachedStoreLat, lon: cachedStoreLon };
+  }
+  const url = `https://nominatim.openstreetmap.org/search?q=${encodeURIComponent(STORE_ADDRESS)}&format=json&limit=1&countrycodes=br`;
+  const res = await fetch(url, { headers: { "User-Agent": "VaniaFlores/1.0" } });
+  const data = await res.json();
+  if (data && data.length > 0) {
+    cachedStoreLat = parseFloat(data[0].lat);
+    cachedStoreLon = parseFloat(data[0].lon);
+    return { lat: cachedStoreLat, lon: cachedStoreLon };
+  }
+  // Fallback coordinates if geocoding fails
+  return { lat: -23.4448, lon: -46.4780 };
+}
 
 function haversineDistance(lat1: number, lon1: number, lat2: number, lon2: number): number {
   const R = 6371; // Earth radius in km
@@ -98,14 +115,14 @@ serve(async (req) => {
       );
     }
 
-    // Calculate straight-line distance
-    const straightDistance = haversineDistance(STORE_LAT, STORE_LON, customerLat, customerLon);
-    
-    // Apply a 1.3x multiplier to approximate road distance
-    const roadDistance = straightDistance * 1.3;
-    const roundedDistance = Math.round(roadDistance * 10) / 10;
+    // Get store coordinates
+    const store = await getStoreCoords();
 
-    const { price, estimatedDays } = calculatePrice(roadDistance);
+    // Calculate straight-line distance (no multiplier - haversine is close enough for urban areas)
+    const distance = haversineDistance(store.lat, store.lon, customerLat, customerLon);
+    const roundedDistance = Math.round(distance * 10) / 10;
+
+    const { price, estimatedDays } = calculatePrice(distance);
 
     return new Response(
       JSON.stringify({
