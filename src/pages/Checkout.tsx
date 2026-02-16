@@ -103,7 +103,7 @@ const STEPS = [
 
 const Checkout = () => {
   const navigate = useNavigate();
-  const { items, subtotal, shipping, total, clearCart } = useCartContext();
+  const { items, subtotal, shipping, total, clearCart, updateShipping } = useCartContext();
   
   const [currentStep, setCurrentStep] = useState(1);
   const [customerData, setCustomerData] = useState<CustomerData>({
@@ -127,6 +127,11 @@ const Checkout = () => {
   const [customCardMessage, setCustomCardMessage] = useState('');
   const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>('pix');
   const [errors, setErrors] = useState<Record<string, string>>({});
+
+  // Shipping calculation states
+  const [shippingCalc, setShippingCalc] = useState<{ price: number; distance: number; estimatedDays: string; regionName: string } | null>(null);
+  const [isCalculatingShipping, setIsCalculatingShipping] = useState(false);
+  const [shippingError, setShippingError] = useState('');
 
   // Payment states
   const [isProcessing, setIsProcessing] = useState(false);
@@ -212,11 +217,57 @@ const Checkout = () => {
       if (!deliveryData.neighborhood.trim()) newErrors.neighborhood = 'Bairro é obrigatório';
       if (!deliveryData.city.trim()) newErrors.city = 'Cidade é obrigatória';
       if (!deliveryData.deliveryTimeSlot) newErrors.deliveryTimeSlot = 'Selecione um horário de entrega';
+      if (!shippingCalc) newErrors.shipping = 'Calcule o frete antes de avançar';
     } else {
       if (!deliveryData.pickupPersonName.trim()) newErrors.pickupPersonName = 'Nome de quem vai retirar é obrigatório';
     }
     setErrors(newErrors);
     return Object.keys(newErrors).length === 0;
+  };
+
+  const handleCalculateShipping = async () => {
+    if (!deliveryData.address.trim() || !deliveryData.city.trim()) {
+      setShippingError('Preencha o endereço e a cidade para calcular o frete.');
+      return;
+    }
+    setIsCalculatingShipping(true);
+    setShippingError('');
+    setShippingCalc(null);
+    try {
+      const { data, error } = await supabase.functions.invoke('calculate-shipping', {
+        body: {
+          address: deliveryData.address,
+          number: deliveryData.number,
+          neighborhood: deliveryData.neighborhood,
+          city: deliveryData.city,
+          cep: deliveryData.cep,
+        },
+      });
+      if (error) throw error;
+      if (data.error) {
+        setShippingError(data.error);
+        return;
+      }
+      setShippingCalc({
+        price: data.price,
+        distance: data.distance,
+        estimatedDays: data.estimatedDays,
+        regionName: data.regionName,
+      });
+      // Update cart shipping context
+      updateShipping({
+        cep: deliveryData.cep,
+        regionName: data.regionName,
+        price: data.price,
+        estimatedDays: data.estimatedDays,
+        deliveryType: 'delivery',
+      });
+    } catch (err: any) {
+      console.error('Shipping calc error:', err);
+      setShippingError('Erro ao calcular frete. Verifique o endereço e tente novamente.');
+    } finally {
+      setIsCalculatingShipping(false);
+    }
   };
 
   const validateCardData = () => {
@@ -264,11 +315,12 @@ const Checkout = () => {
     return sum + (extra?.price || 0);
   }, 0);
 
-  const finalTotal = (deliveryData.type === 'pickup' ? subtotal : total) + extrasTotal;
+  const shippingPrice = deliveryData.type === 'pickup' ? 0 : (shippingCalc?.price || 0);
+  const finalTotal = subtotal + shippingPrice + extrasTotal;
 
   const saveOrderToDatabase = async (paymentId?: string) => {
     try {
-      const shippingPrice = deliveryData.type === 'pickup' ? 0 : (shipping?.price || 0);
+      const orderShippingPrice = deliveryData.type === 'pickup' ? 0 : (shippingCalc?.price || 0);
       const notesArr: string[] = [];
       if (deliveryData.deliveryTimeSlot) {
         const slotLabel = deliveryData.deliveryTimeSlot === 'morning' ? 'Manhã (9h às 13h)' :
@@ -293,7 +345,7 @@ const Checkout = () => {
             ? `${deliveryData.address}, ${deliveryData.number} - ${deliveryData.neighborhood}, ${deliveryData.city}`
             : 'Retirada no local',
           shipping_cep: deliveryData.cep || null,
-          shipping_price: shippingPrice,
+          shipping_price: orderShippingPrice,
           subtotal: subtotal + extrasTotal,
           total: finalTotal,
           status: 'preparing',
@@ -635,7 +687,7 @@ const Checkout = () => {
                           <Input
                             id="address"
                             value={deliveryData.address}
-                            onChange={(e) => setDeliveryData({...deliveryData, address: e.target.value})}
+                            onChange={(e) => { setDeliveryData({...deliveryData, address: e.target.value}); setShippingCalc(null); }}
                             className={errors.address ? 'border-destructive' : ''}
                             placeholder="Rua, Avenida..."
                           />
@@ -688,6 +740,51 @@ const Checkout = () => {
                           placeholder="Cidade"
                         />
                         {errors.city && <p className="text-sm text-destructive mt-1">{errors.city}</p>}
+                      </div>
+
+                      {/* Calculate Shipping Button */}
+                      <div className="space-y-3">
+                        <Button
+                          type="button"
+                          variant="outline"
+                          onClick={handleCalculateShipping}
+                          disabled={isCalculatingShipping || !deliveryData.address.trim() || !deliveryData.city.trim()}
+                          className="w-full gap-2"
+                        >
+                          {isCalculatingShipping ? (
+                            <>
+                              <Loader2 className="animate-spin" size={16} />
+                              Calculando frete...
+                            </>
+                          ) : (
+                            <>
+                              <Truck size={16} />
+                              Calcular Frete
+                            </>
+                          )}
+                        </Button>
+
+                        {shippingError && (
+                          <p className="text-sm text-destructive">{shippingError}</p>
+                        )}
+                        {errors.shipping && (
+                          <p className="text-sm text-destructive">{errors.shipping}</p>
+                        )}
+
+                        {shippingCalc && (
+                          <div className="bg-primary/10 rounded-xl p-4 space-y-1">
+                            <div className="flex items-center justify-between">
+                              <span className="font-medium flex items-center gap-2">
+                                <MapPin size={16} className="text-primary" />
+                                Frete ({shippingCalc.regionName})
+                              </span>
+                              <span className="font-bold text-primary">{formatPrice(shippingCalc.price)}</span>
+                            </div>
+                            <p className="text-xs text-muted-foreground">
+                              Prazo estimado: {shippingCalc.estimatedDays}
+                            </p>
+                          </div>
+                        )}
                       </div>
                       <div>
                         <Label>Tipo de Endereço *</Label>
@@ -1176,7 +1273,7 @@ const Checkout = () => {
                 <div className="flex justify-between text-sm">
                   <span className="text-muted-foreground">Frete</span>
                   <span className={deliveryData.type === 'pickup' ? 'text-primary font-medium' : ''}>
-                    {deliveryData.type === 'pickup' ? 'Grátis' : (shipping ? formatPrice(shipping.price) : '-')}
+                    {deliveryData.type === 'pickup' ? 'Grátis' : (shippingCalc ? formatPrice(shippingCalc.price) : 'A calcular')}
                   </span>
                 </div>
                 <div className="flex justify-between pt-2 border-t border-border">
