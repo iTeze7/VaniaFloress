@@ -85,7 +85,7 @@ const Header = () => {
 
   const turbineOptions = [
     { id: 'chocolates', name: 'Chocolates', emoji: '🍫' },
-    { id: 'ursos', name: 'Ursos de Pelúcia', emoji: '🧸' },
+    { id: 'pelucias', name: 'Ursos de Pelúcia', emoji: '🧸' },
   ];
 
   const handleLogout = () => {
