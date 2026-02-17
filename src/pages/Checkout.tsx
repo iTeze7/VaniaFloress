@@ -2,6 +2,8 @@ import { useState, useEffect, useMemo, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { ArrowLeft, ArrowRight, User, Truck, Gift, CreditCard, Check, Store, MapPin, MessageCircle, Clock, CalendarDays, Loader2, Copy, CheckCircle2 } from 'lucide-react';
 import { useCartContext } from '@/contexts/CartContext';
+import { useAuth } from '@/contexts/AuthContext';
+import AuthModal from '@/components/AuthModal';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
@@ -104,6 +106,8 @@ const STEPS = [
 const Checkout = () => {
   const navigate = useNavigate();
   const { items, subtotal, shipping, total, clearCart, updateShipping } = useCartContext();
+  const { isAuthenticated, isLoading: authLoading, profile } = useAuth();
+  const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
   
   const [currentStep, setCurrentStep] = useState(1);
   const [customerData, setCustomerData] = useState<CustomerData>({
@@ -513,6 +517,38 @@ const Checkout = () => {
   };
 
   if (items.length === 0 && paymentStep !== 'success') return null;
+
+  // Login required screen
+  if (!authLoading && !isAuthenticated) {
+    return (
+      <div className="min-h-screen bg-background flex flex-col">
+        <Header />
+        <main className="flex-1 container mx-auto px-4 py-8 flex items-center justify-center">
+          <div className="text-center max-w-md">
+            <div className="w-20 h-20 bg-primary/10 rounded-full flex items-center justify-center mx-auto mb-6">
+              <User className="text-primary" size={40} />
+            </div>
+            <h1 className="font-serif text-3xl font-bold mb-4">Faça login para continuar</h1>
+            <p className="text-muted-foreground mb-6">
+              Para finalizar sua compra, é necessário estar logado na sua conta.
+            </p>
+            <div className="flex flex-col gap-3">
+              <Button onClick={() => setIsAuthModalOpen(true)} className="gap-2">
+                <User size={18} />
+                Entrar / Cadastrar
+              </Button>
+              <Button variant="outline" onClick={() => navigate('/')} className="gap-2">
+                <ArrowLeft size={18} />
+                Voltar para a loja
+              </Button>
+            </div>
+          </div>
+        </main>
+        <Footer />
+        <AuthModal isOpen={isAuthModalOpen} onClose={() => setIsAuthModalOpen(false)} />
+      </div>
+    );
+  }
 
   // Success screen
   if (paymentStep === 'success') {
