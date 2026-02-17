@@ -5,7 +5,7 @@ import WhyChooseUs from '@/components/WhyChooseUs';
 import FAQ from '@/components/FAQ';
 import Cart from '@/components/Cart';
 import Footer from '@/components/Footer';
-import WhatsAppFloat from '@/components/WhatsAppFloat';
+
 
 const Index = () => {
   return (
@@ -19,7 +19,7 @@ const Index = () => {
       </main>
       <Footer />
       <Cart />
-      <WhatsAppFloat />
+      
     </div>
   );
 };
