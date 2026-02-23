@@ -1,4 +1,4 @@
-import { useState, useEffect, useMemo, useRef } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { ArrowLeft, ArrowRight, User, Truck, Gift, CreditCard, Check, Store, MapPin, MessageCircle, Clock, CalendarDays, Loader2, Copy, CheckCircle2 } from 'lucide-react';
 import { useCartContext } from '@/contexts/CartContext';
@@ -10,13 +10,15 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { Textarea } from '@/components/ui/textarea';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { Label } from '@/components/ui/label';
-import { checkoutExtras, CheckoutExtra } from '@/data/checkoutExtras';
+import { checkoutExtras } from '@/data/checkoutExtras';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
 
 const WHATSAPP_NUMBER = '5511974778870';
+const PIX_KEY = '34c4e487-ed41-4a2f-bd5c-f0b3c2cbf86e';
+const PIX_HOLDER_NAME = 'Vania Aparecida Da Silva';
 
 interface CustomerData {
   name: string;
@@ -35,16 +37,6 @@ interface DeliveryData {
   addressType: 'residential' | 'commercial';
   deliveryTimeSlot: 'morning' | 'afternoon' | 'saturday' | 'schedule' | '';
   pickupPersonName: string;
-}
-
-interface CardData {
-  number: string;
-  holderName: string;
-  holderCpf: string;
-  expMonth: string;
-  expYear: string;
-  cvv: string;
-  installments: number;
 }
 
 type PaymentMethod = 'card' | 'pix';
@@ -139,19 +131,8 @@ const Checkout = () => {
 
   // Payment states
   const [isProcessing, setIsProcessing] = useState(false);
-  const [paymentStep, setPaymentStep] = useState<'select' | 'pix_waiting' | 'card_form' | 'success'>('select');
-  const [pixData, setPixData] = useState<{ qrCodeText: string; qrCodeImage: string; orderId: string } | null>(null);
-  const [cardData, setCardData] = useState<CardData>({
-    number: '',
-    holderName: '',
-    holderCpf: '',
-    expMonth: '',
-    expYear: '',
-    cvv: '',
-    installments: 1,
-  });
+  const [paymentStep, setPaymentStep] = useState<'select' | 'pix_waiting' | 'success'>('select');
   const [pixCopied, setPixCopied] = useState(false);
-  const pixPollRef = useRef<NodeJS.Timeout | null>(null);
 
   const availableTimeSlots = useMemo(() => getAvailableTimeSlots(), []);
 
@@ -160,13 +141,6 @@ const Checkout = () => {
       navigate('/');
     }
   }, [items, navigate, paymentStep]);
-
-  // Cleanup polling on unmount
-  useEffect(() => {
-    return () => {
-      if (pixPollRef.current) clearInterval(pixPollRef.current);
-    };
-  }, []);
 
   const formatPrice = (price: number) => {
     return price.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
@@ -184,20 +158,6 @@ const Checkout = () => {
     const numbers = value.replace(/\D/g, '');
     if (numbers.length <= 5) return numbers;
     return `${numbers.slice(0, 5)}-${numbers.slice(5, 8)}`;
-  };
-
-  const formatCardNumber = (value: string) => {
-    const numbers = value.replace(/\D/g, '');
-    const groups = numbers.match(/.{1,4}/g);
-    return groups ? groups.join(' ') : numbers;
-  };
-
-  const formatCpf = (value: string) => {
-    const numbers = value.replace(/\D/g, '');
-    if (numbers.length <= 3) return numbers;
-    if (numbers.length <= 6) return `${numbers.slice(0, 3)}.${numbers.slice(3)}`;
-    if (numbers.length <= 9) return `${numbers.slice(0, 3)}.${numbers.slice(3, 6)}.${numbers.slice(6)}`;
-    return `${numbers.slice(0, 3)}.${numbers.slice(3, 6)}.${numbers.slice(6, 9)}-${numbers.slice(9, 11)}`;
   };
 
   const validateStep1 = () => {
@@ -258,7 +218,6 @@ const Checkout = () => {
         estimatedDays: data.estimatedDays,
         regionName: data.regionName,
       });
-      // Update cart shipping context
       updateShipping({
         cep: deliveryData.cep,
         regionName: data.regionName,
@@ -274,19 +233,6 @@ const Checkout = () => {
     }
   };
 
-  const validateCardData = () => {
-    const newErrors: Record<string, string> = {};
-    const cardNum = cardData.number.replace(/\s/g, '');
-    if (cardNum.length < 13 || cardNum.length > 19) newErrors.cardNumber = 'Número do cartão inválido';
-    if (!cardData.holderName.trim()) newErrors.cardHolder = 'Nome do titular é obrigatório';
-    const cpfDigits = cardData.holderCpf.replace(/\D/g, '');
-    if (cpfDigits.length !== 11) newErrors.cardCpf = 'CPF inválido';
-    if (!cardData.expMonth || !cardData.expYear) newErrors.cardExp = 'Data de validade inválida';
-    if (cardData.cvv.length < 3) newErrors.cardCvv = 'CVV inválido';
-    setErrors(newErrors);
-    return Object.keys(newErrors).length === 0;
-  };
-
   const handleNext = () => {
     if (currentStep === 1 && !validateStep1()) return;
     if (currentStep === 2 && !validateStep2()) return;
@@ -299,7 +245,6 @@ const Checkout = () => {
   const handleBack = () => {
     if (paymentStep !== 'select') {
       setPaymentStep('select');
-      if (pixPollRef.current) clearInterval(pixPollRef.current);
       return;
     }
     if (currentStep > 1) {
@@ -322,7 +267,7 @@ const Checkout = () => {
   const shippingPrice = deliveryData.type === 'pickup' ? 0 : (shippingCalc?.price || 0);
   const finalTotal = subtotal + shippingPrice + extrasTotal;
 
-  const saveOrderToDatabase = async (paymentId?: string) => {
+  const saveOrderToDatabase = async (paymentMethodLabel: string) => {
     try {
       const orderShippingPrice = deliveryData.type === 'pickup' ? 0 : (shippingCalc?.price || 0);
       const notesArr: string[] = [];
@@ -333,7 +278,7 @@ const Checkout = () => {
           deliveryData.deliveryTimeSlot === 'schedule' ? 'Agendamento para outro dia' : '';
         if (slotLabel) notesArr.push(`Horário: ${slotLabel}`);
       }
-      if (customCardMessage) notesArr.push(`Cartão personalizado: "${customCardMessage}"`);
+      if (customCardMessage) notesArr.push(`Cartão personalizado: \"${customCardMessage}\"`);
       selectedExtras.forEach(id => {
         const extra = checkoutExtras.find(e => e.id === id);
         if (extra && id !== 'cartao-personalizado') notesArr.push(`Adicional: ${extra.name}`);
@@ -352,9 +297,8 @@ const Checkout = () => {
           shipping_price: orderShippingPrice,
           subtotal: subtotal + extrasTotal,
           total: finalTotal,
-          status: 'preparing',
-          payment_method: paymentMethod === 'pix' ? 'PIX' : 'Cartão',
-          payment_id: paymentId || null,
+          status: 'pending',
+          payment_method: paymentMethodLabel,
           notes: notesArr.length > 0 ? notesArr.join(' | ') : null,
         })
         .select('id')
@@ -391,109 +335,75 @@ const Checkout = () => {
     }
   };
 
+  const buildWhatsAppOrderMessage = () => {
+    let message = '🌸 *Pedido Vânia Flores*\n\n';
+    message += '*Produtos:*\n';
+    items.forEach(item => {
+      message += `• ${item.name} x${item.quantity} - ${formatPrice(item.price * item.quantity)}\n`;
+    });
+
+    if (extrasTotal > 0) {
+      message += '\n*Adicionais:*\n';
+      selectedExtras.forEach(id => {
+        const extra = checkoutExtras.find(e => e.id === id);
+        if (extra) message += `• ${extra.name} - ${formatPrice(extra.price)}\n`;
+      });
+    }
+
+    if (customCardMessage) {
+      message += `\n*Mensagem do cartão:* \"${customCardMessage}\"\n`;
+    }
+
+    message += `\n*Subtotal:* ${formatPrice(subtotal + extrasTotal)}`;
+    if (deliveryData.type === 'delivery' && shippingCalc) {
+      message += `\n*Frete (${shippingCalc.regionName}):* ${formatPrice(shippingCalc.price)}`;
+    } else if (deliveryData.type === 'pickup') {
+      message += `\n*Frete:* Retirada no local (Grátis)`;
+    }
+    message += `\n*TOTAL: ${formatPrice(finalTotal)}*`;
+
+    message += `\n\n*Cliente:* ${customerData.name}`;
+    message += `\n*Telefone:* ${customerData.phone}`;
+
+    if (deliveryData.type === 'delivery') {
+      message += `\n*Endereço:* ${deliveryData.address}, ${deliveryData.number} - ${deliveryData.neighborhood}, ${deliveryData.city}`;
+    } else {
+      message += `\n*Retirada por:* ${deliveryData.pickupPersonName}`;
+    }
+
+    return message;
+  };
+
   const handlePixPayment = async () => {
     setIsProcessing(true);
     try {
-      const { data, error } = await supabase.functions.invoke('pagbank-payment', {
-        body: {
-          action: 'create_pix',
-          orderData: {
-            referenceId: `VF-${Date.now()}`,
-            customerName: customerData.name,
-            customerEmail: customerData.email,
-            customerPhone: customerData.phone,
-            items: items.map(item => ({
-              name: item.name,
-              quantity: item.quantity,
-              price: item.price,
-            })),
-            totalAmount: finalTotal,
-          },
-        },
-      });
-
-      if (error) throw error;
-      if (data.error) throw new Error(data.error);
-
-      setPixData({
-        qrCodeText: data.qrCodeText,
-        qrCodeImage: data.qrCodeImage,
-        orderId: data.orderId,
-      });
+      await saveOrderToDatabase('PIX');
       setPaymentStep('pix_waiting');
-
-      // Start polling for payment status
-      pixPollRef.current = setInterval(async () => {
-        try {
-          const { data: statusData } = await supabase.functions.invoke('pagbank-payment', {
-            body: { action: 'check_status', orderId: data.orderId },
-          });
-
-          if (statusData?.status === 'PAID') {
-            if (pixPollRef.current) clearInterval(pixPollRef.current);
-            await saveOrderToDatabase(data.orderId);
-            setPaymentStep('success');
-            clearCart();
-            toast.success('Pagamento confirmado! 🎉');
-          }
-        } catch {
-          // Ignore polling errors
-        }
-      }, 5000);
-    } catch (err: any) {
-      console.error('PIX error:', err);
-      toast.error('Erro ao gerar PIX. Tente novamente.');
+      toast.success('Pedido registrado! Realize o PIX para confirmar.');
+    } catch (err) {
+      toast.error('Erro ao registrar pedido. Tente novamente.');
     } finally {
       setIsProcessing(false);
     }
   };
 
   const handleCardPayment = async () => {
-    if (!validateCardData()) return;
-
     setIsProcessing(true);
     try {
-      const { data, error } = await supabase.functions.invoke('pagbank-payment', {
-        body: {
-          action: 'create_card',
-          orderData: {
-            referenceId: `VF-${Date.now()}`,
-            customerName: customerData.name,
-            customerEmail: customerData.email,
-            customerPhone: customerData.phone,
-            items: items.map(item => ({
-              name: item.name,
-              quantity: item.quantity,
-              price: item.price,
-            })),
-            totalAmount: finalTotal,
-            card: {
-              number: cardData.number,
-              holderName: cardData.holderName,
-              holderCpf: cardData.holderCpf,
-              expMonth: cardData.expMonth,
-              expYear: cardData.expYear,
-              cvv: cardData.cvv,
-              installments: cardData.installments,
-            },
-          },
-        },
-      });
-
-      if (error) throw error;
-      if (data.error) throw new Error(data.error);
-
-      if (data.status === 'PAID' || data.status === 'AUTHORIZED') {
-        await saveOrderToDatabase(data.orderId);
-        setPaymentStep('success');
-        clearCart();
-        toast.success('Pagamento aprovado! 🎉');
-      } else {
-        toast.error('Pagamento não aprovado. Verifique os dados do cartão.');
-      }
-    } catch (err: any) {
-      console.error('Card error:', err);
-      toast.error('Erro ao processar pagamento. Verifique os dados.');
+      await saveOrderToDatabase('Cartão (WhatsApp)');
+      // Build WhatsApp message with order details + card payment note
+      let message = buildWhatsAppOrderMessage();
+      message += `\n\n💳 *Pagamento via Cartão de Crédito*`;
+      message += `\nGostaria de finalizar o pagamento com cartão de crédito.`;
+      
+      const whatsappUrl = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`;
+      window.open(whatsappUrl, '_blank');
+      
+      setPaymentStep('success');
+      clearCart();
+      toast.success('Pedido registrado! Finalize o pagamento pelo WhatsApp.');
+    } catch (err) {
+      toast.error('Erro ao registrar pedido. Tente novamente.');
     } finally {
       setIsProcessing(false);
     }
@@ -503,17 +413,27 @@ const Checkout = () => {
     if (paymentMethod === 'pix') {
       handlePixPayment();
     } else {
-      setPaymentStep('card_form');
+      handleCardPayment();
     }
   };
 
   const copyPixCode = () => {
-    if (pixData?.qrCodeText) {
-      navigator.clipboard.writeText(pixData.qrCodeText);
-      setPixCopied(true);
-      toast.success('Código PIX copiado!');
-      setTimeout(() => setPixCopied(false), 3000);
-    }
+    navigator.clipboard.writeText(PIX_KEY);
+    setPixCopied(true);
+    toast.success('Chave PIX copiada!');
+    setTimeout(() => setPixCopied(false), 3000);
+  };
+
+  const handlePixConfirmWhatsApp = () => {
+    let message = buildWhatsAppOrderMessage();
+    message += `\n\n✅ *Pagamento via PIX realizado*`;
+    message += `\nJá efetuei o PIX e gostaria de confirmar meu pedido!`;
+
+    const whatsappUrl = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`;
+    window.open(whatsappUrl, '_blank');
+    
+    setPaymentStep('success');
+    clearCart();
   };
 
   if (items.length === 0 && paymentStep !== 'success') return null;
@@ -557,15 +477,15 @@ const Checkout = () => {
         <Header />
         <main className="flex-1 container mx-auto px-4 py-8 flex items-center justify-center">
           <div className="text-center max-w-md">
-            <div className="w-20 h-20 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-6">
-              <CheckCircle2 className="text-green-600" size={40} />
+            <div className="w-20 h-20 bg-primary/10 rounded-full flex items-center justify-center mx-auto mb-6">
+              <CheckCircle2 className="text-primary" size={40} />
             </div>
-            <h1 className="font-serif text-3xl font-bold mb-4">Pagamento Confirmado!</h1>
+            <h1 className="font-serif text-3xl font-bold mb-4">Pedido Registrado!</h1>
             <p className="text-muted-foreground mb-6">
               Seu pedido foi recebido e está sendo preparado com muito carinho. 💐
             </p>
             <p className="text-sm text-muted-foreground mb-8">
-              Você receberá atualizações por email em {customerData.email}
+              Acompanhe o status pelo WhatsApp ou aguarde atualizações por email.
             </p>
             <Button onClick={() => navigate('/')} className="gap-2">
               Voltar para a loja
@@ -1070,7 +990,7 @@ const Checkout = () => {
                         <RadioGroupItem value="pix" id="pix" />
                         <div className="flex-1">
                           <p className="font-medium">PIX</p>
-                          <p className="text-sm text-muted-foreground">Pagamento instantâneo via QR Code</p>
+                          <p className="text-sm text-muted-foreground">Pagamento instantâneo - Copie a chave e pague pelo app do seu banco</p>
                         </div>
                       </label>
                       <label
@@ -1083,150 +1003,62 @@ const Checkout = () => {
                         <RadioGroupItem value="card" id="card" />
                         <div className="flex-1">
                           <p className="font-medium">Cartão de Crédito</p>
-                          <p className="text-sm text-muted-foreground">Pagamento seguro via PagBank</p>
+                          <p className="text-sm text-muted-foreground">Finalize o pagamento pelo WhatsApp</p>
                         </div>
                       </label>
                     </RadioGroup>
                   )}
 
-                  {/* PIX Waiting */}
-                  {paymentStep === 'pix_waiting' && pixData && (
-                    <div className="space-y-6 text-center">
-                      <div className="bg-muted/50 rounded-2xl p-6">
-                        <h3 className="font-semibold text-lg mb-4">Escaneie o QR Code para pagar</h3>
-                        {pixData.qrCodeImage && (
-                          <div className="flex justify-center mb-4">
-                            <img 
-                              src={pixData.qrCodeImage} 
-                              alt="QR Code PIX" 
-                              className="w-56 h-56 rounded-lg"
-                            />
-                          </div>
-                        )}
-                        <p className="text-sm text-muted-foreground mb-4">
-                          Ou copie o código PIX abaixo:
+                  {/* PIX Payment Screen */}
+                  {paymentStep === 'pix_waiting' && (
+                    <div className="space-y-6">
+                      <div className="bg-muted/50 rounded-2xl p-6 text-center">
+                        <h3 className="font-semibold text-lg mb-2">Pague via PIX</h3>
+                        <p className="text-sm text-muted-foreground mb-6">
+                          Copie a chave PIX abaixo e faça o pagamento pelo aplicativo do seu banco.
                         </p>
-                        <div className="flex gap-2 max-w-md mx-auto">
-                          <Input 
-                            value={pixData.qrCodeText} 
-                            readOnly 
-                            className="text-xs font-mono"
-                          />
-                          <Button 
-                            variant="outline" 
-                            size="icon" 
-                            onClick={copyPixCode}
-                            className="shrink-0"
-                          >
-                            {pixCopied ? <Check size={16} /> : <Copy size={16} />}
-                          </Button>
-                        </div>
-                      </div>
-                      <div className="flex items-center justify-center gap-2 text-muted-foreground">
-                        <Loader2 className="animate-spin" size={18} />
-                        <span className="text-sm">Aguardando confirmação do pagamento...</span>
-                      </div>
-                      <p className="text-xs text-muted-foreground">
-                        O QR Code expira em 30 minutos. A página será atualizada automaticamente após o pagamento.
-                      </p>
-                    </div>
-                  )}
 
-                  {/* Card Form */}
-                  {paymentStep === 'card_form' && (
-                    <div className="space-y-4">
-                      <div>
-                        <Label htmlFor="cardNumber">Número do Cartão *</Label>
-                        <Input
-                          id="cardNumber"
-                          value={cardData.number}
-                          onChange={(e) => setCardData({...cardData, number: formatCardNumber(e.target.value)})}
-                          className={errors.cardNumber ? 'border-destructive' : ''}
-                          placeholder="0000 0000 0000 0000"
-                          maxLength={19}
-                        />
-                        {errors.cardNumber && <p className="text-sm text-destructive mt-1">{errors.cardNumber}</p>}
-                      </div>
-                      <div>
-                        <Label htmlFor="cardHolder">Nome do Titular *</Label>
-                        <Input
-                          id="cardHolder"
-                          value={cardData.holderName}
-                          onChange={(e) => setCardData({...cardData, holderName: e.target.value.toUpperCase()})}
-                          className={errors.cardHolder ? 'border-destructive' : ''}
-                          placeholder="NOME COMO NO CARTÃO"
-                        />
-                        {errors.cardHolder && <p className="text-sm text-destructive mt-1">{errors.cardHolder}</p>}
-                      </div>
-                      <div>
-                        <Label htmlFor="cardCpf">CPF do Titular *</Label>
-                        <Input
-                          id="cardCpf"
-                          value={cardData.holderCpf}
-                          onChange={(e) => setCardData({...cardData, holderCpf: formatCpf(e.target.value)})}
-                          className={errors.cardCpf ? 'border-destructive' : ''}
-                          placeholder="000.000.000-00"
-                          maxLength={14}
-                        />
-                        {errors.cardCpf && <p className="text-sm text-destructive mt-1">{errors.cardCpf}</p>}
-                      </div>
-                      <div className="grid grid-cols-3 gap-4">
-                        <div>
-                          <Label htmlFor="expMonth">Mês *</Label>
-                          <Input
-                            id="expMonth"
-                            value={cardData.expMonth}
-                            onChange={(e) => setCardData({...cardData, expMonth: e.target.value.replace(/\D/g, '').slice(0, 2)})}
-                            className={errors.cardExp ? 'border-destructive' : ''}
-                            placeholder="MM"
-                            maxLength={2}
-                          />
+                        <div className="bg-background rounded-xl p-4 mb-4 space-y-3">
+                          <div>
+                            <p className="text-xs text-muted-foreground mb-1">Chave PIX (Aleatória)</p>
+                            <div className="flex gap-2">
+                              <Input 
+                                value={PIX_KEY} 
+                                readOnly 
+                                className="text-xs font-mono text-center"
+                              />
+                              <Button 
+                                variant="outline" 
+                                size="icon" 
+                                onClick={copyPixCode}
+                                className="shrink-0"
+                              >
+                                {pixCopied ? <Check size={16} /> : <Copy size={16} />}
+                              </Button>
+                            </div>
+                          </div>
+                          <div>
+                            <p className="text-xs text-muted-foreground mb-1">Titular</p>
+                            <p className="font-medium text-sm">{PIX_HOLDER_NAME}</p>
+                          </div>
+                          <div>
+                            <p className="text-xs text-muted-foreground mb-1">Valor a pagar</p>
+                            <p className="font-bold text-xl text-primary">{formatPrice(finalTotal)}</p>
+                          </div>
                         </div>
-                        <div>
-                          <Label htmlFor="expYear">Ano *</Label>
-                          <Input
-                            id="expYear"
-                            value={cardData.expYear}
-                            onChange={(e) => setCardData({...cardData, expYear: e.target.value.replace(/\D/g, '').slice(0, 4)})}
-                            className={errors.cardExp ? 'border-destructive' : ''}
-                            placeholder="AAAA"
-                            maxLength={4}
-                          />
-                        </div>
-                        <div>
-                          <Label htmlFor="cvv">CVV *</Label>
-                          <Input
-                            id="cvv"
-                            value={cardData.cvv}
-                            onChange={(e) => setCardData({...cardData, cvv: e.target.value.replace(/\D/g, '').slice(0, 4)})}
-                            className={errors.cardCvv ? 'border-destructive' : ''}
-                            placeholder="000"
-                            maxLength={4}
-                          />
-                        </div>
-                      </div>
-                      {errors.cardExp && <p className="text-sm text-destructive">{errors.cardExp}</p>}
 
-                      <Button 
-                        onClick={handleCardPayment} 
-                        disabled={isProcessing} 
-                        className="w-full gap-2 mt-4"
-                      >
-                        {isProcessing ? (
-                          <>
-                            <Loader2 className="animate-spin" size={18} />
-                            Processando...
-                          </>
-                        ) : (
-                          <>
-                            <CreditCard size={18} />
-                            Pagar {formatPrice(finalTotal)}
-                          </>
-                        )}
-                      </Button>
-                      <p className="text-xs text-muted-foreground text-center">
-                        🔒 Pagamento processado com segurança pelo PagBank
-                      </p>
+                        <p className="text-xs text-muted-foreground mb-4">
+                          Após efetuar o PIX, clique no botão abaixo para confirmar o pedido pelo WhatsApp.
+                        </p>
+
+                        <Button 
+                          onClick={handlePixConfirmWhatsApp} 
+                          className="w-full gap-2"
+                        >
+                          <MessageCircle size={18} />
+                          Já paguei - Confirmar pelo WhatsApp
+                        </Button>
+                      </div>
                     </div>
                   )}
                 </div>
@@ -1262,8 +1094,8 @@ const Checkout = () => {
                       </>
                     ) : (
                       <>
-                        Preencher Cartão
-                        <ArrowRight size={18} />
+                        <MessageCircle size={18} />
+                        Finalizar no WhatsApp
                       </>
                     )}
                   </Button>
