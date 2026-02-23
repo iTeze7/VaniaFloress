@@ -1,6 +1,7 @@
 import { useState, useEffect, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { ArrowLeft, ArrowRight, User, Truck, Gift, CreditCard, Check, Store, MapPin, MessageCircle, Clock, CalendarDays, Loader2, Copy, CheckCircle2 } from 'lucide-react';
+import { QRCodeSVG } from 'qrcode.react';
 import { useCartContext } from '@/contexts/CartContext';
 import { useAuth } from '@/contexts/AuthContext';
 import AuthModal from '@/components/AuthModal';
@@ -1018,6 +1019,21 @@ const Checkout = () => {
                           Copie a chave PIX abaixo e faça o pagamento pelo aplicativo do seu banco.
                         </p>
 
+                        {/* QR Code */}
+                        <div className="flex justify-center mb-4">
+                          <div className="bg-white p-4 rounded-xl shadow-sm inline-block">
+                            <QRCodeSVG
+                              value={PIX_KEY}
+                              size={200}
+                              level="H"
+                              includeMargin
+                            />
+                          </div>
+                        </div>
+                        <p className="text-xs text-muted-foreground mb-4">
+                          Escaneie o QR Code acima ou copie a chave abaixo
+                        </p>
+
                         <div className="bg-background rounded-xl p-4 mb-4 space-y-3">
                           <div>
                             <p className="text-xs text-muted-foreground mb-1">Chave PIX (Aleatória)</p>
@@ -1040,6 +1056,10 @@ const Checkout = () => {
                           <div>
                             <p className="text-xs text-muted-foreground mb-1">Titular</p>
                             <p className="font-medium text-sm">{PIX_HOLDER_NAME}</p>
+                          </div>
+                          <div>
+                            <p className="text-xs text-muted-foreground mb-1">Banco</p>
+                            <p className="font-medium text-sm">Itaú Unibanco</p>
                           </div>
                           <div>
                             <p className="text-xs text-muted-foreground mb-1">Valor a pagar</p>
