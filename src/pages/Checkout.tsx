@@ -148,9 +148,64 @@ const Checkout = () => {
     if (status === 'approved' && mpOrderId) {
       setPaymentStep('success');
       clearCart();
-      // Clean URL
       window.history.replaceState({}, '', '/checkout');
       toast.success('Pagamento aprovado! Seu pedido foi confirmado. 🎉');
+      
+      // Fetch order from DB and send WhatsApp message to store
+      (async () => {
+        try {
+          const { data: order } = await supabase
+            .from('orders')
+            .select('*')
+            .eq('id', mpOrderId)
+            .single();
+          
+          const { data: orderItemsData } = await supabase
+            .from('order_items')
+            .select('*')
+            .eq('order_id', mpOrderId);
+          
+          if (order && orderItemsData) {
+            let message = '🌸 *Novo Pedido - Vânia Flores*\n\n';
+            message += `*Pedido:* #${order.id.slice(0, 8)}\n`;
+            message += `*Pagamento:* ${order.payment_method} ✅\n\n`;
+            message += '*Produtos:*\n';
+            orderItemsData.forEach((item: any) => {
+              message += `• ${item.product_name} x${item.quantity} - ${formatPrice(item.total)}\n`;
+            });
+            if (order.notes) {
+              const notesParts = (order.notes as string).split(' | ');
+              const extras = notesParts.filter((n: string) => n.startsWith('Adicional:'));
+              const cardMsg = notesParts.find((n: string) => n.startsWith('Cartão personalizado:'));
+              if (extras.length > 0) {
+                message += '\n*Adicionais:*\n';
+                extras.forEach((e: string) => { message += `• ${e.replace('Adicional: ', '')}\n`; });
+              }
+              if (cardMsg) {
+                message += `\n*${cardMsg}*\n`;
+              }
+            }
+            message += `\n*Subtotal:* ${formatPrice(order.subtotal)}`;
+            if (order.shipping_price > 0) {
+              message += `\n*Frete:* ${formatPrice(order.shipping_price)}`;
+            }
+            if (order.shipping_address === 'Retirada no local') {
+              message += `\n*Frete:* Retirada no local (Grátis)`;
+            }
+            message += `\n*TOTAL: ${formatPrice(order.total)}*`;
+            message += `\n\n*Cliente:* ${order.customer_name}`;
+            if (order.customer_phone) message += `\n*Telefone:* ${order.customer_phone}`;
+            if (order.shipping_address && order.shipping_address !== 'Retirada no local') {
+              message += `\n*Endereço:* ${order.shipping_address}`;
+            }
+            
+            const whatsappUrl = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`;
+            window.open(whatsappUrl, '_blank');
+          }
+        } catch (err) {
+          if (import.meta.env.DEV) console.error('Error fetching order for WhatsApp:', err);
+        }
+      })();
     } else if (status === 'rejected') {
       toast.error('Pagamento recusado. Tente novamente ou escolha outra forma de pagamento.');
       window.history.replaceState({}, '', '/checkout');
