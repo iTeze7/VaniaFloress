@@ -323,7 +323,7 @@ const Checkout = () => {
           shipping_price: orderShippingPrice,
           subtotal: subtotal + extrasTotal,
           total: finalTotal,
-          status: 'pending',
+          status: 'preparing',
           payment_method: paymentMethodLabel,
           notes: notesArr.length > 0 ? notesArr.join(' | ') : null,
         })
