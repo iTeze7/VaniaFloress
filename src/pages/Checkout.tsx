@@ -42,6 +42,8 @@ interface DeliveryData {
 
 type PaymentMethod = 'card' | 'pix';
 
+const MERCADO_PAGO_PUBLIC_KEY = 'APP_USR-d8538a12-bc2e-40ab-8aa1-86f316ba1b4e';
+
 const getAvailableTimeSlots = () => {
   const now = new Date();
   const day = now.getDay();
@@ -136,6 +138,29 @@ const Checkout = () => {
   const [pixCopied, setPixCopied] = useState(false);
 
   const availableTimeSlots = useMemo(() => getAvailableTimeSlots(), []);
+
+  // Handle Mercado Pago return
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const status = params.get('status');
+    const mpOrderId = params.get('order_id');
+    
+    if (status === 'approved' && mpOrderId) {
+      setPaymentStep('success');
+      clearCart();
+      // Clean URL
+      window.history.replaceState({}, '', '/checkout');
+      toast.success('Pagamento aprovado! Seu pedido foi confirmado. 🎉');
+    } else if (status === 'rejected') {
+      toast.error('Pagamento recusado. Tente novamente ou escolha outra forma de pagamento.');
+      window.history.replaceState({}, '', '/checkout');
+    } else if (status === 'pending') {
+      toast.info('Pagamento pendente. Você será notificado quando for confirmado.');
+      setPaymentStep('success');
+      clearCart();
+      window.history.replaceState({}, '', '/checkout');
+    }
+  }, []);
 
   useEffect(() => {
     if (items.length === 0 && paymentStep !== 'success') {
@@ -391,20 +416,51 @@ const Checkout = () => {
   const handleCardPayment = async () => {
     setIsProcessing(true);
     try {
-      await saveOrderToDatabase('Cartão (WhatsApp)');
-      // Build WhatsApp message with order details + card payment note
-      let message = buildWhatsAppOrderMessage();
-      message += `\n\n💳 *Pagamento via Cartão de Crédito*`;
-      message += `\nGostaria de finalizar o pagamento com cartão de crédito.`;
-      
-      const whatsappUrl = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`;
-      window.open(whatsappUrl, '_blank');
-      
-      setPaymentStep('success');
-      clearCart();
-      toast.success('Pedido registrado! Finalize o pagamento pelo WhatsApp.');
+      const orderId = await saveOrderToDatabase('Cartão (Mercado Pago)');
+      if (!orderId) {
+        toast.error('Erro ao registrar pedido. Tente novamente.');
+        return;
+      }
+
+      // Get extras details for the preference
+      const extrasDetails = selectedExtras.map(id => {
+        const extra = checkoutExtras.find(e => e.id === id);
+        return extra ? { name: extra.name, price: extra.price } : null;
+      }).filter(Boolean) as { name: string; price: number }[];
+
+      const backUrl = window.location.origin;
+
+      const { data, error } = await supabase.functions.invoke('mercadopago-checkout', {
+        body: {
+          items: items.map(item => ({
+            id: item.id,
+            name: item.name,
+            price: item.price,
+            quantity: item.quantity,
+          })),
+          shippingPrice: shippingPrice,
+          extrasTotal,
+          extras: extrasDetails,
+          customerEmail: customerData.email,
+          customerName: customerData.name,
+          orderId,
+          backUrl,
+        },
+      });
+
+      if (error || data?.error) {
+        if (import.meta.env.DEV) console.error('MP error:', error || data?.error);
+        toast.error('Erro ao criar pagamento. Tente novamente.');
+        return;
+      }
+
+      // Redirect to Mercado Pago checkout
+      if (data?.init_point) {
+        window.location.href = data.init_point;
+      }
     } catch (err) {
-      toast.error('Erro ao registrar pedido. Tente novamente.');
+      if (import.meta.env.DEV) console.error('Card payment error:', err);
+      toast.error('Erro ao processar pagamento. Tente novamente.');
     } finally {
       setIsProcessing(false);
     }
@@ -1003,8 +1059,8 @@ const Checkout = () => {
                       >
                         <RadioGroupItem value="card" id="card" />
                         <div className="flex-1">
-                          <p className="font-medium">Cartão de Crédito</p>
-                          <p className="text-sm text-muted-foreground">Finalize o pagamento pelo WhatsApp</p>
+                          <p className="font-medium">Cartão de Crédito / Débito</p>
+                          <p className="text-sm text-muted-foreground">Pague com cartão via Mercado Pago - Parcele em até 12x</p>
                         </div>
                       </label>
                     </RadioGroup>
@@ -1114,8 +1170,8 @@ const Checkout = () => {
                       </>
                     ) : (
                       <>
-                        <MessageCircle size={18} />
-                        Finalizar no WhatsApp
+                        <CreditCard size={18} />
+                        Pagar com Cartão
                       </>
                     )}
                   </Button>
