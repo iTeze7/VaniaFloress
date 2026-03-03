@@ -193,6 +193,13 @@ const Checkout = () => {
               message += `\n*Frete:* Retirada no local (Grátis)`;
             }
             message += `\n*TOTAL: ${formatPrice(order.total)}*`;
+            // Extract delivery time slot from notes
+            if (order.notes) {
+              const horarioNote = (order.notes as string).split(' | ').find((n: string) => n.startsWith('Horário:'));
+              if (horarioNote) {
+                message += `\n\n*${horarioNote}*`;
+              }
+            }
             message += `\n\n*Cliente:* ${order.customer_name}`;
             if (order.customer_phone) message += `\n*Telefone:* ${order.customer_phone}`;
             if (order.shipping_address && order.shipping_address !== 'Retirada no local') {
@@ -448,6 +455,10 @@ const Checkout = () => {
 
     if (deliveryData.type === 'delivery') {
       message += `\n*Endereço:* ${deliveryData.address}, ${deliveryData.number} - ${deliveryData.neighborhood}, ${deliveryData.city}`;
+      if (deliveryData.deliveryTimeSlot) {
+        const slot = availableTimeSlots.find(s => s.id === deliveryData.deliveryTimeSlot);
+        message += `\n*Horário de entrega:* ${slot?.label || deliveryData.deliveryTimeSlot}`;
+      }
     } else {
       message += `\n*Retirada por:* ${deliveryData.pickupPersonName}`;
     }
