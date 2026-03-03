@@ -225,7 +225,10 @@ const Checkout = () => {
   }, []);
 
   useEffect(() => {
-    if (items.length === 0 && paymentStep !== 'success') {
+    // Don't redirect if returning from Mercado Pago payment
+    const params = new URLSearchParams(window.location.search);
+    const hasMpReturn = params.get('status') || params.get('order_id');
+    if (items.length === 0 && paymentStep !== 'success' && !hasMpReturn) {
       navigate('/');
     }
   }, [items, navigate, paymentStep]);
@@ -559,7 +562,9 @@ const Checkout = () => {
     clearCart();
   };
 
-  if (items.length === 0 && paymentStep !== 'success') return null;
+  const params = new URLSearchParams(window.location.search);
+  const hasMpReturn = params.get('status') || params.get('order_id');
+  if (items.length === 0 && paymentStep !== 'success' && !hasMpReturn) return null;
 
   // Login required screen
   if (!authLoading && !isAuthenticated) {

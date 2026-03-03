@@ -257,6 +257,14 @@ const AdminSales = () => {
                 </div>
               </div>
 
+              {/* Payment Method */}
+              {selectedOrder.payment_method && (
+                <div>
+                  <h3 className="font-semibold mb-2">Forma de Pagamento</h3>
+                  <p className="bg-muted/50 rounded-lg p-4 font-medium">{selectedOrder.payment_method}</p>
+                </div>
+              )}
+
               {/* Customer Info */}
               <div>
                 <h3 className="font-semibold mb-2">Cliente</h3>
