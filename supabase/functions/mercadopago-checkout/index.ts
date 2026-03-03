@@ -72,6 +72,10 @@ serve(async (req) => {
       });
     }
 
+    // Build notification URL for webhook
+    const supabaseUrl = Deno.env.get("SUPABASE_URL") || "";
+    const notificationUrl = `${supabaseUrl}/functions/v1/mercadopago-webhook`;
+
     const preference = {
       items: preferenceItems,
       payer: {
@@ -91,6 +95,7 @@ serve(async (req) => {
         pending: `${backUrl}/checkout?status=pending&order_id=${orderId}`,
       },
       auto_return: "approved",
+      notification_url: notificationUrl,
       external_reference: orderId,
       statement_descriptor: "VANIA FLORES",
     };
