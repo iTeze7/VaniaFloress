@@ -4,7 +4,6 @@ import {
   LayoutDashboard, 
   Package, 
   ShoppingCart, 
-  BarChart3, 
   Menu, 
   X, 
   LogOut,
@@ -13,6 +12,7 @@ import {
 } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
 import AdminGuard from '@/components/AdminGuard';
+import AdminNotifications from '@/components/AdminNotifications';
 
 const AdminLayout = () => {
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
@@ -40,12 +40,15 @@ const AdminLayout = () => {
             <span className="text-2xl">🌸</span>
             <span className="font-serif font-bold text-primary">Admin</span>
           </div>
-          <button
-            onClick={() => setIsSidebarOpen(!isSidebarOpen)}
-            className="p-2 hover:bg-accent rounded-lg"
-          >
-            {isSidebarOpen ? <X size={24} /> : <Menu size={24} />}
-          </button>
+          <div className="flex items-center gap-1">
+            <AdminNotifications />
+            <button
+              onClick={() => setIsSidebarOpen(!isSidebarOpen)}
+              className="p-2 hover:bg-accent rounded-lg"
+            >
+              {isSidebarOpen ? <X size={24} /> : <Menu size={24} />}
+            </button>
+          </div>
         </header>
 
         {/* Sidebar */}
@@ -83,9 +86,14 @@ const AdminLayout = () => {
 
           {/* Footer */}
           <div className="absolute bottom-0 left-0 right-0 p-4 border-t border-border">
-            <div className="mb-3 px-4">
-              <p className="font-medium text-sm truncate">{profile?.name}</p>
-              <p className="text-xs text-muted-foreground truncate">{profile?.email}</p>
+            <div className="mb-3 px-4 flex items-center justify-between">
+              <div className="min-w-0">
+                <p className="font-medium text-sm truncate">{profile?.name}</p>
+                <p className="text-xs text-muted-foreground truncate">{profile?.email}</p>
+              </div>
+              <div className="hidden lg:block">
+                <AdminNotifications />
+              </div>
             </div>
             <div className="flex gap-2">
               <button
