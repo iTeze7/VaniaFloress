@@ -269,7 +269,7 @@ const AdminProducts = () => {
       care: form.care ? form.care.split('\n').map(c => c.trim()).filter(Boolean) : null,
       validity: form.validity || null,
       stock: parseInt(form.stock) || 0,
-    };
+      is_active: form.is_active,
 
     try {
       if (editingProduct) {
