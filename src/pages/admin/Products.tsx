@@ -270,6 +270,7 @@ const AdminProducts = () => {
       validity: form.validity || null,
       stock: parseInt(form.stock) || 0,
       is_active: form.is_active,
+    };
 
     try {
       if (editingProduct) {
