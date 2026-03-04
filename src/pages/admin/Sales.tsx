@@ -280,6 +280,12 @@ const AdminSales = () => {
                   {selectedOrder.customer_phone && (
                     <p><strong>Telefone:</strong> {selectedOrder.customer_phone}</p>
                   )}
+                  {getNoteValue(selectedOrder.notes, 'Destinatário:') && (
+                    <p><strong>Destinatário:</strong> {getNoteValue(selectedOrder.notes, 'Destinatário:')}</p>
+                  )}
+                  {getNoteValue(selectedOrder.notes, 'Retirada por:') && (
+                    <p><strong>Retirada por:</strong> {getNoteValue(selectedOrder.notes, 'Retirada por:')}</p>
+                  )}
                   {selectedOrder.shipping_cep && (
                     <p><strong>CEP:</strong> {selectedOrder.shipping_cep}</p>
                   )}
