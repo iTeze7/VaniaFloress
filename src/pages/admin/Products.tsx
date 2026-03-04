@@ -229,7 +229,8 @@ const AdminProducts = () => {
           price: extra.price,
           image_url: extra.image,
           category: extra.category,
-          care: extra.characteristics || null,
+          characteristics: extra.characteristics || null,
+          care: null,
           is_active: true,
         };
         if (isNew) productData.stock = 10;
