@@ -178,6 +178,7 @@ export type Database = {
         Row: {
           care: string[] | null
           category: string
+          characteristics: string[] | null
           colors: string[] | null
           created_at: string
           description: string
@@ -196,6 +197,7 @@ export type Database = {
         Insert: {
           care?: string[] | null
           category: string
+          characteristics?: string[] | null
           colors?: string[] | null
           created_at?: string
           description: string
@@ -214,6 +216,7 @@ export type Database = {
         Update: {
           care?: string[] | null
           category?: string
+          characteristics?: string[] | null
           colors?: string[] | null
           created_at?: string
           description?: string

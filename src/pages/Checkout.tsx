@@ -142,7 +142,7 @@ const Checkout = () => {
   // Handle Mercado Pago return
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
-    const status = params.get('status');
+    const status = params.get('status') || params.get('mp_status');
     const mpOrderId = params.get('order_id');
     
     if (status === 'approved' && mpOrderId) {
@@ -173,10 +173,18 @@ const Checkout = () => {
             orderItemsData.forEach((item: any) => {
               message += `• ${item.product_name} x${item.quantity} - ${formatPrice(item.total)}\n`;
             });
+            let recipientNote = '';
+            let pickupNote = '';
+            let horarioNote = '';
+
             if (order.notes) {
               const notesParts = (order.notes as string).split(' | ');
               const extras = notesParts.filter((n: string) => n.startsWith('Adicional:'));
               const cardMsg = notesParts.find((n: string) => n.startsWith('Cartão personalizado:'));
+              recipientNote = notesParts.find((n: string) => n.startsWith('Destinatário:')) || '';
+              pickupNote = notesParts.find((n: string) => n.startsWith('Retirada por:')) || '';
+              horarioNote = notesParts.find((n: string) => n.startsWith('Horário:')) || '';
+
               if (extras.length > 0) {
                 message += '\n*Adicionais:*\n';
                 extras.forEach((e: string) => { message += `• ${e.replace('Adicional: ', '')}\n`; });
@@ -193,15 +201,13 @@ const Checkout = () => {
               message += `\n*Frete:* Retirada no local (Grátis)`;
             }
             message += `\n*TOTAL: ${formatPrice(order.total)}*`;
-            // Extract delivery time slot from notes
-            if (order.notes) {
-              const horarioNote = (order.notes as string).split(' | ').find((n: string) => n.startsWith('Horário:'));
-              if (horarioNote) {
-                message += `\n\n*${horarioNote}*`;
-              }
+            if (horarioNote) {
+              message += `\n\n*${horarioNote}*`;
             }
             message += `\n\n*Cliente:* ${order.customer_name}`;
             if (order.customer_phone) message += `\n*Telefone:* ${order.customer_phone}`;
+            if (recipientNote) message += `\n*${recipientNote}*`;
+            if (pickupNote) message += `\n*${pickupNote}*`;
             if (order.shipping_address && order.shipping_address !== 'Retirada no local') {
               message += `\n*Endereço:* ${order.shipping_address}`;
             }
@@ -227,7 +233,7 @@ const Checkout = () => {
   useEffect(() => {
     // Don't redirect if returning from Mercado Pago payment
     const params = new URLSearchParams(window.location.search);
-    const hasMpReturn = params.get('status') || params.get('order_id');
+    const hasMpReturn = params.get('status') || params.get('mp_status') || params.get('order_id');
     if (items.length === 0 && paymentStep !== 'success' && !hasMpReturn) {
       navigate('/');
     }
@@ -362,6 +368,12 @@ const Checkout = () => {
     try {
       const orderShippingPrice = deliveryData.type === 'pickup' ? 0 : (shippingCalc?.price || 0);
       const notesArr: string[] = [];
+      if (deliveryData.type === 'delivery' && deliveryData.recipientName.trim()) {
+        notesArr.push(`Destinatário: ${deliveryData.recipientName.trim()}`);
+      }
+      if (deliveryData.type === 'pickup' && deliveryData.pickupPersonName.trim()) {
+        notesArr.push(`Retirada por: ${deliveryData.pickupPersonName.trim()}`);
+      }
       if (deliveryData.deliveryTimeSlot) {
         const slotLabel = deliveryData.deliveryTimeSlot === 'morning' ? 'Manhã (9h às 13h)' :
           deliveryData.deliveryTimeSlot === 'afternoon' ? 'Tarde (14h às 18h)' :
@@ -457,6 +469,7 @@ const Checkout = () => {
     message += `\n*Telefone:* ${customerData.phone}`;
 
     if (deliveryData.type === 'delivery') {
+      message += `\n*Destinatário:* ${deliveryData.recipientName}`;
       message += `\n*Endereço:* ${deliveryData.address}, ${deliveryData.number} - ${deliveryData.neighborhood}, ${deliveryData.city}`;
       if (deliveryData.deliveryTimeSlot) {
         const slot = availableTimeSlots.find(s => s.id === deliveryData.deliveryTimeSlot);
@@ -563,7 +576,7 @@ const Checkout = () => {
   };
 
   const params = new URLSearchParams(window.location.search);
-  const hasMpReturn = params.get('status') || params.get('order_id');
+  const hasMpReturn = params.get('status') || params.get('mp_status') || params.get('order_id');
   if (items.length === 0 && paymentStep !== 'success' && !hasMpReturn) return null;
 
   // Login required screen

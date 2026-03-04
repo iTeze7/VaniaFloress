@@ -18,6 +18,7 @@ interface Product {
   dimensions_width: string | null;
   dimensions_packaging: string | null;
   colors: string[] | null;
+  characteristics?: string[] | null;
   care: string[] | null;
   validity: string | null;
   stock: number;
@@ -35,6 +36,7 @@ interface ProductForm {
   dimensions_width: string;
   dimensions_packaging: string;
   colors: string;
+  characteristics: string;
   care: string;
   validity: string;
   stock: string;
@@ -51,6 +53,7 @@ const emptyForm: ProductForm = {
   dimensions_width: '',
   dimensions_packaging: '',
   colors: '',
+  characteristics: '',
   care: '',
   validity: '',
   stock: '0',
@@ -115,6 +118,7 @@ const AdminProducts = () => {
       dimensions_width: product.dimensions_width || '',
       dimensions_packaging: product.dimensions_packaging || '',
       colors: product.colors?.join(', ') || '',
+      characteristics: product.characteristics?.join('\n') || '',
       care: product.care?.join('\n') || '',
       validity: product.validity || '',
       stock: product.stock.toString(),
@@ -202,7 +206,8 @@ const AdminProducts = () => {
           price: product.price,
           image_url: product.image,
           category: product.category,
-          care: product.characteristics || product.care || null,
+          characteristics: product.characteristics || null,
+          care: product.care || null,
           is_active: true,
         };
         if (isNew) productData.stock = 10;
@@ -224,7 +229,8 @@ const AdminProducts = () => {
           price: extra.price,
           image_url: extra.image,
           category: extra.category,
-          care: extra.characteristics || null,
+          characteristics: extra.characteristics || null,
+          care: null,
           is_active: true,
         };
         if (isNew) productData.stock = 10;
@@ -259,6 +265,7 @@ const AdminProducts = () => {
       dimensions_width: form.dimensions_width || null,
       dimensions_packaging: form.dimensions_packaging || null,
       colors: form.colors ? form.colors.split(',').map(c => c.trim()) : null,
+      characteristics: form.characteristics ? form.characteristics.split('\n').map(c => c.trim()).filter(Boolean) : null,
       care: form.care ? form.care.split('\n').map(c => c.trim()).filter(Boolean) : null,
       validity: form.validity || null,
       stock: parseInt(form.stock) || 0,
@@ -596,6 +603,16 @@ const AdminProducts = () => {
                     value={form.colors}
                     onChange={(e) => setForm({ ...form, colors: e.target.value })}
                     placeholder="Vermelho, Rosa, Branco"
+                  />
+                </div>
+
+                <div className="md:col-span-2">
+                  <label className="block text-sm font-medium mb-1">Composto por (um item por linha)</label>
+                  <textarea
+                    value={form.characteristics}
+                    onChange={(e) => setForm({ ...form, characteristics: e.target.value })}
+                    className="w-full px-3 py-2 rounded-md border border-input bg-background text-sm min-h-[80px]"
+                    placeholder="Rosas vermelhas&#10;Folhagens&#10;Laço"
                   />
                 </div>
 

@@ -35,7 +35,7 @@ const ProductGrid = () => {
   const [stockData, setStockData] = useState<StockData>({});
   const [dbProducts, setDbProducts] = useState<Product[]>([]);
 
-  // Fetch products from database and merge with static catalog
+  // Fetch products from database and map with catálogo estático (imagem/avisos)
   useEffect(() => {
     const fetchProducts = async () => {
       const { data, error } = await supabase
@@ -45,29 +45,35 @@ const ProductGrid = () => {
       
       if (!error && data) {
         const stockMap: StockData = {};
-        data.forEach(p => {
+        data.forEach((p) => {
           stockMap[p.id] = p.stock;
         });
         setStockData(stockMap);
 
-        // Build product list: use static product data when available (has local images),
-        // otherwise create Product from DB data (for admin-added products)
-        const staticIds = new Set(staticProducts.map(p => p.id));
-        const extraDbProducts: Product[] = data
-          .filter(p => !staticIds.has(p.id))
-          .filter(p => ['flores', 'cestas', 'arranjos'].includes(p.category))
-          .map(p => ({
-            id: p.id,
-            name: p.name,
-            description: p.description,
-            price: p.price,
-            image: p.image_url || '/placeholder.svg',
-            category: p.category as 'flores' | 'cestas' | 'arranjos',
-            characteristics: [],
-            care: p.care || [],
-          }));
-        
-        setDbProducts(extraDbProducts);
+        const staticMap = new Map(staticProducts.map((p) => [p.id, p]));
+        const mergedProducts: Product[] = data
+          .filter((p) => ['flores', 'cestas', 'arranjos'].includes(p.category))
+          .map((p) => {
+            const staticProduct = staticMap.get(p.id);
+            const dbCharacteristics = (p as any).characteristics as string[] | null | undefined;
+
+            return {
+              id: p.id,
+              name: p.name,
+              description: p.description,
+              price: p.price,
+              image: p.image_url || staticProduct?.image || '/placeholder.svg',
+              category: p.category as 'flores' | 'cestas' | 'arranjos',
+              characteristics: dbCharacteristics && dbCharacteristics.length > 0
+                ? dbCharacteristics
+                : (staticProduct?.characteristics || []),
+              care: p.care && p.care.length > 0 ? p.care : (staticProduct?.care || []),
+              preOrderNotice: staticProduct?.preOrderNotice,
+              colorVariants: staticProduct?.colorVariants,
+            };
+          });
+
+        setDbProducts(mergedProducts);
       }
     };
     
@@ -84,16 +90,16 @@ const ProductGrid = () => {
           table: 'products',
         },
         (payload) => {
-          if (payload.eventType === 'UPDATE' && payload.new && typeof payload.new.id === 'number') {
+          const newRow = payload.new as { id?: number; stock?: number };
+          if (typeof newRow.id === 'number') {
             setStockData(prev => ({
               ...prev,
-              [payload.new.id as number]: payload.new.stock as number,
+              [newRow.id]: newRow.stock ?? 0,
             }));
           }
-          // Re-fetch products on insert/delete to pick up new products
-          if (payload.eventType === 'INSERT' || payload.eventType === 'DELETE') {
-            fetchProducts();
-          }
+
+          // Re-fetch products on any change to reflect nome/preço/características em tempo real
+          fetchProducts();
         }
       )
       .subscribe();
@@ -103,8 +109,7 @@ const ProductGrid = () => {
     };
   }, []);
 
-  // Merge static products with DB-only products
-  const allProducts = [...staticProducts, ...dbProducts];
+  const allProducts = dbProducts;
   const categories: { id: Category; label: string; emoji: string }[] = [
     { id: 'todos', label: 'Todos', emoji: '✨' },
     { id: 'flores', label: 'Buquês', emoji: '💐' },

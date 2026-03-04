@@ -16,55 +16,67 @@ const ProductDetails = () => {
 
   const staticProduct = id ? getProductById(Number(id)) : undefined;
   const [dbProduct, setDbProduct] = useState<Product | null>(null);
-  const [isLoading, setIsLoading] = useState(!staticProduct);
+  const [isLoading, setIsLoading] = useState(true);
   const [stock, setStock] = useState<number | undefined>(undefined);
 
   useEffect(() => {
-    const fetchStock = async () => {
-      if (!id) return;
+    const fetchProduct = async () => {
+      if (!id) {
+        setIsLoading(false);
+        return;
+      }
+
+      setIsLoading(true);
+
       const { data } = await supabase
         .from('products')
-        .select('stock')
+        .select('*')
         .eq('id', Number(id))
-        .single();
-      if (data) setStock(data.stock);
+        .maybeSingle();
+
+      if (data?.is_active === false) {
+        setDbProduct(null);
+        setStock(undefined);
+        setIsLoading(false);
+        return;
+      }
+
+      if (data) {
+        const dbCharacteristics = (data as any).characteristics as string[] | null | undefined;
+
+        setDbProduct({
+          id: data.id,
+          name: data.name,
+          description: data.description,
+          price: data.price,
+          image: data.image_url || staticProduct?.image || '/placeholder.svg',
+          category: data.category as 'flores' | 'cestas' | 'arranjos',
+          characteristics: dbCharacteristics && dbCharacteristics.length > 0
+            ? dbCharacteristics
+            : (staticProduct?.characteristics || []),
+          care: data.care && data.care.length > 0 ? data.care : (staticProduct?.care || []),
+          preOrderNotice: staticProduct?.preOrderNotice,
+          colorVariants: staticProduct?.colorVariants,
+        });
+        setStock(data.stock);
+      } else {
+        setDbProduct(staticProduct || null);
+        setStock(undefined);
+      }
+
+      setIsLoading(false);
     };
 
-    if (!staticProduct && id) {
-      const fetchProduct = async () => {
-        const { data } = await supabase
-          .from('products')
-          .select('*')
-          .eq('id', Number(id))
-          .eq('is_active', true)
-          .single();
-        
-        if (data) {
-          setStock(data.stock);
-          setDbProduct({
-            id: data.id,
-            name: data.name,
-            description: data.description,
-            price: data.price,
-            image: data.image_url || '/placeholder.svg',
-            category: data.category as 'flores' | 'cestas' | 'arranjos',
-            characteristics: [],
-            care: data.care || [],
-          });
-        }
-        setIsLoading(false);
-      };
-      fetchProduct();
-    } else {
-      fetchStock();
-    }
+    fetchProduct();
   }, [id, staticProduct]);
 
-  const product = staticProduct || dbProduct;
+  const product = dbProduct;
   
-  const [selectedColor, setSelectedColor] = useState<string>(
-    product?.colorVariants?.[0]?.color || ''
-  );
+  const [selectedColor, setSelectedColor] = useState<string>('');
+
+  useEffect(() => {
+    setSelectedColor(product?.colorVariants?.[0]?.color || '');
+  }, [product?.id]);
 
   if (isLoading) {
     return (

@@ -129,6 +129,12 @@ const AdminSales = () => {
     });
   };
 
+  const getNoteValue = (notes: string | null, prefix: string) => {
+    if (!notes) return null;
+    const match = notes.split(' | ').find((part) => part.startsWith(prefix));
+    return match ? match.replace(prefix, '').trim() : null;
+  };
+
   if (isLoading) {
     return (
       <div className="p-6 flex items-center justify-center min-h-screen">
@@ -273,6 +279,12 @@ const AdminSales = () => {
                   <p><strong>Email:</strong> {selectedOrder.customer_email}</p>
                   {selectedOrder.customer_phone && (
                     <p><strong>Telefone:</strong> {selectedOrder.customer_phone}</p>
+                  )}
+                  {getNoteValue(selectedOrder.notes, 'Destinatário:') && (
+                    <p><strong>Destinatário:</strong> {getNoteValue(selectedOrder.notes, 'Destinatário:')}</p>
+                  )}
+                  {getNoteValue(selectedOrder.notes, 'Retirada por:') && (
+                    <p><strong>Retirada por:</strong> {getNoteValue(selectedOrder.notes, 'Retirada por:')}</p>
                   )}
                   {selectedOrder.shipping_cep && (
                     <p><strong>CEP:</strong> {selectedOrder.shipping_cep}</p>

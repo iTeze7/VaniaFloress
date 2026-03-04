@@ -90,9 +90,9 @@ serve(async (req) => {
         installments: 12,
       },
       back_urls: {
-        success: `${backUrl}/checkout?status=approved&order_id=${orderId}`,
-        failure: `${backUrl}/checkout?status=rejected&order_id=${orderId}`,
-        pending: `${backUrl}/checkout?status=pending&order_id=${orderId}`,
+        success: `${backUrl}/?mp_status=approved&order_id=${orderId}`,
+        failure: `${backUrl}/?mp_status=rejected&order_id=${orderId}`,
+        pending: `${backUrl}/?mp_status=pending&order_id=${orderId}`,
       },
       auto_return: "approved",
       notification_url: notificationUrl,
