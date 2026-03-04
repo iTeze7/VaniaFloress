@@ -86,9 +86,14 @@ const AdminLayout = () => {
 
           {/* Footer */}
           <div className="absolute bottom-0 left-0 right-0 p-4 border-t border-border">
-            <div className="mb-3 px-4">
-              <p className="font-medium text-sm truncate">{profile?.name}</p>
-              <p className="text-xs text-muted-foreground truncate">{profile?.email}</p>
+            <div className="mb-3 px-4 flex items-center justify-between">
+              <div className="min-w-0">
+                <p className="font-medium text-sm truncate">{profile?.name}</p>
+                <p className="text-xs text-muted-foreground truncate">{profile?.email}</p>
+              </div>
+              <div className="hidden lg:block">
+                <AdminNotifications />
+              </div>
             </div>
             <div className="flex gap-2">
               <button
