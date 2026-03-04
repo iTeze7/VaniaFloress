@@ -18,6 +18,7 @@ interface Product {
   dimensions_width: string | null;
   dimensions_packaging: string | null;
   colors: string[] | null;
+  characteristics?: string[] | null;
   care: string[] | null;
   validity: string | null;
   stock: number;
@@ -35,6 +36,7 @@ interface ProductForm {
   dimensions_width: string;
   dimensions_packaging: string;
   colors: string;
+  characteristics: string;
   care: string;
   validity: string;
   stock: string;
@@ -51,6 +53,7 @@ const emptyForm: ProductForm = {
   dimensions_width: '',
   dimensions_packaging: '',
   colors: '',
+  characteristics: '',
   care: '',
   validity: '',
   stock: '0',
