@@ -362,6 +362,12 @@ const Checkout = () => {
     try {
       const orderShippingPrice = deliveryData.type === 'pickup' ? 0 : (shippingCalc?.price || 0);
       const notesArr: string[] = [];
+      if (deliveryData.type === 'delivery' && deliveryData.recipientName.trim()) {
+        notesArr.push(`Destinatário: ${deliveryData.recipientName.trim()}`);
+      }
+      if (deliveryData.type === 'pickup' && deliveryData.pickupPersonName.trim()) {
+        notesArr.push(`Retirada por: ${deliveryData.pickupPersonName.trim()}`);
+      }
       if (deliveryData.deliveryTimeSlot) {
         const slotLabel = deliveryData.deliveryTimeSlot === 'morning' ? 'Manhã (9h às 13h)' :
           deliveryData.deliveryTimeSlot === 'afternoon' ? 'Tarde (14h às 18h)' :
