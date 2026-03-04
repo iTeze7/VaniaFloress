@@ -108,8 +108,7 @@ const ProductGrid = () => {
     };
   }, []);
 
-  // Merge static products with DB-only products
-  const allProducts = [...staticProducts, ...dbProducts];
+  const allProducts = dbProducts;
   const categories: { id: Category; label: string; emoji: string }[] = [
     { id: 'todos', label: 'Todos', emoji: '✨' },
     { id: 'flores', label: 'Buquês', emoji: '💐' },
