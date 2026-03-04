@@ -463,6 +463,7 @@ const Checkout = () => {
     message += `\n*Telefone:* ${customerData.phone}`;
 
     if (deliveryData.type === 'delivery') {
+      message += `\n*Destinatário:* ${deliveryData.recipientName}`;
       message += `\n*Endereço:* ${deliveryData.address}, ${deliveryData.number} - ${deliveryData.neighborhood}, ${deliveryData.city}`;
       if (deliveryData.deliveryTimeSlot) {
         const slot = availableTimeSlots.find(s => s.id === deliveryData.deliveryTimeSlot);
