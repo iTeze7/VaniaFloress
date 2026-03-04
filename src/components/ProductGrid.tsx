@@ -90,10 +90,11 @@ const ProductGrid = () => {
           table: 'products',
         },
         (payload) => {
-          if (payload.new && typeof payload.new.id === 'number') {
+          const newRow = payload.new as { id?: number; stock?: number };
+          if (typeof newRow.id === 'number') {
             setStockData(prev => ({
               ...prev,
-              [payload.new.id as number]: payload.new.stock as number,
+              [newRow.id]: newRow.stock ?? 0,
             }));
           }
 
