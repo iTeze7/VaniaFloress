@@ -206,6 +206,8 @@ const Checkout = () => {
             }
             message += `\n\n*Cliente:* ${order.customer_name}`;
             if (order.customer_phone) message += `\n*Telefone:* ${order.customer_phone}`;
+            if (recipientNote) message += `\n*${recipientNote}*`;
+            if (pickupNote) message += `\n*${pickupNote}*`;
             if (order.shipping_address && order.shipping_address !== 'Retirada no local') {
               message += `\n*Endereço:* ${order.shipping_address}`;
             }
