@@ -142,7 +142,7 @@ const Checkout = () => {
   // Handle Mercado Pago return
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
-    const status = params.get('status');
+    const status = params.get('status') || params.get('mp_status');
     const mpOrderId = params.get('order_id');
     
     if (status === 'approved' && mpOrderId) {
