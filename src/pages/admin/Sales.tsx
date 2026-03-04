@@ -129,6 +129,12 @@ const AdminSales = () => {
     });
   };
 
+  const getNoteValue = (notes: string | null, prefix: string) => {
+    if (!notes) return null;
+    const match = notes.split(' | ').find((part) => part.startsWith(prefix));
+    return match ? match.replace(prefix, '').trim() : null;
+  };
+
   if (isLoading) {
     return (
       <div className="p-6 flex items-center justify-center min-h-screen">
