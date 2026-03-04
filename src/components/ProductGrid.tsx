@@ -90,16 +90,15 @@ const ProductGrid = () => {
           table: 'products',
         },
         (payload) => {
-          if (payload.eventType === 'UPDATE' && payload.new && typeof payload.new.id === 'number') {
+          if (payload.new && typeof payload.new.id === 'number') {
             setStockData(prev => ({
               ...prev,
               [payload.new.id as number]: payload.new.stock as number,
             }));
           }
-          // Re-fetch products on insert/delete to pick up new products
-          if (payload.eventType === 'INSERT' || payload.eventType === 'DELETE') {
-            fetchProducts();
-          }
+
+          // Re-fetch products on any change to reflect nome/preço/características em tempo real
+          fetchProducts();
         }
       )
       .subscribe();
