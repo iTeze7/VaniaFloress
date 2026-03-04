@@ -4,7 +4,6 @@ import {
   LayoutDashboard, 
   Package, 
   ShoppingCart, 
-  BarChart3, 
   Menu, 
   X, 
   LogOut,
@@ -13,6 +12,7 @@ import {
 } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
 import AdminGuard from '@/components/AdminGuard';
+import AdminNotifications from '@/components/AdminNotifications';
 
 const AdminLayout = () => {
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
