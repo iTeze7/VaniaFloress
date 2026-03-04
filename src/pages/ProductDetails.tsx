@@ -74,6 +74,10 @@ const ProductDetails = () => {
   
   const [selectedColor, setSelectedColor] = useState<string>('');
 
+  useEffect(() => {
+    setSelectedColor(product?.colorVariants?.[0]?.color || '');
+  }, [product?.id]);
+
   if (isLoading) {
     return (
       <div className="min-h-screen flex flex-col">
