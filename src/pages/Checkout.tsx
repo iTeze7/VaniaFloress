@@ -570,7 +570,7 @@ const Checkout = () => {
   };
 
   const params = new URLSearchParams(window.location.search);
-  const hasMpReturn = params.get('status') || params.get('order_id');
+  const hasMpReturn = params.get('status') || params.get('mp_status') || params.get('order_id');
   if (items.length === 0 && paymentStep !== 'success' && !hasMpReturn) return null;
 
   // Login required screen
