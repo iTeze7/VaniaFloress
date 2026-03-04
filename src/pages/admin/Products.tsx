@@ -118,6 +118,7 @@ const AdminProducts = () => {
       dimensions_width: product.dimensions_width || '',
       dimensions_packaging: product.dimensions_packaging || '',
       colors: product.colors?.join(', ') || '',
+      characteristics: product.characteristics?.join('\n') || '',
       care: product.care?.join('\n') || '',
       validity: product.validity || '',
       stock: product.stock.toString(),
