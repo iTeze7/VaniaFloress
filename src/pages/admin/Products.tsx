@@ -606,6 +606,16 @@ const AdminProducts = () => {
                 </div>
 
                 <div className="md:col-span-2">
+                  <label className="block text-sm font-medium mb-1">Composto por (um item por linha)</label>
+                  <textarea
+                    value={form.characteristics}
+                    onChange={(e) => setForm({ ...form, characteristics: e.target.value })}
+                    className="w-full px-3 py-2 rounded-md border border-input bg-background text-sm min-h-[80px]"
+                    placeholder="Rosas vermelhas&#10;Folhagens&#10;Laço"
+                  />
+                </div>
+
+                <div className="md:col-span-2">
                   <label className="block text-sm font-medium mb-1">Cuidados (um por linha)</label>
                   <textarea
                     value={form.care}
