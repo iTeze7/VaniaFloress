@@ -173,10 +173,18 @@ const Checkout = () => {
             orderItemsData.forEach((item: any) => {
               message += `• ${item.product_name} x${item.quantity} - ${formatPrice(item.total)}\n`;
             });
+            let recipientNote = '';
+            let pickupNote = '';
+            let horarioNote = '';
+
             if (order.notes) {
               const notesParts = (order.notes as string).split(' | ');
               const extras = notesParts.filter((n: string) => n.startsWith('Adicional:'));
               const cardMsg = notesParts.find((n: string) => n.startsWith('Cartão personalizado:'));
+              recipientNote = notesParts.find((n: string) => n.startsWith('Destinatário:')) || '';
+              pickupNote = notesParts.find((n: string) => n.startsWith('Retirada por:')) || '';
+              horarioNote = notesParts.find((n: string) => n.startsWith('Horário:')) || '';
+
               if (extras.length > 0) {
                 message += '\n*Adicionais:*\n';
                 extras.forEach((e: string) => { message += `• ${e.replace('Adicional: ', '')}\n`; });
@@ -193,12 +201,8 @@ const Checkout = () => {
               message += `\n*Frete:* Retirada no local (Grátis)`;
             }
             message += `\n*TOTAL: ${formatPrice(order.total)}*`;
-            // Extract delivery time slot from notes
-            if (order.notes) {
-              const horarioNote = (order.notes as string).split(' | ').find((n: string) => n.startsWith('Horário:'));
-              if (horarioNote) {
-                message += `\n\n*${horarioNote}*`;
-              }
+            if (horarioNote) {
+              message += `\n\n*${horarioNote}*`;
             }
             message += `\n\n*Cliente:* ${order.customer_name}`;
             if (order.customer_phone) message += `\n*Telefone:* ${order.customer_phone}`;
