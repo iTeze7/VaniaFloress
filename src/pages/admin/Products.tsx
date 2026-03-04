@@ -267,8 +267,8 @@ const AdminProducts = () => {
       colors: form.colors ? form.colors.split(',').map(c => c.trim()) : null,
       characteristics: form.characteristics ? form.characteristics.split('\n').map(c => c.trim()).filter(Boolean) : null,
       care: form.care ? form.care.split('\n').map(c => c.trim()).filter(Boolean) : null,
+      validity: form.validity || null,
       stock: parseInt(form.stock) || 0,
-      is_active: form.is_active,
     };
 
     try {
