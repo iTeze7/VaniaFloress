@@ -74,6 +74,7 @@ export interface Product {
   care: string[];
   preOrderNotice?: string;
   colorVariants?: ColorVariant[];
+  tag?: string;
 }
 
 export const products: Product[] = [
