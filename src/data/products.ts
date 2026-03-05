@@ -56,6 +56,16 @@ import cestaCopoFelicidade from '@/assets/products/cesta-copo-felicidade.jpeg';
 import cestaRosasCarinhos from '@/assets/products/cesta-rosas-carinhos.jpeg';
 import cestaParabensTododia from '@/assets/products/cesta-parabens-tododia.jpeg';
 import cestaFelizDiaNatura from '@/assets/products/cesta-feliz-dia-natura.jpeg';
+// Dia da Mulher
+import cachepoEuTeAmo from '@/assets/products/cachepo-eu-te-amo.jpeg';
+import cachepoBorboletas from '@/assets/products/cachepo-borboletas.jpeg';
+import cachepoFelizDiaMulher from '@/assets/products/cachepo-feliz-dia-mulher.jpeg';
+import cestaMulherEspecialVermelha from '@/assets/products/cesta-mulher-especial-vermelha.jpeg';
+import cestaSuperMulherRosa from '@/assets/products/cesta-super-mulher-rosa.jpeg';
+import envelopeUrsinhaVermelha from '@/assets/products/envelope-ursinha-vermelha.jpeg';
+import envelopeVoceEspecial2 from '@/assets/products/envelope-voce-especial-2.jpeg';
+import arranjoSuperMulher from '@/assets/products/arranjo-super-mulher.jpeg';
+import arranjoMulherEspecial from '@/assets/products/arranjo-mulher-especial.jpeg';
 
 export interface ColorVariant {
   color: string;
