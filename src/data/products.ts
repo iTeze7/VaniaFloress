@@ -1369,6 +1369,38 @@ export const products: Product[] = [
     characteristics: ['3 rosas vermelhas', 'Placa temática', 'Mix de folhagens', 'Chaveiro urso'],
     care: ['Troque a água diariamente', 'Corte as hastes na diagonal', 'Mantenha longe do sol direto']
   },
+  {
+    id: 70,
+    name: 'Sacola com Pelúcia',
+    description: 'Sacola decorada com visor, urso de pelúcia e caixa de bombom. Disponível nas cores vermelha, preta, rosa e dourada.',
+    price: 125.00,
+    image: sacolaPeluciaVermelha,
+    category: 'cestas',
+    tag: 'Dia da Mulher',
+    characteristics: ['Sacola com visor', 'Urso de pelúcia', 'Caixa de Bombom'],
+    care: ['Manter em local fresco e seco', 'Evitar exposição ao sol'],
+    colorVariants: [
+      { color: 'vermelho', colorLabel: 'Vermelha', image: sacolaPeluciaVermelha },
+      { color: 'preto', colorLabel: 'Preta', image: sacolaPeluciaPreta },
+      { color: 'rosa', colorLabel: 'Rosa', image: sacolaPeluciaRosa },
+      { color: 'dourado', colorLabel: 'Dourada', image: sacolaPeluciaDourado },
+    ]
+  },
+  {
+    id: 71,
+    name: 'Orquídea',
+    description: 'Orquídea em cachepô com embalagem decorada. Disponível nas cores branca e roxa.',
+    price: 142.00,
+    image: orquideaBranca,
+    category: 'arranjos',
+    tag: 'Dia da Mulher',
+    characteristics: ['Cachepô', 'Embalagem'],
+    care: ['Regar uma vez por semana', 'Manter em local com luz indireta', 'Evitar sol direto'],
+    colorVariants: [
+      { color: 'branco', colorLabel: 'Branca', image: orquideaBranca },
+      { color: 'roxo', colorLabel: 'Roxa', image: orquideaRoxa },
+    ]
+  },
 ];
 
 export const getProductById = (id: number): Product | undefined => {
