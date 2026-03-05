@@ -66,6 +66,13 @@ import envelopeUrsinhaVermelha from '@/assets/products/envelope-ursinha-vermelha
 import envelopeVoceEspecial2 from '@/assets/products/envelope-voce-especial-2.jpeg';
 import arranjoSuperMulher from '@/assets/products/arranjo-super-mulher.jpeg';
 import arranjoMulherEspecial from '@/assets/products/arranjo-mulher-especial.jpeg';
+// Sacola com Pelúcia + Orquídeas
+import sacolaPeluciaVermelha from '@/assets/products/sacola-pelucia-vermelha.jpeg';
+import sacolaPeluciaPreta from '@/assets/products/sacola-pelucia-preta.jpeg';
+import sacolaPeluciaRosa from '@/assets/products/sacola-pelucia-rosa.jpeg';
+import sacolaPeluciaDourado from '@/assets/products/sacola-pelucia-dourado.jpeg';
+import orquideaBranca from '@/assets/products/orquidea-branca.jpeg';
+import orquideaRoxa from '@/assets/products/orquidea-roxa.jpeg';
 
 export interface ColorVariant {
   color: string;
