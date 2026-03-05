@@ -1341,7 +1341,7 @@ export const products: Product[] = [
     care: ['Manter em local fresco e seco', 'Evitar exposição ao sol']
   },
   {
-    id: 62,
+    id: 68,
     name: 'Arranjo Para Uma Super Mulher',
     description: 'Arranjo composto por 3 rosas pink, placa temática, mix de folhagens, chaveiro ursa e dois bombons sonho de valsa.',
     price: 98.00,
