@@ -70,6 +70,7 @@ const ProductGrid = () => {
               care: p.care && p.care.length > 0 ? p.care : (staticProduct?.care || []),
               preOrderNotice: staticProduct?.preOrderNotice,
               colorVariants: staticProduct?.colorVariants,
+              tag: staticProduct?.tag,
             };
           });
 

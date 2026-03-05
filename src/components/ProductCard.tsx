@@ -89,6 +89,13 @@ const ProductCard = ({ product, index, stock }: ProductCardProps) => {
           {product.category === 'arranjos' && '🎀 Arranjos'}
         </span>
 
+        {/* Special Tag Badge */}
+        {product.tag && (
+          <span className="absolute top-4 right-4 bg-pink-500 text-white text-xs font-bold uppercase tracking-wider px-3 py-1 rounded-full shadow-lg animate-pulse">
+            💐 {product.tag}
+          </span>
+        )}
+
         {/* View Details Overlay */}
         <div className="absolute inset-0 bg-foreground/0 group-hover:bg-foreground/20 transition-colors flex items-center justify-center opacity-0 group-hover:opacity-100">
           <span className="bg-card/95 backdrop-blur-sm px-4 py-2 rounded-full text-sm font-medium flex items-center gap-2">

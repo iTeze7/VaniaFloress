@@ -56,6 +56,16 @@ import cestaCopoFelicidade from '@/assets/products/cesta-copo-felicidade.jpeg';
 import cestaRosasCarinhos from '@/assets/products/cesta-rosas-carinhos.jpeg';
 import cestaParabensTododia from '@/assets/products/cesta-parabens-tododia.jpeg';
 import cestaFelizDiaNatura from '@/assets/products/cesta-feliz-dia-natura.jpeg';
+// Dia da Mulher
+import cachepoEuTeAmo from '@/assets/products/cachepo-eu-te-amo.jpeg';
+import cachepoBorboletas from '@/assets/products/cachepo-borboletas.jpeg';
+import cachepoFelizDiaMulher from '@/assets/products/cachepo-feliz-dia-mulher.jpeg';
+import cestaMulherEspecialVermelha from '@/assets/products/cesta-mulher-especial-vermelha.jpeg';
+import cestaSuperMulherRosa from '@/assets/products/cesta-super-mulher-rosa.jpeg';
+import envelopeUrsinhaVermelha from '@/assets/products/envelope-ursinha-vermelha.jpeg';
+import envelopeVoceEspecial2 from '@/assets/products/envelope-voce-especial-2.jpeg';
+import arranjoSuperMulher from '@/assets/products/arranjo-super-mulher.jpeg';
+import arranjoMulherEspecial from '@/assets/products/arranjo-mulher-especial.jpeg';
 
 export interface ColorVariant {
   color: string;
@@ -74,6 +84,7 @@ export interface Product {
   care: string[];
   preOrderNotice?: string;
   colorVariants?: ColorVariant[];
+  tag?: string;
 }
 
 export const products: Product[] = [
@@ -1250,6 +1261,106 @@ export const products: Product[] = [
       'Evitar exposição ao sol',
       'Produtos de beleza: usar em até 1 ano'
     ]
+  },
+  // Dia da Mulher
+  {
+    id: 55,
+    name: 'Cachepô Eu Te Amo',
+    description: 'Cachepô decorado com placa temática, sequilhos, tubins, mini passatempo, achocolatado, bolinho e bombons sortidos.',
+    price: 78.00,
+    image: cachepoEuTeAmo,
+    category: 'cestas',
+    tag: 'Dia da Mulher',
+    characteristics: ['Cachepô', 'Placa temática', 'Sequilhos', 'Dois tubin', 'Mini passatempo', 'Achocolatado', 'Bolinho', 'Bombons sortidos'],
+    care: ['Manter em local fresco e seco', 'Evitar exposição ao sol']
+  },
+  {
+    id: 56,
+    name: 'Cachepô Borboletas',
+    description: 'Cachepô decorado com borboletas, chaveiro urso, sequilhos, tubins, mini passatempo, achocolatado, bolinho e bombons sortidos.',
+    price: 89.00,
+    image: cachepoBorboletas,
+    category: 'cestas',
+    tag: 'Dia da Mulher',
+    characteristics: ['Cachepô', 'Chaveiro urso', 'Sequilhos', 'Dois tubin', 'Mini passatempo', 'Achocolatado', 'Bolinho', 'Bombons sortidos'],
+    care: ['Manter em local fresco e seco', 'Evitar exposição ao sol']
+  },
+  {
+    id: 57,
+    name: 'Cachepô Feliz Dia da Mulher',
+    description: 'Cachepô decorado com tema Feliz Dia da Mulher, chaveiro ursa, sequilhos, tubins, mini passatempo, achocolatado, bolinho e bombons sortidos.',
+    price: 89.00,
+    image: cachepoFelizDiaMulher,
+    category: 'cestas',
+    tag: 'Dia da Mulher',
+    characteristics: ['Cachepô', 'Chaveiro ursa', 'Sequilhos', 'Dois tubin', 'Mini passatempo', 'Achocolatado', 'Bolinho', 'Bombons sortidos'],
+    care: ['Manter em local fresco e seco', 'Evitar exposição ao sol']
+  },
+  {
+    id: 58,
+    name: 'Cesta Para Uma Mulher Especial Vermelha',
+    description: 'Cesta decorada vermelha com cookie, barra de chocolate, caixa de bis, Kit Kat, placa temática e bombons sortidos.',
+    price: 148.00,
+    image: cestaMulherEspecialVermelha,
+    category: 'cestas',
+    tag: 'Dia da Mulher',
+    characteristics: ['Cesta decorada', 'Cookie', 'Barra de chocolate', 'Caixa de bis', 'Kit Kat', 'Placa temática', 'Bombons sortidos'],
+    care: ['Manter em local fresco e seco', 'Evitar exposição ao sol']
+  },
+  {
+    id: 65,
+    name: 'Cesta Para Uma Super Mulher Rosa',
+    description: 'Cesta decorada rosa com urso de pelúcia, placa temática, cookie, barra de chocolate e bombons sortidos.',
+    price: 186.00,
+    image: cestaSuperMulherRosa,
+    category: 'cestas',
+    tag: 'Dia da Mulher',
+    characteristics: ['Cesta decorada', 'Urso de pelúcia', 'Placa temática', 'Cookie', 'Barra de chocolate', 'Bombons sortidos'],
+    care: ['Manter em local fresco e seco', 'Evitar exposição ao sol']
+  },
+  {
+    id: 66,
+    name: 'Envelope Ursinha Vermelha',
+    description: 'Envelope decorado com bolacha Nestlé milk chocolate, cookie, barra de chocolate, bombons sortidos, chaveiro ursa e mini passatempo.',
+    price: 124.00,
+    image: envelopeUrsinhaVermelha,
+    category: 'cestas',
+    tag: 'Dia da Mulher',
+    characteristics: ['Bolacha Nestlé milk chocolate', 'Cookie', 'Barra de chocolate', 'Bombons sortidos', 'Chaveiro ursa', 'Mini passatempo'],
+    care: ['Manter em local fresco e seco', 'Evitar exposição ao sol']
+  },
+  {
+    id: 67,
+    name: 'Envelope Você é Especial',
+    description: 'Envelope decorado com bolacha Nestlé milk chocolate, cookie, barra de chocolate, bombons sortidos, chaveiro urso e mini passatempo.',
+    price: 124.00,
+    image: envelopeVoceEspecial2,
+    category: 'cestas',
+    tag: 'Dia da Mulher',
+    characteristics: ['Bolacha Nestlé milk chocolate', 'Cookie', 'Barra de chocolate', 'Bombons sortidos', 'Chaveiro urso', 'Mini passatempo'],
+    care: ['Manter em local fresco e seco', 'Evitar exposição ao sol']
+  },
+  {
+    id: 68,
+    name: 'Arranjo Para Uma Super Mulher',
+    description: 'Arranjo composto por 3 rosas pink, placa temática, mix de folhagens, chaveiro ursa e dois bombons sonho de valsa.',
+    price: 98.00,
+    image: arranjoSuperMulher,
+    category: 'arranjos',
+    tag: 'Dia da Mulher',
+    characteristics: ['3 rosas pink', 'Placa temática', 'Mix de folhagens', 'Chaveiro ursa', 'Dois bombons sonho de valsa'],
+    care: ['Troque a água diariamente', 'Corte as hastes na diagonal', 'Mantenha longe do sol direto']
+  },
+  {
+    id: 69,
+    name: 'Arranjo Para Uma Mulher Especial',
+    description: 'Arranjo composto por 3 rosas vermelhas, placa temática, mix de folhagens e chaveiro urso.',
+    price: 98.00,
+    image: arranjoMulherEspecial,
+    category: 'arranjos',
+    tag: 'Dia da Mulher',
+    characteristics: ['3 rosas vermelhas', 'Placa temática', 'Mix de folhagens', 'Chaveiro urso'],
+    care: ['Troque a água diariamente', 'Corte as hastes na diagonal', 'Mantenha longe do sol direto']
   },
 ];
 
