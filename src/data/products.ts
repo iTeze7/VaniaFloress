@@ -1319,7 +1319,7 @@ export const products: Product[] = [
     care: ['Manter em local fresco e seco', 'Evitar exposição ao sol']
   },
   {
-    id: 60,
+    id: 66,
     name: 'Envelope Ursinha Vermelha',
     description: 'Envelope decorado com bolacha Nestlé milk chocolate, cookie, barra de chocolate, bombons sortidos, chaveiro ursa e mini passatempo.',
     price: 124.00,
