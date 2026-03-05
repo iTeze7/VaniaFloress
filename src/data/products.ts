@@ -1330,7 +1330,7 @@ export const products: Product[] = [
     care: ['Manter em local fresco e seco', 'Evitar exposição ao sol']
   },
   {
-    id: 61,
+    id: 67,
     name: 'Envelope Você é Especial',
     description: 'Envelope decorado com bolacha Nestlé milk chocolate, cookie, barra de chocolate, bombons sortidos, chaveiro urso e mini passatempo.',
     price: 124.00,
