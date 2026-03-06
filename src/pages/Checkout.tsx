@@ -1188,38 +1188,58 @@ const Checkout = () => {
                   </h2>
 
                   {paymentStep === 'select' && (
-                    <RadioGroup 
-                      value={paymentMethod} 
-                      onValueChange={(value: PaymentMethod) => setPaymentMethod(value)}
-                      className="space-y-3"
-                    >
-                      <label
-                        className={`flex items-center gap-4 p-4 rounded-xl border-2 cursor-pointer transition-all ${
-                          paymentMethod === 'pix'
-                            ? 'border-primary bg-primary/10'
-                            : 'border-border hover:border-primary/50'
-                        }`}
+                    <div className="space-y-4">
+                      <RadioGroup 
+                        value={paymentMethod} 
+                        onValueChange={(value: PaymentMethod) => setPaymentMethod(value)}
+                        className="space-y-3"
                       >
-                        <RadioGroupItem value="pix" id="pix" />
-                        <div className="flex-1">
-                          <p className="font-medium">PIX</p>
-                          <p className="text-sm text-muted-foreground">Pagamento instantâneo - Copie a chave e pague pelo app do seu banco</p>
+                        <label
+                          className={`flex items-center gap-4 p-4 rounded-xl border-2 cursor-pointer transition-all ${
+                            paymentMethod === 'pix'
+                              ? 'border-primary bg-primary/10'
+                              : 'border-border hover:border-primary/50'
+                          }`}
+                        >
+                          <RadioGroupItem value="pix" id="pix" />
+                          <div className="flex-1">
+                            <p className="font-medium">PIX</p>
+                            <p className="text-sm text-muted-foreground">Pagamento instantâneo - Copie a chave e pague pelo app do seu banco</p>
+                          </div>
+                        </label>
+                        <label
+                          className={`flex items-center gap-4 p-4 rounded-xl border-2 cursor-pointer transition-all ${
+                            paymentMethod === 'card'
+                              ? 'border-primary bg-primary/10'
+                              : 'border-border hover:border-primary/50'
+                          }`}
+                        >
+                          <RadioGroupItem value="card" id="card" />
+                          <div className="flex-1">
+                            <p className="font-medium">Cartão de Crédito / Débito</p>
+                            <p className="text-sm text-muted-foreground">Pague com cartão via Mercado Pago - Parcele em até 12x</p>
+                          </div>
+                        </label>
+                      </RadioGroup>
+
+                      {/* Payment warnings */}
+                      {paymentMethod === 'pix' && (
+                        <div className="bg-amber-50 border border-amber-200 rounded-xl p-4">
+                          <p className="text-sm text-amber-800 font-medium mb-1">⚠️ Importante - PIX</p>
+                          <p className="text-sm text-amber-700">
+                            As compras via PIX só são confirmadas após o envio do comprovante de pagamento no WhatsApp. Sem o comprovante, o pedido não será processado.
+                          </p>
                         </div>
-                      </label>
-                      <label
-                        className={`flex items-center gap-4 p-4 rounded-xl border-2 cursor-pointer transition-all ${
-                          paymentMethod === 'card'
-                            ? 'border-primary bg-primary/10'
-                            : 'border-border hover:border-primary/50'
-                        }`}
-                      >
-                        <RadioGroupItem value="card" id="card" />
-                        <div className="flex-1">
-                          <p className="font-medium">Cartão de Crédito / Débito</p>
-                          <p className="text-sm text-muted-foreground">Pague com cartão via Mercado Pago - Parcele em até 12x</p>
+                      )}
+                      {paymentMethod === 'card' && (
+                        <div className="bg-blue-50 border border-blue-200 rounded-xl p-4">
+                          <p className="text-sm text-blue-800 font-medium mb-1">ℹ️ Importante - Cartão</p>
+                          <p className="text-sm text-blue-700">
+                            Após o pagamento pelo Mercado Pago, você será redirecionado para o WhatsApp para confirmação do seu pedido. Aguarde o redirecionamento.
+                          </p>
                         </div>
-                      </label>
-                    </RadioGroup>
+                      )}
+                    </div>
                   )}
 
                   {/* PIX Payment Screen */}
