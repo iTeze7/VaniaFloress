@@ -962,9 +962,10 @@ const Checkout = () => {
                         </div>
 
                         {deliveryData.deliveryTimeSlot === 'schedule' && (
-                          <div className="bg-secondary/50 rounded-xl p-4 mt-3">
-                            <p className="text-sm text-muted-foreground">
-                              📅 Nos detalhes do pedido, informe a data desejada. Após finalizar, entre em contato pelo WhatsApp para confirmar o agendamento.
+                          <div className="bg-amber-50 border border-amber-200 rounded-xl p-4 mt-3">
+                            <p className="text-sm text-amber-800 font-medium mb-1">⚠️ Atenção</p>
+                            <p className="text-sm text-amber-700">
+                              📅 Agendamentos são permitidos para até <strong>5 dias</strong> após a data da compra. Após o pagamento, informe a data desejada no WhatsApp junto com o comprovante.
                             </p>
                           </div>
                         )}
