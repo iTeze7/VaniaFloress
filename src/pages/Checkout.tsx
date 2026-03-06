@@ -38,6 +38,7 @@ interface DeliveryData {
   addressType: 'residential' | 'commercial';
   deliveryTimeSlot: 'morning' | 'afternoon' | 'saturday' | 'schedule' | '';
   pickupPersonName: string;
+  pickupTimeSlot: 'morning' | 'afternoon' | 'saturday' | 'schedule' | '';
 }
 
 type PaymentMethod = 'card' | 'pix';
