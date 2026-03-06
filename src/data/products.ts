@@ -20,6 +20,9 @@ import ramalheteCoreanoRosa from '@/assets/products/ramalhete-coreano-rosa.jpeg'
 import ramalheteCoreanoVermelho from '@/assets/products/ramalhete-coreano-vermelho.jpeg';
 import buque7RosasRosa from '@/assets/products/buque-7-rosas-rosa.jpeg';
 import buque7RosasVermelho from '@/assets/products/buque-7-rosas-vermelho.jpeg';
+import arranjoParabensDia from '@/assets/products/arranjo-parabens-dia.jpeg';
+import ramalheteMinhaGata from '@/assets/products/ramalhete-minha-gata.jpeg';
+import ramalheteFelizDiaMulher from '@/assets/products/ramalhete-feliz-dia-mulher.jpeg';
 // Cestas
 import cestaUrsoFelicidades from '@/assets/products/cesta-urso-felicidades.jpeg';
 import cestaVoceEspecial from '@/assets/products/cesta-voce-especial.jpeg';
