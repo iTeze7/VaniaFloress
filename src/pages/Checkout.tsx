@@ -997,6 +997,66 @@ const Checkout = () => {
                           </div>
                         </div>
                       </div>
+
+                      {/* Pickup Time Slot */}
+                      <div>
+                        <Label className="flex items-center gap-2">
+                          <Clock size={16} className="text-primary" />
+                          Horário de Retirada *
+                        </Label>
+                        <div className="space-y-3 mt-2">
+                          {availableTimeSlots.map((slot) => (
+                            <button
+                              key={slot.id}
+                              type="button"
+                              disabled={!slot.available}
+                              onClick={() => setDeliveryData({...deliveryData, pickupTimeSlot: slot.id})}
+                              className={`w-full flex items-center gap-3 p-4 rounded-xl border-2 transition-all text-left ${
+                                !slot.available
+                                  ? 'border-border bg-muted/30 opacity-50 cursor-not-allowed'
+                                  : deliveryData.pickupTimeSlot === slot.id
+                                    ? 'border-primary bg-primary/10 text-primary'
+                                    : 'border-border hover:border-primary/50'
+                              }`}
+                            >
+                              <Clock size={18} />
+                              <div className="flex-1">
+                                <span className="font-medium">{slot.label}</span>
+                                {!slot.available && (
+                                  <p className="text-xs text-muted-foreground mt-0.5">Indisponível - horário já passou</p>
+                                )}
+                              </div>
+                            </button>
+                          ))}
+
+                          <button
+                            type="button"
+                            onClick={() => setDeliveryData({...deliveryData, pickupTimeSlot: 'schedule'})}
+                            className={`w-full flex items-center gap-3 p-4 rounded-xl border-2 transition-all text-left ${
+                              deliveryData.pickupTimeSlot === 'schedule'
+                                ? 'border-primary bg-primary/10 text-primary'
+                                : 'border-border hover:border-primary/50'
+                            }`}
+                          >
+                            <CalendarDays size={18} />
+                            <div className="flex-1">
+                              <span className="font-medium">Agendar retirada para outro dia</span>
+                              <p className="text-xs text-muted-foreground mt-0.5">Entre em contato para agendar a melhor data</p>
+                            </div>
+                          </button>
+                        </div>
+
+                        {deliveryData.pickupTimeSlot === 'schedule' && (
+                          <div className="bg-amber-50 border border-amber-200 rounded-xl p-4 mt-3">
+                            <p className="text-sm text-amber-800 font-medium mb-1">⚠️ Atenção</p>
+                            <p className="text-sm text-amber-700">
+                              📅 Agendamentos são permitidos para até <strong>5 dias</strong> após a data da compra. Após o pagamento, informe a data desejada no WhatsApp junto com o comprovante.
+                            </p>
+                          </div>
+                        )}
+
+                        {errors.pickupTimeSlot && <p className="text-sm text-destructive mt-1">{errors.pickupTimeSlot}</p>}
+                      </div>
                     </div>
                   )}
                 </div>
