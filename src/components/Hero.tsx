@@ -12,11 +12,11 @@ const Hero = () => {
     <section className="relative min-h-screen flex items-center justify-center overflow-hidden">
       {/* Background Image */}
       <div 
-        className="absolute inset-0 bg-cover bg-center bg-no-repeat"
+        className="absolute inset-0 bg-cover bg-[center_20%] bg-no-repeat"
         style={{ backgroundImage: `url(${heroBg})` }}
       >
         {/* Overlay for text readability */}
-        <div className="absolute inset-0 bg-gradient-to-b from-background/60 via-background/40 to-background/80" />
+        <div className="absolute inset-0 bg-gradient-to-b from-background/50 via-background/30 to-background/80" />
       </div>
 
       <div className="container mx-auto px-4 pt-20 text-center relative z-10">
