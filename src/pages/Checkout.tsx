@@ -38,6 +38,7 @@ interface DeliveryData {
   addressType: 'residential' | 'commercial';
   deliveryTimeSlot: 'morning' | 'afternoon' | 'saturday' | 'schedule' | '';
   pickupPersonName: string;
+  pickupTimeSlot: 'morning' | 'afternoon' | 'saturday' | 'schedule' | '';
 }
 
 type PaymentMethod = 'card' | 'pix';
@@ -121,6 +122,7 @@ const Checkout = () => {
     addressType: 'residential',
     deliveryTimeSlot: '',
     pickupPersonName: '',
+    pickupTimeSlot: '',
   });
   const [selectedExtras, setSelectedExtras] = useState<string[]>([]);
   const [customCardMessage, setCustomCardMessage] = useState('');
@@ -281,6 +283,7 @@ const Checkout = () => {
       if (!shippingCalc) newErrors.shipping = 'Calcule o frete antes de avançar';
     } else {
       if (!deliveryData.pickupPersonName.trim()) newErrors.pickupPersonName = 'Nome de quem vai retirar é obrigatório';
+      if (!deliveryData.pickupTimeSlot) newErrors.pickupTimeSlot = 'Selecione um horário de retirada';
     }
     setErrors(newErrors);
     return Object.keys(newErrors).length === 0;
@@ -374,12 +377,14 @@ const Checkout = () => {
       if (deliveryData.type === 'pickup' && deliveryData.pickupPersonName.trim()) {
         notesArr.push(`Retirada por: ${deliveryData.pickupPersonName.trim()}`);
       }
-      if (deliveryData.deliveryTimeSlot) {
-        const slotLabel = deliveryData.deliveryTimeSlot === 'morning' ? 'Manhã (9h às 13h)' :
-          deliveryData.deliveryTimeSlot === 'afternoon' ? 'Tarde (14h às 18h)' :
-          deliveryData.deliveryTimeSlot === 'saturday' ? 'Sábado (10h às 14h)' :
-          deliveryData.deliveryTimeSlot === 'schedule' ? 'Agendamento para outro dia' : '';
-        if (slotLabel) notesArr.push(`Horário: ${slotLabel}`);
+      const timeSlot = deliveryData.type === 'delivery' ? deliveryData.deliveryTimeSlot : deliveryData.pickupTimeSlot;
+      if (timeSlot) {
+        const slotLabel = timeSlot === 'morning' ? 'Manhã (9h às 13h)' :
+          timeSlot === 'afternoon' ? 'Tarde (14h às 18h)' :
+          timeSlot === 'saturday' ? 'Sábado (10h às 14h)' :
+          timeSlot === 'schedule' ? 'Agendamento para outro dia' : '';
+        const prefix = deliveryData.type === 'delivery' ? 'Horário de entrega' : 'Horário de retirada';
+        if (slotLabel) notesArr.push(`${prefix}: ${slotLabel}`);
       }
       if (customCardMessage) notesArr.push(`Cartão personalizado: \"${customCardMessage}\"`);
       selectedExtras.forEach(id => {
@@ -477,6 +482,11 @@ const Checkout = () => {
       }
     } else {
       message += `\n*Retirada por:* ${deliveryData.pickupPersonName}`;
+      if (deliveryData.pickupTimeSlot) {
+        const slot = availableTimeSlots.find(s => s.id === deliveryData.pickupTimeSlot);
+        const scheduleLabel = deliveryData.pickupTimeSlot === 'schedule' ? 'Agendamento para outro dia' : slot?.label;
+        message += `\n*Horário de retirada:* ${scheduleLabel || deliveryData.pickupTimeSlot}`;
+      }
     }
 
     return message;
@@ -768,14 +778,16 @@ const Checkout = () => {
                   {deliveryData.type === 'delivery' ? (
                     <div className="space-y-4">
                       <div>
-                        <Label htmlFor="recipientName">Nome do Destinatário *</Label>
+                      <Label htmlFor="recipientName">Nome do Destinatário * <span className="text-xs text-muted-foreground">(máx. 20 caracteres)</span></Label>
                         <Input
                           id="recipientName"
                           value={deliveryData.recipientName}
-                          onChange={(e) => setDeliveryData({...deliveryData, recipientName: e.target.value})}
+                          onChange={(e) => setDeliveryData({...deliveryData, recipientName: e.target.value.slice(0, 20)})}
                           className={errors.recipientName ? 'border-destructive' : ''}
                           placeholder="Nome de quem vai receber"
+                          maxLength={20}
                         />
+                        <p className="text-xs text-muted-foreground mt-1 text-right">{deliveryData.recipientName.length}/20</p>
                         {errors.recipientName && <p className="text-sm text-destructive mt-1">{errors.recipientName}</p>}
                       </div>
                       <div className="grid sm:grid-cols-3 gap-4">
@@ -950,9 +962,10 @@ const Checkout = () => {
                         </div>
 
                         {deliveryData.deliveryTimeSlot === 'schedule' && (
-                          <div className="bg-secondary/50 rounded-xl p-4 mt-3">
-                            <p className="text-sm text-muted-foreground">
-                              📅 Nos detalhes do pedido, informe a data desejada. Após finalizar, entre em contato pelo WhatsApp para confirmar o agendamento.
+                          <div className="bg-amber-50 border border-amber-200 rounded-xl p-4 mt-3">
+                            <p className="text-sm text-amber-800 font-medium mb-1">⚠️ Atenção</p>
+                            <p className="text-sm text-amber-700">
+                              📅 Agendamentos são permitidos para até <strong>5 dias</strong> após a data da compra. Após o pagamento, informe a data desejada no WhatsApp junto com o comprovante.
                             </p>
                           </div>
                         )}
@@ -984,6 +997,66 @@ const Checkout = () => {
                             <p className="text-primary font-medium text-sm mt-2">Frete Grátis!</p>
                           </div>
                         </div>
+                      </div>
+
+                      {/* Pickup Time Slot */}
+                      <div>
+                        <Label className="flex items-center gap-2">
+                          <Clock size={16} className="text-primary" />
+                          Horário de Retirada *
+                        </Label>
+                        <div className="space-y-3 mt-2">
+                          {availableTimeSlots.map((slot) => (
+                            <button
+                              key={slot.id}
+                              type="button"
+                              disabled={!slot.available}
+                              onClick={() => setDeliveryData({...deliveryData, pickupTimeSlot: slot.id})}
+                              className={`w-full flex items-center gap-3 p-4 rounded-xl border-2 transition-all text-left ${
+                                !slot.available
+                                  ? 'border-border bg-muted/30 opacity-50 cursor-not-allowed'
+                                  : deliveryData.pickupTimeSlot === slot.id
+                                    ? 'border-primary bg-primary/10 text-primary'
+                                    : 'border-border hover:border-primary/50'
+                              }`}
+                            >
+                              <Clock size={18} />
+                              <div className="flex-1">
+                                <span className="font-medium">{slot.label}</span>
+                                {!slot.available && (
+                                  <p className="text-xs text-muted-foreground mt-0.5">Indisponível - horário já passou</p>
+                                )}
+                              </div>
+                            </button>
+                          ))}
+
+                          <button
+                            type="button"
+                            onClick={() => setDeliveryData({...deliveryData, pickupTimeSlot: 'schedule'})}
+                            className={`w-full flex items-center gap-3 p-4 rounded-xl border-2 transition-all text-left ${
+                              deliveryData.pickupTimeSlot === 'schedule'
+                                ? 'border-primary bg-primary/10 text-primary'
+                                : 'border-border hover:border-primary/50'
+                            }`}
+                          >
+                            <CalendarDays size={18} />
+                            <div className="flex-1">
+                              <span className="font-medium">Agendar retirada para outro dia</span>
+                              <p className="text-xs text-muted-foreground mt-0.5">Entre em contato para agendar a melhor data</p>
+                            </div>
+                          </button>
+                        </div>
+
+                        {deliveryData.pickupTimeSlot === 'schedule' && (
+                          <div className="bg-amber-50 border border-amber-200 rounded-xl p-4 mt-3">
+                            <p className="text-sm text-amber-800 font-medium mb-1">⚠️ Atenção</p>
+                            <p className="text-sm text-amber-700">
+                              📅 Agendamentos são permitidos para até <strong>5 dias</strong> após a data da compra. Após o pagamento, informe a data desejada no WhatsApp junto com o comprovante.
+                            </p>
+                          </div>
+                        )}
+
+                        {errors.pickupTimeSlot && <p className="text-sm text-destructive mt-1">{errors.pickupTimeSlot}</p>}
                       </div>
                     </div>
                   )}
@@ -1116,38 +1189,58 @@ const Checkout = () => {
                   </h2>
 
                   {paymentStep === 'select' && (
-                    <RadioGroup 
-                      value={paymentMethod} 
-                      onValueChange={(value: PaymentMethod) => setPaymentMethod(value)}
-                      className="space-y-3"
-                    >
-                      <label
-                        className={`flex items-center gap-4 p-4 rounded-xl border-2 cursor-pointer transition-all ${
-                          paymentMethod === 'pix'
-                            ? 'border-primary bg-primary/10'
-                            : 'border-border hover:border-primary/50'
-                        }`}
+                    <div className="space-y-4">
+                      <RadioGroup 
+                        value={paymentMethod} 
+                        onValueChange={(value: PaymentMethod) => setPaymentMethod(value)}
+                        className="space-y-3"
                       >
-                        <RadioGroupItem value="pix" id="pix" />
-                        <div className="flex-1">
-                          <p className="font-medium">PIX</p>
-                          <p className="text-sm text-muted-foreground">Pagamento instantâneo - Copie a chave e pague pelo app do seu banco</p>
+                        <label
+                          className={`flex items-center gap-4 p-4 rounded-xl border-2 cursor-pointer transition-all ${
+                            paymentMethod === 'pix'
+                              ? 'border-primary bg-primary/10'
+                              : 'border-border hover:border-primary/50'
+                          }`}
+                        >
+                          <RadioGroupItem value="pix" id="pix" />
+                          <div className="flex-1">
+                            <p className="font-medium">PIX</p>
+                            <p className="text-sm text-muted-foreground">Pagamento instantâneo - Copie a chave e pague pelo app do seu banco</p>
+                          </div>
+                        </label>
+                        <label
+                          className={`flex items-center gap-4 p-4 rounded-xl border-2 cursor-pointer transition-all ${
+                            paymentMethod === 'card'
+                              ? 'border-primary bg-primary/10'
+                              : 'border-border hover:border-primary/50'
+                          }`}
+                        >
+                          <RadioGroupItem value="card" id="card" />
+                          <div className="flex-1">
+                            <p className="font-medium">Cartão de Crédito / Débito</p>
+                            <p className="text-sm text-muted-foreground">Pague com cartão via Mercado Pago - Parcele em até 12x</p>
+                          </div>
+                        </label>
+                      </RadioGroup>
+
+                      {/* Payment warnings */}
+                      {paymentMethod === 'pix' && (
+                        <div className="bg-amber-50 border border-amber-200 rounded-xl p-4">
+                          <p className="text-sm text-amber-800 font-medium mb-1">⚠️ Importante - PIX</p>
+                          <p className="text-sm text-amber-700">
+                            As compras via PIX só são confirmadas após o envio do comprovante de pagamento no WhatsApp. Sem o comprovante, o pedido não será processado.
+                          </p>
                         </div>
-                      </label>
-                      <label
-                        className={`flex items-center gap-4 p-4 rounded-xl border-2 cursor-pointer transition-all ${
-                          paymentMethod === 'card'
-                            ? 'border-primary bg-primary/10'
-                            : 'border-border hover:border-primary/50'
-                        }`}
-                      >
-                        <RadioGroupItem value="card" id="card" />
-                        <div className="flex-1">
-                          <p className="font-medium">Cartão de Crédito / Débito</p>
-                          <p className="text-sm text-muted-foreground">Pague com cartão via Mercado Pago - Parcele em até 12x</p>
+                      )}
+                      {paymentMethod === 'card' && (
+                        <div className="bg-blue-50 border border-blue-200 rounded-xl p-4">
+                          <p className="text-sm text-blue-800 font-medium mb-1">ℹ️ Importante - Cartão</p>
+                          <p className="text-sm text-blue-700">
+                            Após o pagamento pelo Mercado Pago, você será redirecionado para o WhatsApp para confirmação do seu pedido. Aguarde o redirecionamento.
+                          </p>
                         </div>
-                      </label>
-                    </RadioGroup>
+                      )}
+                    </div>
                   )}
 
                   {/* PIX Payment Screen */}
