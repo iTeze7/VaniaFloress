@@ -20,6 +20,9 @@ import ramalheteCoreanoRosa from '@/assets/products/ramalhete-coreano-rosa.jpeg'
 import ramalheteCoreanoVermelho from '@/assets/products/ramalhete-coreano-vermelho.jpeg';
 import buque7RosasRosa from '@/assets/products/buque-7-rosas-rosa.jpeg';
 import buque7RosasVermelho from '@/assets/products/buque-7-rosas-vermelho.jpeg';
+import arranjoParabensDia from '@/assets/products/arranjo-parabens-dia.jpeg';
+import ramalheteMinhaGata from '@/assets/products/ramalhete-minha-gata.jpeg';
+import ramalheteFelizDiaMulher from '@/assets/products/ramalhete-feliz-dia-mulher.jpeg';
 // Cestas
 import cestaUrsoFelicidades from '@/assets/products/cesta-urso-felicidades.jpeg';
 import cestaVoceEspecial from '@/assets/products/cesta-voce-especial.jpeg';
@@ -1400,6 +1403,39 @@ export const products: Product[] = [
       { color: 'branco', colorLabel: 'Branca', image: orquideaBranca },
       { color: 'roxo', colorLabel: 'Roxa', image: orquideaRoxa },
     ]
+  },
+  {
+    id: 72,
+    name: 'Arranjo Parabéns pelo seu Dia',
+    description: 'Arranjo especial com girassol, mix de folhagens, placa temática e caixa de Bis.',
+    price: 98.00,
+    image: arranjoParabensDia,
+    category: 'arranjos',
+    tag: 'Dia da Mulher',
+    characteristics: ['Uma unidade de girassol', 'Mix de folhagens', 'Placa temática', 'Caixa de Bis'],
+    care: ['Manter em local fresco', 'Trocar a água a cada 2 dias'],
+  },
+  {
+    id: 73,
+    name: 'Ramalhete Minha Gata',
+    description: 'Ramalhete encantador com duas rosas azuis, chaveiro de gatinho, placa temática e mix de folhagens.',
+    price: 110.00,
+    image: ramalheteMinhaGata,
+    category: 'flores',
+    tag: 'Dia da Mulher',
+    characteristics: ['Duas rosas azuis', 'Mix de folhagens', 'Chaveiro de gatinho', 'Placa temática', 'Embalagem em laço'],
+    care: ['Manter em local fresco', 'Trocar a água a cada 2 dias', 'Evitar sol direto'],
+  },
+  {
+    id: 74,
+    name: 'Ramalhete Feliz Dia da Mulher',
+    description: 'Ramalhete com três gérberas, Ferrero Rocher, placa temática e mix de folhagens.',
+    price: 110.00,
+    image: ramalheteFelizDiaMulher,
+    category: 'flores',
+    tag: 'Dia da Mulher',
+    characteristics: ['Três Gérberas', 'Placa temática', 'Mix de folhagens', 'Ferrero Rocher (3 unidades)', 'Embalagem e laço'],
+    care: ['Manter em local fresco', 'Trocar a água a cada 2 dias', 'Evitar sol direto'],
   },
 ];
 
