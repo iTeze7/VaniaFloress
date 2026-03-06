@@ -377,12 +377,14 @@ const Checkout = () => {
       if (deliveryData.type === 'pickup' && deliveryData.pickupPersonName.trim()) {
         notesArr.push(`Retirada por: ${deliveryData.pickupPersonName.trim()}`);
       }
-      if (deliveryData.deliveryTimeSlot) {
-        const slotLabel = deliveryData.deliveryTimeSlot === 'morning' ? 'Manhã (9h às 13h)' :
-          deliveryData.deliveryTimeSlot === 'afternoon' ? 'Tarde (14h às 18h)' :
-          deliveryData.deliveryTimeSlot === 'saturday' ? 'Sábado (10h às 14h)' :
-          deliveryData.deliveryTimeSlot === 'schedule' ? 'Agendamento para outro dia' : '';
-        if (slotLabel) notesArr.push(`Horário: ${slotLabel}`);
+      const timeSlot = deliveryData.type === 'delivery' ? deliveryData.deliveryTimeSlot : deliveryData.pickupTimeSlot;
+      if (timeSlot) {
+        const slotLabel = timeSlot === 'morning' ? 'Manhã (9h às 13h)' :
+          timeSlot === 'afternoon' ? 'Tarde (14h às 18h)' :
+          timeSlot === 'saturday' ? 'Sábado (10h às 14h)' :
+          timeSlot === 'schedule' ? 'Agendamento para outro dia' : '';
+        const prefix = deliveryData.type === 'delivery' ? 'Horário de entrega' : 'Horário de retirada';
+        if (slotLabel) notesArr.push(`${prefix}: ${slotLabel}`);
       }
       if (customCardMessage) notesArr.push(`Cartão personalizado: \"${customCardMessage}\"`);
       selectedExtras.forEach(id => {
