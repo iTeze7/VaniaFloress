@@ -778,14 +778,16 @@ const Checkout = () => {
                   {deliveryData.type === 'delivery' ? (
                     <div className="space-y-4">
                       <div>
-                        <Label htmlFor="recipientName">Nome do Destinatário *</Label>
+                      <Label htmlFor="recipientName">Nome do Destinatário * <span className="text-xs text-muted-foreground">(máx. 20 caracteres)</span></Label>
                         <Input
                           id="recipientName"
                           value={deliveryData.recipientName}
-                          onChange={(e) => setDeliveryData({...deliveryData, recipientName: e.target.value})}
+                          onChange={(e) => setDeliveryData({...deliveryData, recipientName: e.target.value.slice(0, 20)})}
                           className={errors.recipientName ? 'border-destructive' : ''}
                           placeholder="Nome de quem vai receber"
+                          maxLength={20}
                         />
+                        <p className="text-xs text-muted-foreground mt-1 text-right">{deliveryData.recipientName.length}/20</p>
                         {errors.recipientName && <p className="text-sm text-destructive mt-1">{errors.recipientName}</p>}
                       </div>
                       <div className="grid sm:grid-cols-3 gap-4">
