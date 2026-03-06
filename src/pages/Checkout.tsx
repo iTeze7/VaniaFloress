@@ -283,6 +283,7 @@ const Checkout = () => {
       if (!shippingCalc) newErrors.shipping = 'Calcule o frete antes de avançar';
     } else {
       if (!deliveryData.pickupPersonName.trim()) newErrors.pickupPersonName = 'Nome de quem vai retirar é obrigatório';
+      if (!deliveryData.pickupTimeSlot) newErrors.pickupTimeSlot = 'Selecione um horário de retirada';
     }
     setErrors(newErrors);
     return Object.keys(newErrors).length === 0;
