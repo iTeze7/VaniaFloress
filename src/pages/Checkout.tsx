@@ -482,6 +482,11 @@ const Checkout = () => {
       }
     } else {
       message += `\n*Retirada por:* ${deliveryData.pickupPersonName}`;
+      if (deliveryData.pickupTimeSlot) {
+        const slot = availableTimeSlots.find(s => s.id === deliveryData.pickupTimeSlot);
+        const scheduleLabel = deliveryData.pickupTimeSlot === 'schedule' ? 'Agendamento para outro dia' : slot?.label;
+        message += `\n*Horário de retirada:* ${scheduleLabel || deliveryData.pickupTimeSlot}`;
+      }
     }
 
     return message;
