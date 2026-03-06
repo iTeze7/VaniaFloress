@@ -122,6 +122,7 @@ const Checkout = () => {
     addressType: 'residential',
     deliveryTimeSlot: '',
     pickupPersonName: '',
+    pickupTimeSlot: '',
   });
   const [selectedExtras, setSelectedExtras] = useState<string[]>([]);
   const [customCardMessage, setCustomCardMessage] = useState('');
