@@ -1,0 +1,5 @@
+INSERT INTO public.products (id, name, description, price, category, stock, characteristics, care, is_active)
+VALUES
+(72, 'Arranjo Parabéns pelo seu Dia', 'Arranjo especial com girassol, mix de folhagens, placa temática e caixa de Bis.', 98.00, 'arranjos', 10, ARRAY['Uma unidade de girassol', 'Mix de folhagens', 'Placa temática', 'Caixa de Bis'], ARRAY['Manter em local fresco', 'Trocar a água a cada 2 dias'], true),
+(73, 'Ramalhete Minha Gata', 'Ramalhete encantador com duas rosas azuis, chaveiro de gatinho, placa temática e mix de folhagens.', 110.00, 'flores', 10, ARRAY['Duas rosas azuis', 'Mix de folhagens', 'Chaveiro de gatinho', 'Placa temática', 'Embalagem em laço'], ARRAY['Manter em local fresco', 'Trocar a água a cada 2 dias', 'Evitar sol direto'], true),
+(74, 'Ramalhete Feliz Dia da Mulher', 'Ramalhete com três gérberas, Ferrero Rocher, placa temática e mix de folhagens.', 110.00, 'flores', 10, ARRAY['Três Gérberas', 'Placa temática', 'Mix de folhagens', 'Ferrero Rocher (3 unidades)', 'Embalagem e laço'], ARRAY['Manter em local fresco', 'Trocar a água a cada 2 dias', 'Evitar sol direto'], true);
