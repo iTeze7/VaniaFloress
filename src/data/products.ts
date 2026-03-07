@@ -162,7 +162,7 @@ export const products: Product[] = [
     price: 75.00,
     image: ramalheteKraftPink,
     category: 'flores',
-    tag: 'Dia das Mães',
+    tag: 'Dia da Mulher',
     characteristics: [
       'Três rosas pink',
       'Mix de folhagens',
