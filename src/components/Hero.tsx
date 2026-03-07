@@ -22,8 +22,8 @@ const Hero = () => {
       <div className="container mx-auto px-4 pt-20 text-center relative z-10">
         <div className="max-w-4xl mx-auto fade-in">
           <h1 className="text-4xl md:text-5xl lg:text-6xl font-serif font-bold mb-6 leading-tight text-foreground drop-shadow-lg">
-            Flores para  
-            <span className="gradient-text italic">Mulheres</span> <br /> que transformam <br />
+            Flores para   
+            <span className="gradient-text italic"> Mulheres</span> <br /> que transformam <br />
            o <span className="gradient-text italic">Mundo</span>
           </h1>
           
