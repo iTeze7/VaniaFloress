@@ -91,8 +91,10 @@ const ProductCard = ({ product, index, stock }: ProductCardProps) => {
 
         {/* Special Tag Badge */}
         {product.tag && (
-          <span className="absolute top-4 right-4 bg-pink-500 text-white text-xs font-bold uppercase tracking-wider px-3 py-1 rounded-full shadow-lg animate-pulse">
-            💐 {product.tag}
+          <span className={`absolute top-4 right-4 text-white text-xs font-bold uppercase tracking-wider px-3 py-1 rounded-full shadow-lg animate-pulse ${
+            product.tag === 'Dia das Mães' ? 'bg-rose-500' : 'bg-pink-500'
+          }`}>
+            {product.tag === 'Dia das Mães' ? '💝' : '💐'} {product.tag}
           </span>
         )}
 

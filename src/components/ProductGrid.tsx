@@ -148,13 +148,20 @@ const ProductGrid = () => {
     return () => window.removeEventListener('filterCategory', handleCategoryFilter);
   }, []);
 
-  const filteredProducts = allProducts.filter(p => {
-    const matchesCategory = activeCategory === 'todos' || p.category === activeCategory;
-    const matchesSearch = searchQuery === '' || 
-      p.name.toLowerCase().includes(searchQuery) ||
-      p.description.toLowerCase().includes(searchQuery);
-    return matchesCategory && matchesSearch;
-  });
+  const filteredProducts = allProducts
+    .filter(p => {
+      const matchesCategory = activeCategory === 'todos' || p.category === activeCategory;
+      const matchesSearch = searchQuery === '' || 
+        p.name.toLowerCase().includes(searchQuery) ||
+        p.description.toLowerCase().includes(searchQuery);
+      return matchesCategory && matchesSearch;
+    })
+    .sort((a, b) => {
+      // Products with tags appear first
+      const aHasTag = a.tag ? 1 : 0;
+      const bHasTag = b.tag ? 1 : 0;
+      return bHasTag - aHasTag;
+    });
 
   // Pagination logic
   const totalPages = Math.ceil(filteredProducts.length / PRODUCTS_PER_PAGE);
