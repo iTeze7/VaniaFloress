@@ -1062,7 +1062,7 @@ export const products: Product[] = [
     price: 125.00,
     image: buque7RosasVermelho,
     category: 'flores',
-    tag: 'Dia das Mães',
+    tag: 'Dia da Mulher',
     characteristics: [
       '7 rosas vermelhas ou pink',
       'Mix de folhagens',
