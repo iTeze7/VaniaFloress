@@ -22,13 +22,13 @@ const Hero = () => {
       <div className="container mx-auto px-4 pt-20 text-center relative z-10">
         <div className="max-w-4xl mx-auto fade-in">
           <h1 className="text-4xl md:text-5xl lg:text-6xl font-serif font-bold mb-6 leading-tight text-foreground drop-shadow-lg">
-            Flores que transformam <br />
-            <span className="gradient-text italic">sentimentos</span> em momentos <br />
-            <span className="gradient-text italic">inesquecíveis</span>
+            Flores para  
+            <span className="gradient-text italic">Mulheres</span> <br /> que transformam <br />
+           o <span className="gradient-text italic">Mundo</span>
           </h1>
           
           <p className="text-lg md:text-xl text-foreground/80 max-w-2xl mx-auto mb-10 leading-relaxed">
-            Cada arranjo é feito com amor e dedicação para tornar seus momentos ainda mais especiais. Entrega rápida no bairro!
+            Neste Dia da Mulher, surpreenda com flores que demonstram carinho, admiração e gratidão.
           </p>
 
           <div className="flex flex-col sm:flex-row gap-4 justify-center items-center">
