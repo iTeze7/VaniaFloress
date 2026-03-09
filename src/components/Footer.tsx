@@ -53,8 +53,8 @@ const Footer = () => {
             <h4 className="font-serif text-lg font-semibold mb-4">Horário de Funcionamento ESPECIAL DIA DA MULHER</h4>
             <div className="space-y-2 text-muted-foreground">
               <p>Segunda à Sexta: 9h às 18h</p>
-              <p>Sábado: 9h às 18h</p>
-              <p>Domingo: 9h às 14h</p>
+              <p>Sábado: 9h às 14h</p>
+              <p>Domingo: Fechado</p>
             </div>
           </div>
         </div>
