@@ -57,6 +57,7 @@ const getAvailableTimeSlots = () => {
   const dateStr = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
   const isSpecialSaturday = dateStr === '2026-03-07';
   const isSpecialSunday = dateStr === '2026-03-08';
+  const isSundayMarch9 = dateStr === '2026-03-09';
 
   // Check if tomorrow is special Sunday (when today is special Saturday)
   const tomorrow = new Date(now);
@@ -75,11 +76,18 @@ const getAvailableTimeSlots = () => {
     if (available) hasTodaySlot = true;
     slots.push({ id: 'saturday', label: 'Hoje (Sábado) - Horário especial (10h às 16h)', available });
   } else if (isSpecialSunday) {
-    // Domingo especial: 10h às 14h
+    // Domingo especial 08/03: 10h às 14h
     const sundayEnd = 14 * 60;
     const available = currentMinutes + bufferMinutes < sundayEnd;
     if (available) hasTodaySlot = true;
     slots.push({ id: 'saturday', label: 'Hoje (Domingo) - Horário especial (10h às 14h)', available });
+  } else if (isSundayMarch9) {
+    // Domingo 09/03: apenas tarde disponível (manhã bloqueada)
+    const afternoonEnd = 18 * 60;
+    const afternoonAvail = currentMinutes + bufferMinutes < afternoonEnd;
+    if (afternoonAvail) hasTodaySlot = true;
+    slots.push({ id: 'morning', label: 'Hoje - Manhã (9h às 13h)', available: false });
+    slots.push({ id: 'afternoon', label: 'Hoje - Tarde (14h às 18h)', available: afternoonAvail });
   } else if (day === 6) {
     const saturdayEnd = 14 * 60;
     const available = currentMinutes + bufferMinutes < saturdayEnd;
