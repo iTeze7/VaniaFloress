@@ -50,7 +50,7 @@ const Footer = () => {
 
           {/* Hours */}
           <div>
-            <h4 className="font-serif text-lg font-semibold mb-4">Horário de Funcionamento/h4>
+            <h4 className="font-serif text-lg font-semibold mb-4">Horário de Funcionamento</h4>
             <div className="space-y-2 text-muted-foreground">
               <p>Segunda à Sexta: 9h às 18h</p>
               <p>Sábado: 9h às 14h</p>
