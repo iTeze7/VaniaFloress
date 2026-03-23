@@ -157,7 +157,13 @@ const ProductGrid = () => {
       return matchesCategory && matchesSearch;
     })
     .sort((a, b) => {
-      // Products with tags appear first
+      // Products with stock appear first
+      const aStock = stockData[a.id] ?? 0;
+      const bStock = stockData[b.id] ?? 0;
+      const aInStock = aStock > 0 ? 1 : 0;
+      const bInStock = bStock > 0 ? 1 : 0;
+      if (bInStock !== aInStock) return bInStock - aInStock;
+      // Then products with tags
       const aHasTag = a.tag ? 1 : 0;
       const bHasTag = b.tag ? 1 : 0;
       return bHasTag - aHasTag;
