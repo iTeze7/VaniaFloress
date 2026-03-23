@@ -162,7 +162,7 @@ export const products: Product[] = [
     price: 75.00,
     image: ramalheteKraftPink,
     category: 'flores',
-    tag: 'Dia da Mulher',
+
     characteristics: [
       'Três rosas pink',
       'Mix de folhagens',
@@ -1062,7 +1062,7 @@ export const products: Product[] = [
     price: 125.00,
     image: buque7RosasVermelho,
     category: 'flores',
-    tag: 'Dia da Mulher',
+
     characteristics: [
       '7 rosas vermelhas ou pink',
       'Mix de folhagens',
@@ -1282,7 +1282,7 @@ export const products: Product[] = [
     price: 78.00,
     image: cachepoEuTeAmo,
     category: 'cestas',
-    tag: 'Dia da Mulher',
+
     characteristics: ['Cachepô', 'Placa temática', 'Sequilhos', 'Dois tubin', 'Mini passatempo', 'Achocolatado', 'Bolinho', 'Bombons sortidos'],
     care: ['Manter em local fresco e seco', 'Evitar exposição ao sol']
   },
@@ -1293,7 +1293,7 @@ export const products: Product[] = [
     price: 89.00,
     image: cachepoBorboletas,
     category: 'cestas',
-    tag: 'Dia da Mulher',
+
     characteristics: ['Cachepô', 'Chaveiro urso', 'Sequilhos', 'Dois tubin', 'Mini passatempo', 'Achocolatado', 'Bolinho', 'Bombons sortidos'],
     care: ['Manter em local fresco e seco', 'Evitar exposição ao sol']
   },
@@ -1304,7 +1304,7 @@ export const products: Product[] = [
     price: 89.00,
     image: cachepoFelizDiaMulher,
     category: 'cestas',
-    tag: 'Dia da Mulher',
+
     characteristics: ['Cachepô', 'Chaveiro ursa', 'Sequilhos', 'Dois tubin', 'Mini passatempo', 'Achocolatado', 'Bolinho', 'Bombons sortidos'],
     care: ['Manter em local fresco e seco', 'Evitar exposição ao sol']
   },
@@ -1315,7 +1315,7 @@ export const products: Product[] = [
     price: 148.00,
     image: cestaMulherEspecialVermelha,
     category: 'cestas',
-    tag: 'Dia da Mulher',
+
     characteristics: ['Cesta decorada', 'Cookie', 'Barra de chocolate', 'Caixa de bis', 'Kit Kat', 'Placa temática', 'Bombons sortidos'],
     care: ['Manter em local fresco e seco', 'Evitar exposição ao sol']
   },
@@ -1326,7 +1326,7 @@ export const products: Product[] = [
     price: 186.00,
     image: cestaSuperMulherRosa,
     category: 'cestas',
-    tag: 'Dia da Mulher',
+
     characteristics: ['Cesta decorada', 'Urso de pelúcia', 'Placa temática', 'Cookie', 'Barra de chocolate', 'Bombons sortidos'],
     care: ['Manter em local fresco e seco', 'Evitar exposição ao sol']
   },
@@ -1337,7 +1337,7 @@ export const products: Product[] = [
     price: 124.00,
     image: envelopeUrsinhaVermelha,
     category: 'cestas',
-    tag: 'Dia da Mulher',
+
     characteristics: ['Bolacha Nestlé milk chocolate', 'Cookie', 'Barra de chocolate', 'Bombons sortidos', 'Chaveiro ursa', 'Mini passatempo'],
     care: ['Manter em local fresco e seco', 'Evitar exposição ao sol']
   },
@@ -1348,7 +1348,7 @@ export const products: Product[] = [
     price: 124.00,
     image: envelopeVoceEspecial2,
     category: 'cestas',
-    tag: 'Dia da Mulher',
+
     characteristics: ['Bolacha Nestlé milk chocolate', 'Cookie', 'Barra de chocolate', 'Bombons sortidos', 'Chaveiro urso', 'Mini passatempo'],
     care: ['Manter em local fresco e seco', 'Evitar exposição ao sol']
   },
@@ -1359,7 +1359,7 @@ export const products: Product[] = [
     price: 98.00,
     image: arranjoSuperMulher,
     category: 'arranjos',
-    tag: 'Dia da Mulher',
+
     characteristics: ['3 rosas pink', 'Placa temática', 'Mix de folhagens', 'Chaveiro ursa', 'Dois bombons sonho de valsa'],
     care: ['Troque a água diariamente', 'Corte as hastes na diagonal', 'Mantenha longe do sol direto']
   },
@@ -1370,7 +1370,7 @@ export const products: Product[] = [
     price: 98.00,
     image: arranjoMulherEspecial,
     category: 'arranjos',
-    tag: 'Dia da Mulher',
+
     characteristics: ['3 rosas vermelhas', 'Placa temática', 'Mix de folhagens', 'Chaveiro urso'],
     care: ['Troque a água diariamente', 'Corte as hastes na diagonal', 'Mantenha longe do sol direto']
   },
@@ -1381,7 +1381,7 @@ export const products: Product[] = [
     price: 125.00,
     image: sacolaPeluciaVermelha,
     category: 'cestas',
-    tag: 'Dia da Mulher',
+
     characteristics: ['Sacola com visor', 'Urso de pelúcia', 'Caixa de Bombom'],
     care: ['Manter em local fresco e seco', 'Evitar exposição ao sol'],
     colorVariants: [
@@ -1398,7 +1398,7 @@ export const products: Product[] = [
     price: 142.00,
     image: orquideaBranca,
     category: 'arranjos',
-    tag: 'Dia da Mulher',
+
     characteristics: ['Cachepô', 'Embalagem'],
     care: ['Regar uma vez por semana', 'Manter em local com luz indireta', 'Evitar sol direto'],
     colorVariants: [
@@ -1413,7 +1413,7 @@ export const products: Product[] = [
     price: 98.00,
     image: arranjoParabensDia,
     category: 'arranjos',
-    tag: 'Dia da Mulher',
+
     characteristics: ['Uma unidade de girassol', 'Mix de folhagens', 'Placa temática', 'Caixa de Bis'],
     care: ['Manter em local fresco', 'Trocar a água a cada 2 dias'],
   },
@@ -1424,7 +1424,7 @@ export const products: Product[] = [
     price: 110.00,
     image: ramalheteMinhaGata,
     category: 'flores',
-    tag: 'Dia da Mulher',
+
     characteristics: ['Duas rosas azuis', 'Mix de folhagens', 'Chaveiro de gatinho', 'Placa temática', 'Embalagem em laço'],
     care: ['Manter em local fresco', 'Trocar a água a cada 2 dias', 'Evitar sol direto'],
   },
@@ -1435,7 +1435,7 @@ export const products: Product[] = [
     price: 110.00,
     image: ramalheteFelizDiaMulher,
     category: 'flores',
-    tag: 'Dia da Mulher',
+
     characteristics: ['Três Gérberas', 'Placa temática', 'Mix de folhagens', 'Ferrero Rocher (3 unidades)', 'Embalagem e laço'],
     care: ['Manter em local fresco', 'Trocar a água a cada 2 dias', 'Evitar sol direto'],
   },
