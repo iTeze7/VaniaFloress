@@ -320,6 +320,7 @@ const Checkout = () => {
       if (!deliveryData.city.trim()) newErrors.city = 'Cidade é obrigatória';
       if (!deliveryData.deliveryTimeSlot) newErrors.deliveryTimeSlot = 'Selecione um horário de entrega';
       if (!shippingCalc) newErrors.shipping = 'Calcule o frete antes de avançar';
+      if (subtotal < MIN_ORDER_VALUE) newErrors.minOrder = `Valor mínimo para entrega: R$ ${MIN_ORDER_VALUE.toFixed(2).replace('.', ',')}. Faltam R$ ${(MIN_ORDER_VALUE - subtotal).toFixed(2).replace('.', ',')}.`;
     } else {
       if (!deliveryData.pickupPersonName.trim()) newErrors.pickupPersonName = 'Nome de quem vai retirar é obrigatório';
       if (!deliveryData.pickupTimeSlot) newErrors.pickupTimeSlot = 'Selecione um horário de retirada';
