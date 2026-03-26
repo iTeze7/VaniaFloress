@@ -3,6 +3,7 @@ import { supabase } from '@/integrations/supabase/client';
 import { Product } from '@/data/products';
 import { products as staticProducts } from '@/data/products';
 import ProductCard from './ProductCard';
+import { resolveProductImage } from '@/utils/productImages';
 import {
   Pagination,
   PaginationContent,
