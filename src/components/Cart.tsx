@@ -22,11 +22,7 @@ const Cart = () => {
     });
   };
 
-  const MIN_ORDER_VALUE = 60;
-  const isAboveMinimum = subtotal >= MIN_ORDER_VALUE;
-
   const handleCheckout = () => {
-    if (!isAboveMinimum) return;
     closeCart();
     navigate('/checkout');
   };
