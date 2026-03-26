@@ -3,6 +3,7 @@ import { supabase } from '@/integrations/supabase/client';
 import { Product } from '@/data/products';
 import { products as staticProducts } from '@/data/products';
 import ProductCard from './ProductCard';
+import { resolveProductImage } from '@/utils/productImages';
 import {
   Pagination,
   PaginationContent,
@@ -62,7 +63,7 @@ const ProductGrid = () => {
               name: p.name,
               description: p.description,
               price: p.price,
-              image: p.image_url || staticProduct?.image || '/placeholder.svg',
+              image: resolveProductImage(p.image_url) || staticProduct?.image || '/placeholder.svg',
               category: p.category as 'flores' | 'cestas' | 'arranjos',
               characteristics: dbCharacteristics && dbCharacteristics.length > 0
                 ? dbCharacteristics

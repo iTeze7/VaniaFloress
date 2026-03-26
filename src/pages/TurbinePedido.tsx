@@ -7,6 +7,7 @@ import WhatsAppFloat from '@/components/WhatsAppFloat';
 import { extraProducts, ExtraProduct, ExtraVariant } from '@/data/extras';
 import { useCartContext } from '@/contexts/CartContext';
 import { supabase } from '@/integrations/supabase/client';
+import { resolveProductImage } from '@/utils/productImages';
 import { Plus, Check, ArrowLeft, Package } from 'lucide-react';
 
 type ExtraCategory = 'todos' | 'pelucias' | 'chocolates';
@@ -51,7 +52,7 @@ const TurbinePedido = () => {
             name: p.name,
             description: p.description,
             price: p.price,
-            image: p.image_url || staticProduct?.image || '/placeholder.svg',
+            image: resolveProductImage(p.image_url) || staticProduct?.image || '/placeholder.svg',
             category: p.category as 'pelucias' | 'chocolates',
             characteristics: (p.characteristics && p.characteristics.length > 0)
               ? p.characteristics

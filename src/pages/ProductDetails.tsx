@@ -3,6 +3,7 @@ import { useParams, useNavigate } from 'react-router-dom';
 import { ArrowLeft, ShoppingBag, Heart, Check, Package, ChevronLeft, ChevronRight } from 'lucide-react';
 import { getProductById, ColorVariant, Product } from '@/data/products';
 import { supabase } from '@/integrations/supabase/client';
+import { resolveProductImage } from '@/utils/productImages';
 import { useCartContext } from '@/contexts/CartContext';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
@@ -49,7 +50,7 @@ const ProductDetails = () => {
           name: data.name,
           description: data.description,
           price: data.price,
-          image: data.image_url || staticProduct?.image || '/placeholder.svg',
+          image: resolveProductImage(data.image_url) || staticProduct?.image || '/placeholder.svg',
           category: data.category as 'flores' | 'cestas' | 'arranjos',
           characteristics: dbCharacteristics && dbCharacteristics.length > 0
             ? dbCharacteristics
