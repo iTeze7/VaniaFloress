@@ -50,7 +50,7 @@ const ProductDetails = () => {
           name: data.name,
           description: data.description,
           price: data.price,
-          image: data.image_url || staticProduct?.image || '/placeholder.svg',
+          image: resolveProductImage(data.image_url) || staticProduct?.image || '/placeholder.svg',
           category: data.category as 'flores' | 'cestas' | 'arranjos',
           characteristics: dbCharacteristics && dbCharacteristics.length > 0
             ? dbCharacteristics
