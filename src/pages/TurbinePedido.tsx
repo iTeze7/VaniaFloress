@@ -20,6 +20,7 @@ const TurbinePedido = () => {
   const [addedItems, setAddedItems] = useState<Record<string, boolean>>({});
   const [selectedVariants, setSelectedVariants] = useState<Record<number, ExtraVariant>>({});
   const [stockData, setStockData] = useState<Record<number, number>>({});
+  const [activeProductIds, setActiveProductIds] = useState<Set<number>>(new Set(extraProducts.map(p => p.id)));
 
   useEffect(() => {
     const categoria = searchParams.get('categoria') as ExtraCategory;
