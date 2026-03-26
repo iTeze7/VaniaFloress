@@ -180,7 +180,8 @@ export const useCart = () => {
 
   const addItem = useCallback((product: Omit<CartItem, 'quantity'>) => {
     setItems(prev => {
-      const existing = prev.find(item => item.id === product.id);
+      const productKey = getCartItemKey(product);
+      const existing = prev.find(item => getCartItemKey(item) === productKey);
       const newQuantity = existing ? existing.quantity + 1 : 1;
       
       // Sync with database
@@ -190,7 +191,7 @@ export const useCart = () => {
 
       if (existing) {
         return prev.map(item =>
-          item.id === product.id
+          getCartItemKey(item) === productKey
             ? { ...item, quantity: item.quantity + 1 }
             : item
         );
