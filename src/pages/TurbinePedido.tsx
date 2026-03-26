@@ -7,6 +7,7 @@ import WhatsAppFloat from '@/components/WhatsAppFloat';
 import { extraProducts, ExtraProduct, ExtraVariant } from '@/data/extras';
 import { useCartContext } from '@/contexts/CartContext';
 import { supabase } from '@/integrations/supabase/client';
+import { resolveProductImage } from '@/utils/productImages';
 import { Plus, Check, ArrowLeft, Package } from 'lucide-react';
 
 type ExtraCategory = 'todos' | 'pelucias' | 'chocolates';
