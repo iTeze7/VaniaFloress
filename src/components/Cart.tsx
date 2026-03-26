@@ -114,7 +114,7 @@ const Cart = () => {
 
                     {/* Remove Button */}
                     <button
-                      onClick={() => removeItem(item.id)}
+                      onClick={() => removeItem(item.id, item.variant)}
                       className="self-start p-2 text-muted-foreground hover:text-destructive transition-colors"
                       aria-label="Remover item"
                     >
