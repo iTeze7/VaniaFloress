@@ -4,8 +4,8 @@ import { useCart, CartItem, ShippingInfo } from '@/hooks/useCart';
 interface CartContextType {
   items: CartItem[];
   addItem: (product: Omit<CartItem, 'quantity'>) => void;
-  removeItem: (id: number) => void;
-  updateQuantity: (id: number, quantity: number) => void;
+  removeItem: (id: number, variant?: string) => void;
+  updateQuantity: (id: number, quantity: number, variant?: string) => void;
   clearCart: () => void;
   subtotal: number;
   total: number;

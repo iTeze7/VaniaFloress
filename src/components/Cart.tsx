@@ -71,7 +71,7 @@ const Cart = () => {
               <div className="space-y-4">
                 {items.map((item) => (
                   <div
-                    key={item.id}
+                    key={item.variant ? `${item.id}-${item.variant}` : item.id}
                     className="flex gap-4 p-3 bg-muted/50 rounded-xl scale-in"
                   >
                     {/* Image */}
@@ -93,7 +93,7 @@ const Cart = () => {
                       {/* Quantity Controls */}
                       <div className="flex items-center gap-3 mt-2">
                         <button
-                          onClick={() => updateQuantity(item.id, item.quantity - 1)}
+                          onClick={() => updateQuantity(item.id, item.quantity - 1, item.variant)}
                           className="w-7 h-7 flex items-center justify-center bg-card rounded-full hover:bg-accent transition-colors"
                           aria-label="Diminuir quantidade"
                         >
@@ -103,7 +103,7 @@ const Cart = () => {
                           {item.quantity}
                         </span>
                         <button
-                          onClick={() => updateQuantity(item.id, item.quantity + 1)}
+                          onClick={() => updateQuantity(item.id, item.quantity + 1, item.variant)}
                           className="w-7 h-7 flex items-center justify-center bg-card rounded-full hover:bg-accent transition-colors"
                           aria-label="Aumentar quantidade"
                         >
@@ -114,7 +114,7 @@ const Cart = () => {
 
                     {/* Remove Button */}
                     <button
-                      onClick={() => removeItem(item.id)}
+                      onClick={() => removeItem(item.id, item.variant)}
                       className="self-start p-2 text-muted-foreground hover:text-destructive transition-colors"
                       aria-label="Remover item"
                     >
