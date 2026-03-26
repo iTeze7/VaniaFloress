@@ -200,8 +200,9 @@ export const useCart = () => {
     });
   }, [user]);
 
-  const removeItem = useCallback((id: number) => {
-    setItems(prev => prev.filter(item => item.id !== id));
+  const removeItem = useCallback((id: number, variant?: string) => {
+    const key = getCartItemKey({ id, variant });
+    setItems(prev => prev.filter(item => getCartItemKey(item) !== key));
     if (user) {
       removeItemFromDatabase(id);
     }
