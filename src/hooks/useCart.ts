@@ -9,7 +9,11 @@ export interface CartItem {
   price: number;
   image: string;
   quantity: number;
+  variant?: string;
 }
+
+const getCartItemKey = (item: { id: number; variant?: string }) =>
+  item.variant ? `${item.id}__${item.variant}` : `${item.id}`;
 
 export interface ShippingInfo {
   cep: string;
