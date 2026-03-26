@@ -142,6 +142,7 @@ const ProductDetails = () => {
       name: colorLabel ? `${product.name} (${colorLabel})` : product.name,
       price: product.price,
       image: currentImage,
+      variant: colorLabel || undefined,
     });
     toast.success('Produto adicionado ao carrinho!', {
       description: colorLabel ? `${product.name} - ${colorLabel}` : product.name,
