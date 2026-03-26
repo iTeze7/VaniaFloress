@@ -71,7 +71,7 @@ const Cart = () => {
               <div className="space-y-4">
                 {items.map((item) => (
                   <div
-                    key={item.id}
+                    key={item.variant ? `${item.id}-${item.variant}` : item.id}
                     className="flex gap-4 p-3 bg-muted/50 rounded-xl scale-in"
                   >
                     {/* Image */}
