@@ -93,7 +93,7 @@ const Cart = () => {
                       {/* Quantity Controls */}
                       <div className="flex items-center gap-3 mt-2">
                         <button
-                          onClick={() => updateQuantity(item.id, item.quantity - 1)}
+                          onClick={() => updateQuantity(item.id, item.quantity - 1, item.variant)}
                           className="w-7 h-7 flex items-center justify-center bg-card rounded-full hover:bg-accent transition-colors"
                           aria-label="Diminuir quantidade"
                         >
@@ -103,7 +103,7 @@ const Cart = () => {
                           {item.quantity}
                         </span>
                         <button
-                          onClick={() => updateQuantity(item.id, item.quantity + 1)}
+                          onClick={() => updateQuantity(item.id, item.quantity + 1, item.variant)}
                           className="w-7 h-7 flex items-center justify-center bg-card rounded-full hover:bg-accent transition-colors"
                           aria-label="Aumentar quantidade"
                         >
