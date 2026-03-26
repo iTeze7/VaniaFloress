@@ -817,6 +817,13 @@ const Checkout = () => {
 
                   {deliveryData.type === 'delivery' ? (
                     <div className="space-y-4">
+                      {subtotal < MIN_ORDER_VALUE && (
+                        <div className="p-3 bg-destructive/10 border border-destructive/30 rounded-lg">
+                          <p className="text-sm text-destructive font-medium">
+                            ⚠️ Valor mínimo para entrega: R$ {MIN_ORDER_VALUE.toFixed(2).replace('.', ',')}. Faltam R$ {(MIN_ORDER_VALUE - subtotal).toFixed(2).replace('.', ',')}. Para pedidos abaixo desse valor, selecione "Retirar no local".
+                          </p>
+                        </div>
+                      )}
                       <div>
                       <Label htmlFor="recipientName">Nome do Destinatário * <span className="text-xs text-muted-foreground">(máx. 20 caracteres)</span></Label>
                         <Input
