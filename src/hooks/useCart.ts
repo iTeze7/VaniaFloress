@@ -208,14 +208,15 @@ export const useCart = () => {
     }
   }, [user]);
 
-  const updateQuantity = useCallback((id: number, quantity: number) => {
+  const updateQuantity = useCallback((id: number, quantity: number, variant?: string) => {
     if (quantity <= 0) {
-      removeItem(id);
+      removeItem(id, variant);
       return;
     }
+    const key = getCartItemKey({ id, variant });
     setItems(prev =>
       prev.map(item =>
-        item.id === id ? { ...item, quantity } : item
+        getCartItemKey(item) === key ? { ...item, quantity } : item
       )
     );
     if (user) {
