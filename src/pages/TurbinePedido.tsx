@@ -52,7 +52,7 @@ const TurbinePedido = () => {
             name: p.name,
             description: p.description,
             price: p.price,
-            image: p.image_url || staticProduct?.image || '/placeholder.svg',
+            image: resolveProductImage(p.image_url) || staticProduct?.image || '/placeholder.svg',
             category: p.category as 'pelucias' | 'chocolates',
             characteristics: (p.characteristics && p.characteristics.length > 0)
               ? p.characteristics
