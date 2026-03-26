@@ -22,11 +22,7 @@ const Cart = () => {
     });
   };
 
-  const MIN_ORDER_VALUE = 60;
-  const isAboveMinimum = subtotal >= MIN_ORDER_VALUE;
-
   const handleCheckout = () => {
-    if (!isAboveMinimum) return;
     closeCart();
     navigate('/checkout');
   };
@@ -146,18 +142,10 @@ const Cart = () => {
                 </p>
               </div>
 
-              {/* Minimum order warning */}
-              {!isAboveMinimum && (
-                <p className="text-xs text-destructive font-medium">
-                  Valor mínimo do pedido: R$ {MIN_ORDER_VALUE.toFixed(2).replace('.', ',')}. Faltam R$ {(MIN_ORDER_VALUE - subtotal).toFixed(2).replace('.', ',')}.
-                </p>
-              )}
-
               {/* Actions */}
               <button
                 onClick={handleCheckout}
-                disabled={!isAboveMinimum}
-                className={`w-full btn-primary flex items-center justify-center gap-2 text-lg ${!isAboveMinimum ? 'opacity-50 cursor-not-allowed' : ''}`}
+                className="w-full btn-primary flex items-center justify-center gap-2 text-lg"
               >
                 <ShoppingCart size={20} />
                 Finalizar Compra

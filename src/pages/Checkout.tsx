@@ -144,14 +144,6 @@ const Checkout = () => {
   
   const MIN_ORDER_VALUE = 60;
 
-  // Redirect if cart is under minimum value
-  useEffect(() => {
-    if (items.length > 0 && subtotal < MIN_ORDER_VALUE) {
-      toast.error(`O valor mínimo do pedido é de R$ ${MIN_ORDER_VALUE.toFixed(2).replace('.', ',')}. Adicione mais produtos ao carrinho.`);
-      navigate('/');
-    }
-  }, [items, subtotal, navigate]);
-
   const [currentStep, setCurrentStep] = useState(1);
   const [customerData, setCustomerData] = useState<CustomerData>({
     name: '',
@@ -328,6 +320,7 @@ const Checkout = () => {
       if (!deliveryData.city.trim()) newErrors.city = 'Cidade é obrigatória';
       if (!deliveryData.deliveryTimeSlot) newErrors.deliveryTimeSlot = 'Selecione um horário de entrega';
       if (!shippingCalc) newErrors.shipping = 'Calcule o frete antes de avançar';
+      if (subtotal < MIN_ORDER_VALUE) newErrors.minOrder = `Valor mínimo para entrega: R$ ${MIN_ORDER_VALUE.toFixed(2).replace('.', ',')}. Faltam R$ ${(MIN_ORDER_VALUE - subtotal).toFixed(2).replace('.', ',')}.`;
     } else {
       if (!deliveryData.pickupPersonName.trim()) newErrors.pickupPersonName = 'Nome de quem vai retirar é obrigatório';
       if (!deliveryData.pickupTimeSlot) newErrors.pickupTimeSlot = 'Selecione um horário de retirada';
@@ -824,6 +817,13 @@ const Checkout = () => {
 
                   {deliveryData.type === 'delivery' ? (
                     <div className="space-y-4">
+                      {subtotal < MIN_ORDER_VALUE && (
+                        <div className="p-3 bg-destructive/10 border border-destructive/30 rounded-lg">
+                          <p className="text-sm text-destructive font-medium">
+                            ⚠️ Valor mínimo para entrega: R$ {MIN_ORDER_VALUE.toFixed(2).replace('.', ',')}. Faltam R$ {(MIN_ORDER_VALUE - subtotal).toFixed(2).replace('.', ',')}. Para pedidos abaixo desse valor, selecione "Retirar no local".
+                          </p>
+                        </div>
+                      )}
                       <div>
                       <Label htmlFor="recipientName">Nome do Destinatário * <span className="text-xs text-muted-foreground">(máx. 20 caracteres)</span></Label>
                         <Input
