@@ -144,14 +144,6 @@ const Checkout = () => {
   
   const MIN_ORDER_VALUE = 60;
 
-  // Redirect if cart is under minimum value
-  useEffect(() => {
-    if (items.length > 0 && subtotal < MIN_ORDER_VALUE) {
-      toast.error(`O valor mínimo do pedido é de R$ ${MIN_ORDER_VALUE.toFixed(2).replace('.', ',')}. Adicione mais produtos ao carrinho.`);
-      navigate('/');
-    }
-  }, [items, subtotal, navigate]);
-
   const [currentStep, setCurrentStep] = useState(1);
   const [customerData, setCustomerData] = useState<CustomerData>({
     name: '',
