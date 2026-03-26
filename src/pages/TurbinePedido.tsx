@@ -59,7 +59,7 @@ const TurbinePedido = () => {
   ];
 
   const filteredProducts = extraProducts.filter(p => 
-    activeCategory === 'todos' || p.category === activeCategory
+    activeProductIds.has(p.id) && (activeCategory === 'todos' || p.category === activeCategory)
   );
 
   const formatPrice = (price: number) => {
