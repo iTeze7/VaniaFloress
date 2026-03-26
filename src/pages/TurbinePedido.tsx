@@ -19,8 +19,8 @@ const TurbinePedido = () => {
   const { addItem } = useCartContext();
   const [addedItems, setAddedItems] = useState<Record<string, boolean>>({});
   const [selectedVariants, setSelectedVariants] = useState<Record<number, ExtraVariant>>({});
+  const [dbProducts, setDbProducts] = useState<ExtraProduct[]>([]);
   const [stockData, setStockData] = useState<Record<number, number>>({});
-  const [activeProductIds, setActiveProductIds] = useState<Set<number>>(new Set(extraProducts.map(p => p.id)));
 
   useEffect(() => {
     const categoria = searchParams.get('categoria') as ExtraCategory;
@@ -29,27 +29,53 @@ const TurbinePedido = () => {
     }
   }, [searchParams]);
 
-  // Fetch stock and active status from DB
+  // Fetch products from DB for pelucias/chocolates categories
   useEffect(() => {
-    const fetchStock = async () => {
-      const extraIds = extraProducts.map(p => p.id);
-      const { data } = await supabase
+    const fetchProducts = async () => {
+      const { data, error } = await supabase
         .from('products')
-        .select('id, stock, is_active')
-        .in('id', extraIds);
-      
-      if (data) {
+        .select('*')
+        .in('category', ['pelucias', 'chocolates'])
+        .eq('is_active', true);
+
+      if (!error && data) {
         const stockMap: Record<number, number> = {};
-        const activeSet = new Set<number>();
-        data.forEach(p => {
+        const staticMap = new Map(extraProducts.map(p => [p.id, p]));
+
+        const merged: ExtraProduct[] = data.map(p => {
           stockMap[p.id] = p.stock;
-          if (p.is_active) activeSet.add(p.id);
+          const staticProduct = staticMap.get(p.id);
+
+          return {
+            id: p.id,
+            name: p.name,
+            description: p.description,
+            price: p.price,
+            image: p.image_url || staticProduct?.image || '/placeholder.svg',
+            category: p.category as 'pelucias' | 'chocolates',
+            characteristics: (p.characteristics && p.characteristics.length > 0)
+              ? p.characteristics
+              : (staticProduct?.characteristics || []),
+            variants: staticProduct?.variants,
+          };
         });
+
+        setDbProducts(merged);
         setStockData(stockMap);
-        setActiveProductIds(activeSet);
       }
     };
-    fetchStock();
+
+    fetchProducts();
+
+    // Realtime updates
+    const channel = supabase
+      .channel('turbine-products')
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'products' }, () => {
+        fetchProducts();
+      })
+      .subscribe();
+
+    return () => { supabase.removeChannel(channel); };
   }, []);
 
   const categories: { id: ExtraCategory; label: string; emoji: string }[] = [
@@ -58,15 +84,18 @@ const TurbinePedido = () => {
     { id: 'chocolates', label: 'Chocolates', emoji: '🍫' },
   ];
 
-  const filteredProducts = extraProducts.filter(p => 
-    activeProductIds.has(p.id) && (activeCategory === 'todos' || p.category === activeCategory)
-  );
+  const filteredProducts = dbProducts
+    .filter(p => activeCategory === 'todos' || p.category === activeCategory)
+    .sort((a, b) => {
+      const aStock = stockData[a.id] ?? 0;
+      const bStock = stockData[b.id] ?? 0;
+      const aIn = aStock > 0 ? 1 : 0;
+      const bIn = bStock > 0 ? 1 : 0;
+      return bIn - aIn;
+    });
 
   const formatPrice = (price: number) => {
-    return price.toLocaleString('pt-BR', {
-      style: 'currency',
-      currency: 'BRL',
-    });
+    return price.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
   };
 
   const handleAddToCart = (product: ExtraProduct) => {
@@ -178,11 +207,13 @@ const TurbinePedido = () => {
                     </p>
 
                     {/* Characteristics */}
-                    <ul className="text-xs text-muted-foreground mb-4 space-y-1">
-                      {product.characteristics.map((char, idx) => (
-                        <li key={idx}>• {char}</li>
-                      ))}
-                    </ul>
+                    {product.characteristics && product.characteristics.length > 0 && (
+                      <ul className="text-xs text-muted-foreground mb-4 space-y-1">
+                        {product.characteristics.map((char, idx) => (
+                          <li key={idx}>• {char}</li>
+                        ))}
+                      </ul>
+                    )}
 
                     {/* Variants Selection */}
                     {product.variants && (
