@@ -28,19 +28,24 @@ const TurbinePedido = () => {
     }
   }, [searchParams]);
 
-  // Fetch stock data from DB
+  // Fetch stock and active status from DB
   useEffect(() => {
     const fetchStock = async () => {
       const extraIds = extraProducts.map(p => p.id);
       const { data } = await supabase
         .from('products')
-        .select('id, stock')
+        .select('id, stock, is_active')
         .in('id', extraIds);
       
       if (data) {
         const stockMap: Record<number, number> = {};
-        data.forEach(p => { stockMap[p.id] = p.stock; });
+        const activeSet = new Set<number>();
+        data.forEach(p => {
+          stockMap[p.id] = p.stock;
+          if (p.is_active) activeSet.add(p.id);
+        });
         setStockData(stockMap);
+        setActiveProductIds(activeSet);
       }
     };
     fetchStock();
