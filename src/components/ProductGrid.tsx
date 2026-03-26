@@ -63,7 +63,7 @@ const ProductGrid = () => {
               name: p.name,
               description: p.description,
               price: p.price,
-              image: p.image_url || staticProduct?.image || '/placeholder.svg',
+              image: resolveProductImage(p.image_url) || staticProduct?.image || '/placeholder.svg',
               category: p.category as 'flores' | 'cestas' | 'arranjos',
               characteristics: dbCharacteristics && dbCharacteristics.length > 0
                 ? dbCharacteristics
