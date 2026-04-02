@@ -233,12 +233,14 @@ const AdminProducts = () => {
       // Sync extra products (pelúcias e chocolates)
       for (const extra of extraProducts) {
         const isNew = !existingIds.has(extra.id);
+        const existingImage = existingImageMap.get(extra.id);
+        const shouldKeepImage = existingImage && existingImage.startsWith('http');
         const productData: any = {
           id: extra.id,
           name: extra.name,
           description: extra.description,
           price: extra.price,
-          image_url: extra.image,
+          image_url: shouldKeepImage ? existingImage : extra.image,
           category: extra.category,
           characteristics: extra.characteristics || null,
           care: null,
