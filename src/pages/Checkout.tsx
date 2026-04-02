@@ -661,6 +661,41 @@ const Checkout = () => {
     );
   }
 
+  // Blocked dates check (temporary blocks for specific dates)
+  const BLOCKED_DATES = ['2026-04-03']; // Sexta-feira 03/04/2026
+  const todayStr = (() => {
+    const now = new Date();
+    return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+  })();
+  const isSalesBlocked = BLOCKED_DATES.includes(todayStr);
+
+  if (isSalesBlocked && paymentStep !== 'success') {
+    return (
+      <div className="min-h-screen bg-background flex flex-col">
+        <Header />
+        <main className="flex-1 container mx-auto px-4 py-8 flex items-center justify-center">
+          <div className="text-center max-w-md">
+            <div className="w-20 h-20 bg-primary/10 rounded-full flex items-center justify-center mx-auto mb-6">
+              <Clock className="text-primary" size={40} />
+            </div>
+            <h1 className="font-serif text-3xl font-bold mb-4">Vendas Pausadas</h1>
+            <p className="text-muted-foreground mb-6">
+              Nossas vendas estão temporariamente pausadas hoje. Voltamos ao normal em breve! 🌸
+            </p>
+            <p className="text-sm text-muted-foreground mb-8">
+              Enquanto isso, continue navegando pelos nossos produtos.
+            </p>
+            <Button onClick={() => navigate('/')} className="gap-2">
+              <ArrowLeft size={18} />
+              Voltar para a loja
+            </Button>
+          </div>
+        </main>
+        <Footer />
+      </div>
+    );
+  }
+
   // Success screen
   if (paymentStep === 'success') {
     return (

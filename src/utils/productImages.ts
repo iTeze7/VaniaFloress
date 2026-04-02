@@ -1,13 +1,25 @@
 // Eagerly import all product images so Vite can resolve them at build time
-const imageModules = import.meta.glob<{ default: string }>(
+const jpegModules = import.meta.glob<{ default: string }>(
   '/src/assets/products/*.jpeg',
+  { eager: true }
+);
+
+const jpgModules = import.meta.glob<{ default: string }>(
+  '/src/assets/products/*.jpg',
+  { eager: true }
+);
+
+const pngModules = import.meta.glob<{ default: string }>(
+  '/src/assets/products/*.png',
   { eager: true }
 );
 
 // Build a map: "/src/assets/products/file.jpeg" → resolved URL
 const imageMap: Record<string, string> = {};
-for (const [path, mod] of Object.entries(imageModules)) {
-  imageMap[path] = mod.default;
+for (const modules of [jpegModules, jpgModules, pngModules]) {
+  for (const [path, mod] of Object.entries(modules)) {
+    imageMap[path] = mod.default;
+  }
 }
 
 /**
