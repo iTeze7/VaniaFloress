@@ -196,15 +196,26 @@ const AdminProducts = () => {
       
       const existingIds = new Set(existingProducts?.map(p => p.id) || []);
 
+      // Buscar imagens existentes para não sobrescrever uploads do admin
+      const { data: existingWithImages } = await supabase
+        .from('products')
+        .select('id, image_url');
+      const existingImageMap = new Map(
+        (existingWithImages || []).map(p => [p.id, p.image_url])
+      );
+
       // Sync catalog products
       for (const product of catalogProducts) {
         const isNew = !existingIds.has(product.id);
+        const existingImage = existingImageMap.get(product.id);
+        // Preserve admin-uploaded images (Supabase storage URLs)
+        const shouldKeepImage = existingImage && existingImage.startsWith('http');
         const productData: any = {
           id: product.id,
           name: product.name,
           description: product.description,
           price: product.price,
-          image_url: product.image,
+          image_url: shouldKeepImage ? existingImage : product.image,
           category: product.category,
           characteristics: product.characteristics || null,
           care: product.care || null,
