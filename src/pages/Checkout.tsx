@@ -56,7 +56,7 @@ const getAvailableTimeSlots = () => {
   // Horários especiais para o fim de semana 07-08/03/2026
   const dateStr = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
   const isSpecialSaturday = dateStr === '2026-03-07';
-  const isSpecialSunday = dateStr === '2026-03-08';
+  const isSpecialSunday = dateStr === '2026-03-08' || dateStr === '2026-04-05';
   const isSundayMarch9 = dateStr === '2026-03-09';
 
   // Check if tomorrow is special Sunday (when today is special Saturday)
@@ -76,11 +76,11 @@ const getAvailableTimeSlots = () => {
     if (available) hasTodaySlot = true;
     slots.push({ id: 'saturday', label: 'Hoje (Sábado) - Horário especial (10h às 16h)', available });
   } else if (isSpecialSunday) {
-    // Domingo especial 08/03: 10h às 14h
-    const sundayEnd = 14 * 60;
+    // Domingo especial: 9h às 13h
+    const sundayEnd = 13 * 60;
     const available = currentMinutes + bufferMinutes < sundayEnd;
     if (available) hasTodaySlot = true;
-    slots.push({ id: 'saturday', label: 'Hoje (Domingo) - Horário especial (10h às 14h)', available });
+    slots.push({ id: 'saturday', label: 'Hoje (Domingo) - Horário especial (9h às 13h)', available });
   } else if (isSundayMarch9) {
     // Domingo 09/03: apenas tarde disponível (manhã bloqueada)
     const afternoonEnd = 18 * 60;
@@ -142,7 +142,7 @@ const Checkout = () => {
   const { isAuthenticated, isLoading: authLoading, profile } = useAuth();
   const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
   
-  const MIN_ORDER_VALUE = 60;
+  const MIN_ORDER_VALUE = 50;
 
   const [currentStep, setCurrentStep] = useState(1);
   const [customerData, setCustomerData] = useState<CustomerData>({
@@ -662,7 +662,7 @@ const Checkout = () => {
   }
 
   // Blocked dates check (temporary blocks for specific dates)
-  const BLOCKED_DATES = ['2026-04-03']; // Sexta-feira 03/04/2026
+  const BLOCKED_DATES: string[] = []; // Nenhuma data bloqueada no momento
   const todayStr = (() => {
     const now = new Date();
     return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
