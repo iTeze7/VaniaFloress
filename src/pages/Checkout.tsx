@@ -56,7 +56,7 @@ const getAvailableTimeSlots = () => {
   // Horários especiais para o fim de semana 07-08/03/2026
   const dateStr = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
   const isSpecialSaturday = dateStr === '2026-03-07';
-  const isSpecialSunday = dateStr === '2026-03-08';
+  const isSpecialSunday = dateStr === '2026-03-08' || dateStr === '2026-04-05';
   const isSundayMarch9 = dateStr === '2026-03-09';
 
   // Check if tomorrow is special Sunday (when today is special Saturday)
