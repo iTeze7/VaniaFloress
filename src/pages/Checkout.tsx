@@ -76,11 +76,11 @@ const getAvailableTimeSlots = () => {
     if (available) hasTodaySlot = true;
     slots.push({ id: 'saturday', label: 'Hoje (Sábado) - Horário especial (10h às 16h)', available });
   } else if (isSpecialSunday) {
-    // Domingo especial 08/03: 10h às 14h
-    const sundayEnd = 14 * 60;
+    // Domingo especial: 9h às 13h
+    const sundayEnd = 13 * 60;
     const available = currentMinutes + bufferMinutes < sundayEnd;
     if (available) hasTodaySlot = true;
-    slots.push({ id: 'saturday', label: 'Hoje (Domingo) - Horário especial (10h às 14h)', available });
+    slots.push({ id: 'saturday', label: 'Hoje (Domingo) - Horário especial (9h às 13h)', available });
   } else if (isSundayMarch9) {
     // Domingo 09/03: apenas tarde disponível (manhã bloqueada)
     const afternoonEnd = 18 * 60;
