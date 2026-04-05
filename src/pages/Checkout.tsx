@@ -142,7 +142,7 @@ const Checkout = () => {
   const { isAuthenticated, isLoading: authLoading, profile } = useAuth();
   const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
   
-  const MIN_ORDER_VALUE = 60;
+  const MIN_ORDER_VALUE = 50;
 
   const [currentStep, setCurrentStep] = useState(1);
   const [customerData, setCustomerData] = useState<CustomerData>({
@@ -662,7 +662,7 @@ const Checkout = () => {
   }
 
   // Blocked dates check (temporary blocks for specific dates)
-  const BLOCKED_DATES = ['2026-04-03']; // Sexta-feira 03/04/2026
+  const BLOCKED_DATES: string[] = []; // Nenhuma data bloqueada no momento
   const todayStr = (() => {
     const now = new Date();
     return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
