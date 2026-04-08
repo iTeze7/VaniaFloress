@@ -23,6 +23,8 @@ interface Product {
   validity: string | null;
   stock: number;
   is_active: boolean;
+  is_promotional: boolean;
+  promotional_label: string | null;
   created_at: string;
 }
 
@@ -41,6 +43,8 @@ interface ProductForm {
   validity: string;
   stock: string;
   is_active: boolean;
+  is_promotional: boolean;
+  promotional_label: string;
 }
 
 const emptyForm: ProductForm = {
@@ -58,6 +62,8 @@ const emptyForm: ProductForm = {
   validity: '',
   stock: '0',
   is_active: true,
+  is_promotional: false,
+  promotional_label: '',
 };
 
 const AdminProducts = () => {
