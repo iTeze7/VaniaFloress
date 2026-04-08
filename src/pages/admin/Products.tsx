@@ -445,6 +445,12 @@ const AdminProducts = () => {
                           Inativo
                         </span>
                       )}
+                      {product.is_promotional && (
+                        <span className="text-xs px-2 py-0.5 rounded-full bg-red-500 text-white font-bold flex items-center gap-1">
+                          <Flame size={10} />
+                          {product.promotional_label || 'Promoção'}
+                        </span>
+                      )}
                     </div>
                   </div>
                 </div>
