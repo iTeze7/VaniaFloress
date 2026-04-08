@@ -1,5 +1,5 @@
 import { useEffect, useState, useRef } from 'react';
-import { Plus, Pencil, Trash2, Search, Package, X, Upload, RefreshCw } from 'lucide-react';
+import { Plus, Pencil, Trash2, Search, Package, X, Upload, RefreshCw, Flame } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { Card, CardContent } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
