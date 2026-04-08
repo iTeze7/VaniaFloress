@@ -872,6 +872,12 @@ const Checkout = () => {
                         <p className="text-xs text-muted-foreground mt-1 text-right">{deliveryData.recipientName.length}/20</p>
                         {errors.recipientName && <p className="text-sm text-destructive mt-1">{errors.recipientName}</p>}
                       </div>
+                      <div className="bg-amber-50 border border-amber-200 rounded-lg p-3 mb-2">
+                        <p className="text-sm text-amber-800 flex items-center gap-2">
+                          <span>⚠️</span>
+                          <span>Preencha o endereço <strong>completo e sem abreviações</strong> para o cálculo correto do frete. Ex: "Rua das Flores" e não "R. das Flores".</span>
+                        </p>
+                      </div>
                       <div className="grid sm:grid-cols-3 gap-4">
                         <div className="sm:col-span-2">
                           <Label htmlFor="address">Endereço *</Label>
@@ -880,7 +886,7 @@ const Checkout = () => {
                             value={deliveryData.address}
                             onChange={(e) => { setDeliveryData({...deliveryData, address: e.target.value}); setShippingCalc(null); }}
                             className={errors.address ? 'border-destructive' : ''}
-                            placeholder="Rua, Avenida..."
+                            placeholder="Rua, Avenida... (sem abreviações)"
                           />
                           {errors.address && <p className="text-sm text-destructive mt-1">{errors.address}</p>}
                         </div>
