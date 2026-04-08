@@ -29,11 +29,16 @@ interface StockData {
   [productId: number]: number;
 }
 
+interface PromoData {
+  [productId: number]: { isPromotional: boolean; label: string | null };
+}
+
 const ProductGrid = () => {
   const [activeCategory, setActiveCategory] = useState<Category>('todos');
   const [searchQuery, setSearchQuery] = useState('');
   const [currentPage, setCurrentPage] = useState(1);
   const [stockData, setStockData] = useState<StockData>({});
+  const [promoData, setPromoData] = useState<PromoData>({});
   const [dbProducts, setDbProducts] = useState<Product[]>([]);
 
   // Fetch products from database and map with catálogo estático (imagem/avisos)
@@ -46,10 +51,16 @@ const ProductGrid = () => {
       
       if (!error && data) {
         const stockMap: StockData = {};
+        const promoMap: PromoData = {};
         data.forEach((p) => {
           stockMap[p.id] = p.stock;
+          promoMap[p.id] = {
+            isPromotional: (p as any).is_promotional ?? false,
+            label: (p as any).promotional_label ?? null,
+          };
         });
         setStockData(stockMap);
+        setPromoData(promoMap);
 
         const staticMap = new Map(staticProducts.map((p) => [p.id, p]));
         const mergedProducts: Product[] = data
