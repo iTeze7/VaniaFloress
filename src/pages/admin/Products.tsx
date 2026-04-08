@@ -1,5 +1,5 @@
 import { useEffect, useState, useRef } from 'react';
-import { Plus, Pencil, Trash2, Search, Package, X, Upload, RefreshCw } from 'lucide-react';
+import { Plus, Pencil, Trash2, Search, Package, X, Upload, RefreshCw, Flame } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { Card, CardContent } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
@@ -23,6 +23,8 @@ interface Product {
   validity: string | null;
   stock: number;
   is_active: boolean;
+  is_promotional: boolean;
+  promotional_label: string | null;
   created_at: string;
 }
 
@@ -41,6 +43,8 @@ interface ProductForm {
   validity: string;
   stock: string;
   is_active: boolean;
+  is_promotional: boolean;
+  promotional_label: string;
 }
 
 const emptyForm: ProductForm = {
@@ -58,6 +62,8 @@ const emptyForm: ProductForm = {
   validity: '',
   stock: '0',
   is_active: true,
+  is_promotional: false,
+  promotional_label: '',
 };
 
 const AdminProducts = () => {
@@ -123,6 +129,8 @@ const AdminProducts = () => {
       validity: product.validity || '',
       stock: product.stock.toString(),
       is_active: product.is_active,
+      is_promotional: product.is_promotional,
+      promotional_label: product.promotional_label || '',
     });
     setImagePreview(product.image_url || null);
     setIsModalOpen(true);
@@ -283,6 +291,8 @@ const AdminProducts = () => {
       validity: form.validity || null,
       stock: parseInt(form.stock) || 0,
       is_active: form.is_active,
+      is_promotional: form.is_promotional,
+      promotional_label: form.promotional_label || null,
     };
 
     try {
@@ -433,6 +443,12 @@ const AdminProducts = () => {
                       {!product.is_active && (
                         <span className="text-xs px-2 py-0.5 rounded-full bg-muted text-muted-foreground">
                           Inativo
+                        </span>
+                      )}
+                      {product.is_promotional && (
+                        <span className="text-xs px-2 py-0.5 rounded-full bg-red-500 text-white font-bold flex items-center gap-1">
+                          <Flame size={10} />
+                          {product.promotional_label || 'Promoção'}
                         </span>
                       )}
                     </div>
@@ -658,6 +674,32 @@ const AdminProducts = () => {
                     />
                     <span className="text-sm font-medium">Produto ativo (visível na loja)</span>
                   </label>
+                </div>
+
+                {/* Promoção */}
+                <div className="md:col-span-2 p-4 rounded-xl border-2 border-dashed border-red-300 bg-red-50/50 space-y-3">
+                  <label className="flex items-center gap-2 cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={form.is_promotional}
+                      onChange={(e) => setForm({ ...form, is_promotional: e.target.checked })}
+                      className="w-4 h-4 rounded border-input accent-red-500"
+                    />
+                    <Flame size={16} className="text-red-500" />
+                    <span className="text-sm font-bold text-red-600">Ativar etiqueta de PROMOÇÃO 🔥</span>
+                  </label>
+                  {form.is_promotional && (
+                    <div>
+                      <label className="block text-sm font-medium mb-1 text-red-600">Texto da etiqueta</label>
+                      <Input
+                        value={form.promotional_label}
+                        onChange={(e) => setForm({ ...form, promotional_label: e.target.value })}
+                        placeholder="Ex: 20% OFF, Oferta Especial, Queima de Estoque"
+                        className="border-red-300 focus:border-red-500"
+                      />
+                      <p className="text-xs text-muted-foreground mt-1">Deixe vazio para exibir "PROMOÇÃO"</p>
+                    </div>
+                  )}
                 </div>
               </div>
 
