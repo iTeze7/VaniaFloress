@@ -127,9 +127,14 @@ serve(async (req) => {
       );
     }
 
-    const distance = haversineDistance(storeCoords.lat, storeCoords.lon, coords.lat, coords.lon);
+    const straightDistance = haversineDistance(storeCoords.lat, storeCoords.lon, coords.lat, coords.lon);
+    // Apply road correction factor: real road distance is typically 1.35-1.45x the straight-line distance
+    const ROAD_CORRECTION_FACTOR = 1.4;
+    const distance = straightDistance * ROAD_CORRECTION_FACTOR;
     const roundedDistance = Math.round(distance * 10) / 10;
     const { price, estimatedDays } = calculatePrice(distance);
+
+    console.log(`Straight: ${straightDistance.toFixed(2)}km, Corrected: ${distance.toFixed(2)}km, Price: R$${price}`);
 
     return new Response(
       JSON.stringify({
