@@ -70,7 +70,7 @@ const ProductCard = ({ product, index, stock, isPromotional, promotionalLabel }:
         isVisible 
           ? 'opacity-100 translate-y-0' 
           : 'opacity-0 translate-y-8'
-      }`}
+      } ${isPromotional ? 'ring-2 ring-red-400/60 shadow-lg shadow-red-200/30' : ''}`}
       onClick={handleViewDetails}
     >
       {/* Product Image */}
