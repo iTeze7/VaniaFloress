@@ -335,6 +335,8 @@ const ProductGrid = () => {
               product={product} 
               index={index} 
               stock={stockData[product.id]}
+              isPromotional={promoData[product.id]?.isPromotional}
+              promotionalLabel={promoData[product.id]?.label}
             />
           ))}
         </div>
