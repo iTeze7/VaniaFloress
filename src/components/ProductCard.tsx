@@ -8,9 +8,11 @@ interface ProductCardProps {
   product: Product;
   index: number;
   stock?: number;
+  isPromotional?: boolean;
+  promotionalLabel?: string | null;
 }
 
-const ProductCard = ({ product, index, stock }: ProductCardProps) => {
+const ProductCard = ({ product, index, stock, isPromotional, promotionalLabel }: ProductCardProps) => {
   const { addItem } = useCartContext();
   const [isAdded, setIsAdded] = useState(false);
   const [isVisible, setIsVisible] = useState(false);
@@ -90,10 +92,22 @@ const ProductCard = ({ product, index, stock }: ProductCardProps) => {
         </span>
 
         {/* Special Tag Badge */}
-        {product.tag && (
+        {product.tag && !isPromotional && (
           <span className="absolute top-4 right-4 bg-pink-500 text-white text-xs font-bold uppercase tracking-wider px-3 py-1 rounded-full shadow-lg animate-pulse">
             💐 {product.tag}
           </span>
+        )}
+
+        {/* Promotional Badge */}
+        {isPromotional && (
+          <div className="absolute top-3 right-3 z-10">
+            <div className="relative">
+              <div className="bg-gradient-to-r from-red-600 to-orange-500 text-white text-xs font-black uppercase tracking-wider px-4 py-1.5 rounded-full shadow-xl animate-bounce">
+                🔥 {promotionalLabel || 'PROMOÇÃO'}
+              </div>
+              <div className="absolute inset-0 bg-gradient-to-r from-red-600 to-orange-500 rounded-full blur-md opacity-40 animate-pulse" />
+            </div>
+          </div>
         )}
 
         {/* View Details Overlay */}
