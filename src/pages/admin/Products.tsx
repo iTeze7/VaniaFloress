@@ -129,6 +129,8 @@ const AdminProducts = () => {
       validity: product.validity || '',
       stock: product.stock.toString(),
       is_active: product.is_active,
+      is_promotional: product.is_promotional,
+      promotional_label: product.promotional_label || '',
     });
     setImagePreview(product.image_url || null);
     setIsModalOpen(true);
@@ -289,6 +291,8 @@ const AdminProducts = () => {
       validity: form.validity || null,
       stock: parseInt(form.stock) || 0,
       is_active: form.is_active,
+      is_promotional: form.is_promotional,
+      promotional_label: form.promotional_label || null,
     };
 
     try {
