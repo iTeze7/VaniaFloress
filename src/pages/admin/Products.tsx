@@ -675,6 +675,32 @@ const AdminProducts = () => {
                     <span className="text-sm font-medium">Produto ativo (visível na loja)</span>
                   </label>
                 </div>
+
+                {/* Promoção */}
+                <div className="md:col-span-2 p-4 rounded-xl border-2 border-dashed border-red-300 bg-red-50/50 space-y-3">
+                  <label className="flex items-center gap-2 cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={form.is_promotional}
+                      onChange={(e) => setForm({ ...form, is_promotional: e.target.checked })}
+                      className="w-4 h-4 rounded border-input accent-red-500"
+                    />
+                    <Flame size={16} className="text-red-500" />
+                    <span className="text-sm font-bold text-red-600">Ativar etiqueta de PROMOÇÃO 🔥</span>
+                  </label>
+                  {form.is_promotional && (
+                    <div>
+                      <label className="block text-sm font-medium mb-1 text-red-600">Texto da etiqueta</label>
+                      <Input
+                        value={form.promotional_label}
+                        onChange={(e) => setForm({ ...form, promotional_label: e.target.value })}
+                        placeholder="Ex: 20% OFF, Oferta Especial, Queima de Estoque"
+                        className="border-red-300 focus:border-red-500"
+                      />
+                      <p className="text-xs text-muted-foreground mt-1">Deixe vazio para exibir "PROMOÇÃO"</p>
+                    </div>
+                  )}
+                </div>
               </div>
 
               <div className="flex gap-3 pt-4">
