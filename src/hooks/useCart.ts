@@ -33,13 +33,32 @@ export const useCart = () => {
   const [shipping, setShipping] = useState<ShippingInfo | null>(null);
   const [isSyncing, setIsSyncing] = useState(false);
 
-  // Load cart from localStorage initially (only for guests)
+  // Load cart from localStorage initially (only for guests) and refresh prices from DB
   useEffect(() => {
     if (!isAuthenticated) {
       const savedCart = localStorage.getItem(CART_KEY);
       if (savedCart) {
         try {
-          setItems(JSON.parse(savedCart));
+          const parsed = JSON.parse(savedCart) as CartItem[];
+          setItems(parsed);
+          // Refresh prices from DB to ensure latest values
+          if (parsed.length > 0) {
+            (async () => {
+              const ids = Array.from(new Set(parsed.map(i => i.id)));
+              const { data } = await supabase
+                .from('products')
+                .select('id, name, price')
+                .in('id', ids);
+              if (data) {
+                const priceMap = new Map(data.map(p => [p.id, p]));
+                setItems(prev => prev.map(item => {
+                  const fresh = priceMap.get(item.id);
+                  if (!fresh) return item;
+                  return { ...item, name: fresh.name, price: Number(fresh.price) };
+                }));
+              }
+            })();
+          }
         } catch {
           setItems([]);
         }
@@ -88,6 +107,27 @@ export const useCart = () => {
     }
   }, [shipping]);
 
+  // Refresh prices from database for all items in cart
+  const refreshPricesFromDatabase = useCallback(async (currentItems: CartItem[]): Promise<CartItem[]> => {
+    if (currentItems.length === 0) return currentItems;
+    const ids = Array.from(new Set(currentItems.map(i => i.id)));
+    const { data, error } = await supabase
+      .from('products')
+      .select('id, name, price, image_url')
+      .in('id', ids);
+    if (error || !data) return currentItems;
+    const priceMap = new Map(data.map(p => [p.id, p]));
+    return currentItems.map(item => {
+      const fresh = priceMap.get(item.id);
+      if (!fresh) return item;
+      return {
+        ...item,
+        name: fresh.name,
+        price: Number(fresh.price),
+      };
+    });
+  }, []);
+
   // Fetch cart from database and merge with local cart
   const syncCartFromDatabase = async () => {
     if (!user) return;
@@ -107,15 +147,33 @@ export const useCart = () => {
       }
 
       if (dbCartItems && dbCartItems.length > 0) {
-        // Convert DB items to CartItem format
+        // Fetch fresh product data from DB (always use latest prices)
+        const productIds = dbCartItems.map(i => i.product_id);
+        const { data: dbProducts } = await supabase
+          .from('products')
+          .select('id, name, price, image_url')
+          .in('id', productIds);
+        const dbProductMap = new Map((dbProducts || []).map(p => [p.id, p]));
+
+        // Convert DB items to CartItem format using fresh DB data (fallback to static)
         const dbItems: CartItem[] = dbCartItems.map(dbItem => {
-          const product = products.find(p => p.id === dbItem.product_id);
-          if (product) {
+          const dbProduct = dbProductMap.get(dbItem.product_id);
+          const staticProduct = products.find(p => p.id === dbItem.product_id);
+          if (dbProduct) {
             return {
-              id: product.id,
-              name: product.name,
-              price: product.price,
-              image: product.image,
+              id: dbProduct.id,
+              name: dbProduct.name,
+              price: Number(dbProduct.price),
+              image: dbProduct.image_url || staticProduct?.image || '/placeholder.svg',
+              quantity: dbItem.quantity,
+            };
+          }
+          if (staticProduct) {
+            return {
+              id: staticProduct.id,
+              name: staticProduct.name,
+              price: staticProduct.price,
+              image: staticProduct.image,
               quantity: dbItem.quantity,
             };
           }
@@ -124,10 +182,12 @@ export const useCart = () => {
 
         // Merge local cart with DB cart (DB takes priority)
         const localItems = JSON.parse(localStorage.getItem(CART_KEY) || '[]') as CartItem[];
+        // Refresh local items prices too
+        const refreshedLocal = await refreshPricesFromDatabase(localItems);
         const mergedItems = [...dbItems];
         
         // Add local items not in DB
-        localItems.forEach(localItem => {
+        refreshedLocal.forEach(localItem => {
           if (!mergedItems.some(item => item.id === localItem.id)) {
             mergedItems.push(localItem);
             // Also save to DB
@@ -136,6 +196,13 @@ export const useCart = () => {
         });
 
         setItems(mergedItems);
+      } else {
+        // No DB items, but refresh local cart prices anyway
+        const localItems = JSON.parse(localStorage.getItem(CART_KEY) || '[]') as CartItem[];
+        if (localItems.length > 0) {
+          const refreshed = await refreshPricesFromDatabase(localItems);
+          setItems(refreshed);
+        }
       }
     } finally {
       setIsSyncing(false);
