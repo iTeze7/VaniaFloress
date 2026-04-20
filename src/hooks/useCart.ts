@@ -108,7 +108,7 @@ export const useCart = () => {
   }, [shipping]);
 
   // Refresh prices from database for all items in cart
-  const refreshPricesFromDatabase = useCallback(async (currentItems: CartItem[]): Promise<CartItem[]> => {
+  const refreshPricesFromDatabase = async (currentItems: CartItem[]): Promise<CartItem[]> => {
     if (currentItems.length === 0) return currentItems;
     const ids = Array.from(new Set(currentItems.map(i => i.id)));
     const { data, error } = await supabase
@@ -126,7 +126,7 @@ export const useCart = () => {
         price: Number(fresh.price),
       };
     });
-  }, []);
+  };
 
   // Fetch cart from database and merge with local cart
   const syncCartFromDatabase = async () => {
