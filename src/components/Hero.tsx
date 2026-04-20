@@ -9,12 +9,15 @@ const Hero = () => {
   };
 
   return (
-    <section className="relative min-h-screen flex items-end justify-center overflow-hidden pb-20">
+    <section className="relative min-h-[80vh] sm:min-h-screen flex items-end justify-center overflow-hidden pb-20">
       {/* Background Image */}
-      <div 
-        className="absolute inset-0 bg-cover bg-center bg-no-repeat"
-        style={{ backgroundImage: `url(${heroBg})` }}
-      >
+      <div className="absolute inset-0">
+        <img
+          src={heroBg}
+          alt="Vânia Flores - Buquês e arranjos florais"
+          className="w-full h-full object-cover object-center"
+          loading="eager"
+        />
         <div className="absolute inset-0 bg-gradient-to-t from-background/60 via-transparent to-transparent" />
       </div>
 
