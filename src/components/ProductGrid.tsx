@@ -300,25 +300,33 @@ const ProductGrid = () => {
 
         {/* Category Filter */}
         <div className="flex flex-wrap justify-center gap-3 mb-8">
-          {categories.map((cat) => (
-            <button
-              key={cat.id}
-              onClick={() => {
-                setActiveCategory(cat.id);
-                setSearchQuery('');
-                setCurrentPage(1);
-                window.dispatchEvent(new CustomEvent('clearSearch'));
-              }}
-              className={`flex items-center gap-2 px-5 py-2.5 rounded-full font-medium transition-all duration-300 ${
-                activeCategory === cat.id && !searchQuery
-                  ? 'bg-primary text-primary-foreground shadow-lg'
-                  : 'bg-muted text-muted-foreground hover:bg-accent hover:text-accent-foreground'
-              }`}
-            >
-              <span>{cat.emoji}</span>
-              {cat.label}
-            </button>
-          ))}
+          {categories.map((cat) => {
+            const isSpecial = cat.id === 'datas-comemorativas';
+            const isActive = activeCategory === cat.id && !searchQuery;
+            return (
+              <button
+                key={cat.id}
+                onClick={() => {
+                  setActiveCategory(cat.id);
+                  setSearchQuery('');
+                  setCurrentPage(1);
+                  window.dispatchEvent(new CustomEvent('clearSearch'));
+                }}
+                className={`flex items-center gap-2 px-5 py-2.5 rounded-full font-medium transition-all duration-300 ${
+                  isSpecial
+                    ? isActive
+                      ? 'bg-gradient-to-r from-purple-600 via-fuchsia-500 to-amber-400 text-white shadow-xl shadow-purple-300/50 scale-105'
+                      : 'bg-gradient-to-r from-purple-500/20 via-fuchsia-500/20 to-amber-400/20 text-purple-700 hover:from-purple-500/30 hover:via-fuchsia-500/30 hover:to-amber-400/30 ring-1 ring-purple-300'
+                    : isActive
+                      ? 'bg-primary text-primary-foreground shadow-lg'
+                      : 'bg-muted text-muted-foreground hover:bg-accent hover:text-accent-foreground'
+                }`}
+              >
+                <span className={isSpecial ? 'animate-bounce' : ''}>{cat.emoji}</span>
+                {cat.label}
+              </button>
+            );
+          })}
         </div>
 
         {/* Products Count & Top Pagination */}
