@@ -89,7 +89,7 @@ export interface Product {
   description: string;
   price: number;
   image: string;
-  category: 'flores' | 'cestas' | 'arranjos';
+  category: 'flores' | 'cestas' | 'arranjos' | 'datas-comemorativas';
   characteristics: string[];
   care: string[];
   preOrderNotice?: string;

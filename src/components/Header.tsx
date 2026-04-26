@@ -134,17 +134,27 @@ const Header = () => {
                 </button>
                 
                 {isCategoriesOpen && (
-                  <div className="absolute top-full left-0 mt-2 bg-card border border-border rounded-xl shadow-xl py-2 min-w-[180px] fade-in">
-                    {mainCategories.map((cat) => (
-                      <button
-                        key={cat.id}
-                        onClick={() => scrollToProducts(cat.id)}
-                        className="flex items-center gap-3 w-full px-4 py-2.5 hover:bg-accent transition-colors text-left"
-                      >
-                        <span>{cat.emoji}</span>
-                        <span>{cat.name}</span>
-                      </button>
-                    ))}
+                  <div className="absolute top-full left-0 mt-2 bg-card border border-border rounded-xl shadow-xl py-2 min-w-[220px] fade-in">
+                    {mainCategories.map((cat) => {
+                      const isSpecial = cat.id === 'datas-comemorativas';
+                      return (
+                        <button
+                          key={cat.id}
+                          onClick={() => scrollToProducts(cat.id)}
+                          className={`flex items-center gap-3 w-full px-4 py-2.5 transition-colors text-left ${
+                            isSpecial
+                              ? 'bg-gradient-to-r from-purple-500/10 via-fuchsia-500/10 to-amber-400/10 hover:from-purple-500/20 hover:via-fuchsia-500/20 hover:to-amber-400/20 font-semibold'
+                              : 'hover:bg-accent'
+                          }`}
+                        >
+                          <span className={isSpecial ? 'animate-bounce' : ''}>{cat.emoji}</span>
+                          <span className={isSpecial ? 'bg-gradient-to-r from-purple-600 via-fuchsia-500 to-amber-500 bg-clip-text text-transparent' : ''}>
+                            {cat.name}
+                          </span>
+                          {isSpecial && <Sparkles size={14} className="ml-auto text-amber-500 animate-pulse" />}
+                        </button>
+                      );
+                    })}
                   </div>
                 )}
               </div>
@@ -270,7 +280,7 @@ const Header = () => {
               <div className="space-y-2">
                 <p className="text-xs uppercase tracking-wider text-muted-foreground font-medium px-2">Categorias</p>
                 <div className="grid grid-cols-3 gap-2">
-                  {mainCategories.map((cat) => (
+                  {mainCategories.filter(c => c.id !== 'datas-comemorativas').map((cat) => (
                     <button
                       key={cat.id}
                       onClick={() => scrollToProducts(cat.id)}
@@ -281,6 +291,15 @@ const Header = () => {
                     </button>
                   ))}
                 </div>
+                {/* Datas Comemorativas - destaque especial */}
+                <button
+                  onClick={() => scrollToProducts('datas-comemorativas')}
+                  className="w-full mt-2 flex items-center justify-center gap-2 p-3 rounded-xl bg-gradient-to-r from-purple-500 via-fuchsia-500 to-amber-400 text-white font-bold shadow-lg hover:shadow-xl transition-all"
+                >
+                  <span className="text-xl animate-bounce">🎉</span>
+                  <span className="text-sm">Datas Comemorativas</span>
+                  <Sparkles size={16} className="animate-pulse" />
+                </button>
               </div>
 
               {/* Mobile Turbine seu Pedido */}
