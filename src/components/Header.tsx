@@ -143,15 +143,15 @@ const Header = () => {
                           onClick={() => scrollToProducts(cat.id)}
                           className={`flex items-center gap-3 w-full px-4 py-2.5 transition-colors text-left ${
                             isSpecial
-                              ? 'bg-gradient-to-r from-purple-500/10 via-fuchsia-500/10 to-amber-400/10 hover:from-purple-500/20 hover:via-fuchsia-500/20 hover:to-amber-400/20 font-semibold'
+                              ? 'bg-gradient-to-r from-purple-700/10 via-purple-500/10 to-violet-500/10 hover:from-purple-700/20 hover:via-purple-500/20 hover:to-violet-500/20 font-semibold'
                               : 'hover:bg-accent'
                           }`}
                         >
                           <span className={isSpecial ? 'animate-bounce' : ''}>{cat.emoji}</span>
-                          <span className={isSpecial ? 'bg-gradient-to-r from-purple-600 via-fuchsia-500 to-amber-500 bg-clip-text text-transparent' : ''}>
+                          <span className={isSpecial ? 'bg-gradient-to-r from-purple-700 via-purple-500 to-violet-500 bg-clip-text text-transparent' : ''}>
                             {cat.name}
                           </span>
-                          {isSpecial && <Sparkles size={14} className="ml-auto text-amber-500 animate-pulse" />}
+                          {isSpecial && <Sparkles size={14} className="ml-auto text-purple-500 animate-pulse" />}
                         </button>
                       );
                     })}
@@ -294,7 +294,7 @@ const Header = () => {
                 {/* Datas Comemorativas - destaque especial */}
                 <button
                   onClick={() => scrollToProducts('datas-comemorativas')}
-                  className="w-full mt-2 flex items-center justify-center gap-2 p-3 rounded-xl bg-gradient-to-r from-purple-500 via-fuchsia-500 to-amber-400 text-white font-bold shadow-lg hover:shadow-xl transition-all"
+                  className="w-full mt-2 flex items-center justify-center gap-2 p-3 rounded-xl bg-gradient-to-r from-purple-700 via-purple-500 to-violet-500 text-white font-bold shadow-lg hover:shadow-xl transition-all"
                 >
                   <span className="text-xl animate-bounce">🎉</span>
                   <span className="text-sm">Datas Comemorativas</span>
