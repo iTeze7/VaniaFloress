@@ -14,7 +14,7 @@ import {
   PaginationEllipsis,
 } from '@/components/ui/pagination';
 
-type Category = 'todos' | 'flores' | 'cestas' | 'arranjos';
+type Category = 'todos' | 'flores' | 'cestas' | 'arranjos' | 'datas-comemorativas';
 const PRODUCTS_PER_PAGE = 21;
 
 // Custom events for search and category filter
@@ -64,7 +64,7 @@ const ProductGrid = () => {
 
         const staticMap = new Map(staticProducts.map((p) => [p.id, p]));
         const mergedProducts: Product[] = data
-          .filter((p) => ['flores', 'cestas', 'arranjos'].includes(p.category))
+          .filter((p) => ['flores', 'cestas', 'arranjos', 'datas-comemorativas'].includes(p.category))
           .map((p) => {
             const staticProduct = staticMap.get(p.id);
             const dbCharacteristics = (p as any).characteristics as string[] | null | undefined;
@@ -75,7 +75,7 @@ const ProductGrid = () => {
               description: p.description,
               price: p.price,
               image: resolveProductImage(p.image_url) || staticProduct?.image || '/placeholder.svg',
-              category: p.category as 'flores' | 'cestas' | 'arranjos',
+              category: p.category as 'flores' | 'cestas' | 'arranjos' | 'datas-comemorativas',
               characteristics: dbCharacteristics && dbCharacteristics.length > 0
                 ? dbCharacteristics
                 : (staticProduct?.characteristics || []),
@@ -128,6 +128,7 @@ const ProductGrid = () => {
     { id: 'flores', label: 'Buquês', emoji: '💐' },
     { id: 'cestas', label: 'Cestas', emoji: '🎁' },
     { id: 'arranjos', label: 'Arranjos', emoji: '🌸' },
+    { id: 'datas-comemorativas', label: 'Datas Comemorativas', emoji: '🎉' },
   ];
 
   // Listen for search events from Header
@@ -149,6 +150,7 @@ const ProductGrid = () => {
         buques: 'flores',
         cestas: 'cestas',
         arranjos: 'arranjos',
+        'datas-comemorativas': 'datas-comemorativas',
       };
       const mappedCategory = categoryMap[event.detail] || 'todos';
       setActiveCategory(mappedCategory);
