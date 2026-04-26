@@ -294,7 +294,7 @@ const Header = () => {
                 {/* Datas Comemorativas - destaque especial */}
                 <button
                   onClick={() => scrollToProducts('datas-comemorativas')}
-                  className="w-full mt-2 flex items-center justify-center gap-2 p-3 rounded-xl bg-gradient-to-r from-purple-500 via-fuchsia-500 to-amber-400 text-white font-bold shadow-lg hover:shadow-xl transition-all"
+                  className="w-full mt-2 flex items-center justify-center gap-2 p-3 rounded-xl bg-gradient-to-r from-purple-700 via-purple-500 to-violet-500 text-white font-bold shadow-lg hover:shadow-xl transition-all"
                 >
                   <span className="text-xl animate-bounce">🎉</span>
                   <span className="text-sm">Datas Comemorativas</span>
