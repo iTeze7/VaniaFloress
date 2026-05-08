@@ -58,6 +58,10 @@ const getAvailableTimeSlots = () => {
   const isSpecialSaturday = dateStr === '2026-03-07';
   const isSpecialSunday = dateStr === '2026-03-08' || dateStr === '2026-04-05';
   const isSundayMarch9 = dateStr === '2026-03-09';
+  // Sábado 09/05/2026: horários iguais aos dias úteis (manhã + tarde)
+  const isSaturdayMay9 = dateStr === '2026-05-09';
+  // Domingo 10/05/2026: entrega especial 10h às 14h
+  const isSundayMay10 = dateStr === '2026-05-10';
 
   // Datas bloqueadas para entrega (não permitir agendamento nestas datas)
   const BLOCKED_DELIVERY_DATES = ['2026-04-21'];
