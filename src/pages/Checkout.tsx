@@ -151,6 +151,8 @@ const getAvailableTimeSlots = () => {
     const nextDay = nextDate.getDay();
     const nextDateStr = formatDate(nextDate);
     const isNextSpecialSunday = nextDateStr === '2026-03-08';
+    const isNextSaturdayMay9 = nextDateStr === '2026-05-09';
+    const isNextSundayMay10 = nextDateStr === '2026-05-10';
     const dayNames = ['Domingo', 'Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado'];
 
     // Verifica se é "amanhã" (próximo dia calendário) ou um dia além
@@ -163,13 +165,16 @@ const getAvailableTimeSlots = () => {
       : `${dayNames[nextDay]} (${String(nextDate.getDate()).padStart(2, '0')}/${String(nextDate.getMonth() + 1).padStart(2, '0')})`;
 
     slots.length = 0;
-    if (isNextSpecialSunday) {
+    if (isNextSpecialSunday || isNextSundayMay10) {
       slots.push({ id: 'saturday', label: `${dayPrefix} - Horário especial (10h às 14h)`, available: true, isNextDay: true });
-    } else if (nextDay === 6) {
+    } else if (isNextSaturdayMay9) {
       slots.push({ id: 'morning', label: `${dayPrefix} - Manhã (9h às 13h)`, available: true, isNextDay: true });
       slots.push({ id: 'afternoon', label: `${dayPrefix} - Tarde (14h às 18h)`, available: true, isNextDay: true });
+    } else if (nextDay === 6) {
+      slots.push({ id: 'saturday', label: `${dayPrefix} - Horário comercial (10h às 14h)`, available: true, isNextDay: true });
     } else if (nextDay === 0) {
-      slots.push({ id: 'saturday', label: `${dayPrefix} - Horário especial (10h às 14h)`, available: true, isNextDay: true });
+      slots.push({ id: 'morning', label: `${dayPrefix} - Manhã (9h às 13h)`, available: true, isNextDay: true });
+      slots.push({ id: 'afternoon', label: `${dayPrefix} - Tarde (14h às 18h)`, available: true, isNextDay: true });
     } else {
       slots.push({ id: 'morning', label: `${dayPrefix} - Manhã (9h às 13h)`, available: true, isNextDay: true });
       slots.push({ id: 'afternoon', label: `${dayPrefix} - Tarde (14h às 18h)`, available: true, isNextDay: true });
