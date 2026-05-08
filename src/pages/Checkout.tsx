@@ -115,12 +115,14 @@ const getAvailableTimeSlots = () => {
     if (afternoonAvail) hasTodaySlot = true;
     slots.push({ id: 'morning', label: 'Hoje - Manhã (9h às 13h)', available: false });
     slots.push({ id: 'afternoon', label: 'Hoje - Tarde (14h às 18h)', available: afternoonAvail });
-  } else if (day === 0) {
+  } else if (isSundayMay10) {
+    // Domingo 10/05/2026: 10h às 14h
     const sundayEnd = 14 * 60;
     const available = currentMinutes + bufferMinutes < sundayEnd;
     if (available) hasTodaySlot = true;
     slots.push({ id: 'saturday', label: 'Hoje (Domingo) - Horário especial (10h às 14h)', available });
-  } else if (day === 6) {
+  } else if (isSaturdayMay9) {
+    // Sábado 09/05/2026: horários estendidos como dias úteis
     const morningEnd = 13 * 60;
     const afternoonEnd = 18 * 60;
     const morningAvail = currentMinutes + bufferMinutes < morningEnd;
@@ -128,6 +130,11 @@ const getAvailableTimeSlots = () => {
     if (morningAvail || afternoonAvail) hasTodaySlot = true;
     slots.push({ id: 'morning', label: 'Hoje (Sábado) - Manhã (9h às 13h)', available: morningAvail });
     slots.push({ id: 'afternoon', label: 'Hoje (Sábado) - Tarde (14h às 18h)', available: afternoonAvail });
+  } else if (day === 6) {
+    const saturdayEnd = 14 * 60;
+    const available = currentMinutes + bufferMinutes < saturdayEnd;
+    if (available) hasTodaySlot = true;
+    slots.push({ id: 'saturday', label: 'Hoje - Horário comercial (10h às 14h)', available });
   } else if (day >= 1 && day <= 5) {
     const morningEnd = 13 * 60;
     const afternoonEnd = 18 * 60;
