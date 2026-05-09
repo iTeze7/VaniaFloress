@@ -476,10 +476,13 @@ const Checkout = () => {
       }
       const timeSlot = deliveryData.type === 'delivery' ? deliveryData.deliveryTimeSlot : deliveryData.pickupTimeSlot;
       if (timeSlot) {
-        const slotLabel = timeSlot === 'morning' ? 'Manhã (9h às 13h)' :
-          timeSlot === 'afternoon' ? 'Tarde (14h às 18h)' :
-          timeSlot === 'saturday' ? 'Sábado (10h às 14h)' :
-          timeSlot === 'schedule' ? 'Agendamento para outro dia' : '';
+        const selectedSlot = availableTimeSlots.find(s => s.id === timeSlot);
+        const slotLabel = timeSlot === 'schedule'
+          ? 'Agendamento para outro dia'
+          : (selectedSlot?.label
+            || (timeSlot === 'morning' ? 'Manhã (9h às 13h)'
+              : timeSlot === 'afternoon' ? 'Tarde (14h às 18h)'
+              : timeSlot === 'saturday' ? 'Sábado (10h às 14h)' : ''));
         const prefix = deliveryData.type === 'delivery' ? 'Horário de entrega' : 'Horário de retirada';
         if (slotLabel) notesArr.push(`${prefix}: ${slotLabel}`);
       }
