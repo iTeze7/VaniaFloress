@@ -116,11 +116,11 @@ const getAvailableTimeSlots = () => {
     slots.push({ id: 'morning', label: 'Hoje - Manhã (9h às 13h)', available: false });
     slots.push({ id: 'afternoon', label: 'Hoje - Tarde (14h às 18h)', available: afternoonAvail });
   } else if (isSundayMay10) {
-    // Domingo 10/05/2026: 10h às 14h
+    // Domingo 10/05/2026: 8h às 14h
     const sundayEnd = 14 * 60;
     const available = currentMinutes + bufferMinutes < sundayEnd;
     if (available) hasTodaySlot = true;
-    slots.push({ id: 'saturday', label: 'Hoje (Domingo) - Horário especial (10h às 14h)', available });
+    slots.push({ id: 'saturday', label: 'Hoje (Domingo) - Horário especial (8h às 14h)', available });
   } else if (isSaturdayMay9) {
     // Sábado 09/05/2026: horários estendidos como dias úteis
     const morningEnd = 13 * 60;
@@ -165,7 +165,9 @@ const getAvailableTimeSlots = () => {
       : `${dayNames[nextDay]} (${String(nextDate.getDate()).padStart(2, '0')}/${String(nextDate.getMonth() + 1).padStart(2, '0')})`;
 
     slots.length = 0;
-    if (isNextSpecialSunday || isNextSundayMay10) {
+    if (isNextSundayMay10) {
+      slots.push({ id: 'saturday', label: `${dayPrefix} - Horário especial (8h às 14h)`, available: true, isNextDay: true });
+    } else if (isNextSpecialSunday) {
       slots.push({ id: 'saturday', label: `${dayPrefix} - Horário especial (10h às 14h)`, available: true, isNextDay: true });
     } else if (isNextSaturdayMay9) {
       slots.push({ id: 'morning', label: `${dayPrefix} - Manhã (9h às 13h)`, available: true, isNextDay: true });
