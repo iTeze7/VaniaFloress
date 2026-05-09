@@ -1,0 +1,1 @@
+UPDATE public.orders SET notes = REPLACE(notes, 'Sábado (10h às 14h)', 'Domingo (8h às 14h)') WHERE id = '5a31474c-f1d6-4291-a9f1-4023bb7b2dd3';
