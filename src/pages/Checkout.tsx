@@ -180,6 +180,8 @@ const getAvailableTimeSlots = () => {
     } else if (nextDay === 0) {
       slots.push({ id: 'morning', label: `${dayPrefix} - Manhã (9h às 13h)`, available: true, isNextDay: true });
       slots.push({ id: 'afternoon', label: `${dayPrefix} - Tarde (14h às 18h)`, available: true, isNextDay: true });
+    } else if (nextDay === 1) {
+      slots.push({ id: 'afternoon', label: `${dayPrefix} - Tarde (14h às 18h)`, available: true, isNextDay: true });
     } else {
       slots.push({ id: 'morning', label: `${dayPrefix} - Manhã (9h às 13h)`, available: true, isNextDay: true });
       slots.push({ id: 'afternoon', label: `${dayPrefix} - Tarde (14h às 18h)`, available: true, isNextDay: true });
