@@ -138,10 +138,13 @@ const getAvailableTimeSlots = () => {
   } else if (day >= 1 && day <= 5) {
     const morningEnd = 13 * 60;
     const afternoonEnd = 18 * 60;
-    const morningAvail = currentMinutes + bufferMinutes < morningEnd;
+    const isMonday = day === 1;
+    const morningAvail = !isMonday && currentMinutes + bufferMinutes < morningEnd;
     const afternoonAvail = currentMinutes + bufferMinutes < afternoonEnd;
     if (morningAvail || afternoonAvail) hasTodaySlot = true;
-    slots.push({ id: 'morning', label: 'Hoje - Manhã (9h às 13h)', available: morningAvail });
+    if (!isMonday) {
+      slots.push({ id: 'morning', label: 'Hoje - Manhã (9h às 13h)', available: morningAvail });
+    }
     slots.push({ id: 'afternoon', label: 'Hoje - Tarde (14h às 18h)', available: afternoonAvail });
   }
 
