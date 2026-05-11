@@ -114,7 +114,7 @@ const getAvailableTimeSlots = (overrides: Map<string, ScheduleOverride> = new Ma
   // Datas bloqueadas para entrega
   const BLOCKED_DELIVERY_DATES = ['2026-04-21'];
 
-  // Encontra próximo dia útil disponível (pula datas bloqueadas e dias com override 100% bloqueado)
+  // Encontra próximo dia disponível (pula bloqueios, domingos sem override e overrides 100% bloqueados)
   const getNextAvailableDay = (fromDate: Date): Date => {
     const next = new Date(fromDate);
     next.setDate(next.getDate() + 1);
@@ -127,6 +127,11 @@ const getAvailableTimeSlots = (overrides: Map<string, ScheduleOverride> = new Ma
       }
       const ov = overrides.get(k);
       if (ov && !ov.morning_enabled && !ov.afternoon_enabled && !ov.special_enabled) {
+        next.setDate(next.getDate() + 1);
+        continue;
+      }
+      // Domingo sem override = fechado
+      if (next.getDay() === 0 && !ov) {
         next.setDate(next.getDate() + 1);
         continue;
       }
@@ -176,11 +181,14 @@ const getAvailableTimeSlots = (overrides: Map<string, ScheduleOverride> = new Ma
     if (morningAvail || afternoonAvail) hasTodaySlot = true;
     slots.push({ id: 'morning', label: 'Hoje (Sábado) - Manhã (9h às 13h)', available: morningAvail });
     slots.push({ id: 'afternoon', label: 'Hoje (Sábado) - Tarde (14h às 18h)', available: afternoonAvail });
+  } else if (day === 0) {
+    // Domingo: fechado por padrão (admin pode liberar via override)
   } else if (day === 6) {
+    // Sábado padrão: apenas horário especial 9h às 14h
     const saturdayEnd = 14 * 60;
     const available = currentMinutes + bufferMinutes < saturdayEnd;
     if (available) hasTodaySlot = true;
-    slots.push({ id: 'saturday', label: 'Hoje - Horário comercial (10h às 14h)', available });
+    slots.push({ id: 'saturday', label: 'Hoje (Sábado) - Horário especial (9h às 14h)', available });
   } else if (day >= 1 && day <= 5) {
     const morningEnd = 13 * 60;
     const afternoonEnd = 18 * 60;
@@ -224,10 +232,7 @@ const getAvailableTimeSlots = (overrides: Map<string, ScheduleOverride> = new Ma
       slots.push({ id: 'morning', label: `${dayPrefix} - Manhã (9h às 13h)`, available: true, isNextDay: true });
       slots.push({ id: 'afternoon', label: `${dayPrefix} - Tarde (14h às 18h)`, available: true, isNextDay: true });
     } else if (nextDay === 6) {
-      slots.push({ id: 'saturday', label: `${dayPrefix} - Horário comercial (10h às 14h)`, available: true, isNextDay: true });
-    } else if (nextDay === 0) {
-      slots.push({ id: 'morning', label: `${dayPrefix} - Manhã (9h às 13h)`, available: true, isNextDay: true });
-      slots.push({ id: 'afternoon', label: `${dayPrefix} - Tarde (14h às 18h)`, available: true, isNextDay: true });
+      slots.push({ id: 'saturday', label: `${dayPrefix} - Horário especial (9h às 14h)`, available: true, isNextDay: true });
     } else if (nextDay === 1) {
       slots.push({ id: 'afternoon', label: `${dayPrefix} - Tarde (14h às 18h)`, available: true, isNextDay: true });
     } else {
