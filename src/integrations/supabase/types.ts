@@ -76,6 +76,39 @@ export type Database = {
         }
         Relationships: []
       }
+      delivery_schedule_overrides: {
+        Row: {
+          afternoon_enabled: boolean
+          created_at: string
+          date: string
+          id: string
+          morning_enabled: boolean
+          note: string | null
+          special_enabled: boolean
+          updated_at: string
+        }
+        Insert: {
+          afternoon_enabled?: boolean
+          created_at?: string
+          date: string
+          id?: string
+          morning_enabled?: boolean
+          note?: string | null
+          special_enabled?: boolean
+          updated_at?: string
+        }
+        Update: {
+          afternoon_enabled?: boolean
+          created_at?: string
+          date?: string
+          id?: string
+          morning_enabled?: boolean
+          note?: string | null
+          special_enabled?: boolean
+          updated_at?: string
+        }
+        Relationships: []
+      }
       order_items: {
         Row: {
           created_at: string
