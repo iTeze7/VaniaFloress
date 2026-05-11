@@ -72,8 +72,8 @@ const AdminSchedule = () => {
     } else {
       // Defaults baseados no dia da semana
       const day = selectedDate.getDay();
-      // Padrão da loja: domingo fechado, sábado só especial, seg-sex manhã+tarde (segunda só tarde)
-      setMorning(day >= 2 && day <= 5);
+      // Padrão da loja: domingo fechado, sábado só especial, seg-sex manhã+tarde
+      setMorning(day >= 1 && day <= 5);
       setAfternoon(day >= 1 && day <= 5);
       setSpecial(day === 6);
       setNote(getHolidayName(selectedDate) || '');
