@@ -8,7 +8,8 @@ import {
   X, 
   LogOut,
   Home,
-  Boxes
+  Boxes,
+  CalendarDays
 } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
 import AdminGuard from '@/components/AdminGuard';
@@ -29,6 +30,7 @@ const AdminLayout = () => {
     { to: '/admin/produtos', icon: Package, label: 'Produtos' },
     { to: '/admin/vendas', icon: ShoppingCart, label: 'Vendas' },
     { to: '/admin/estoque', icon: Boxes, label: 'Estoque' },
+    { to: '/admin/horarios', icon: CalendarDays, label: 'Horários' },
   ];
 
   return (
