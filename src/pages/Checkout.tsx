@@ -759,37 +759,7 @@ const Checkout = () => {
   const hasMpReturn = params.get('status') || params.get('mp_status') || params.get('order_id');
   if (items.length === 0 && paymentStep !== 'success' && !hasMpReturn) return null;
 
-  // Login required screen
-  if (!authLoading && !isAuthenticated) {
-    return (
-      <div className="min-h-screen bg-background flex flex-col">
-        <Header />
-        <main className="flex-1 container mx-auto px-4 py-8 flex items-center justify-center">
-          <div className="text-center max-w-md">
-            <div className="w-20 h-20 bg-primary/10 rounded-full flex items-center justify-center mx-auto mb-6">
-              <User className="text-primary" size={40} />
-            </div>
-            <h1 className="font-serif text-3xl font-bold mb-4">Faça login para continuar</h1>
-            <p className="text-muted-foreground mb-6">
-              Para finalizar sua compra, é necessário estar logado na sua conta.
-            </p>
-            <div className="flex flex-col gap-3">
-              <Button onClick={() => setIsAuthModalOpen(true)} className="gap-2">
-                <User size={18} />
-                Entrar / Cadastrar
-              </Button>
-              <Button variant="outline" onClick={() => navigate('/')} className="gap-2">
-                <ArrowLeft size={18} />
-                Voltar para a loja
-              </Button>
-            </div>
-          </div>
-        </main>
-        <Footer />
-        <AuthModal isOpen={isAuthModalOpen} onClose={() => setIsAuthModalOpen(false)} />
-      </div>
-    );
-  }
+  // Cadastro é opcional — qualquer pessoa pode finalizar a compra como visitante.
 
   // Blocked dates check (temporary blocks for specific dates)
   const BLOCKED_DATES: string[] = []; // Nenhuma data bloqueada no momento
