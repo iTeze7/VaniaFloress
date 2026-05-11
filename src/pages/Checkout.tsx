@@ -288,7 +288,24 @@ const Checkout = () => {
   const [paymentStep, setPaymentStep] = useState<'select' | 'pix_waiting' | 'success'>('select');
   const [pixCopied, setPixCopied] = useState(false);
 
-  const availableTimeSlots = useMemo(() => getAvailableTimeSlots(), []);
+  const [scheduleOverrides, setScheduleOverrides] = useState<Map<string, ScheduleOverride>>(new Map());
+
+  useEffect(() => {
+    const today = formatDate(new Date());
+    supabase
+      .from('delivery_schedule_overrides')
+      .select('date, morning_enabled, afternoon_enabled, special_enabled')
+      .gte('date', today)
+      .then(({ data }) => {
+        if (data) {
+          const m = new Map<string, ScheduleOverride>();
+          data.forEach((o: any) => m.set(o.date, o));
+          setScheduleOverrides(m);
+        }
+      });
+  }, []);
+
+  const availableTimeSlots = useMemo(() => getAvailableTimeSlots(scheduleOverrides), [scheduleOverrides]);
 
   // Handle Mercado Pago return
   useEffect(() => {
