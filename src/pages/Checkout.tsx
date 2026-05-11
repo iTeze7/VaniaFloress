@@ -45,7 +45,57 @@ type PaymentMethod = 'card' | 'pix';
 
 const MERCADO_PAGO_PUBLIC_KEY = 'APP_USR-d8538a12-bc2e-40ab-8aa1-86f316ba1b4e';
 
-const getAvailableTimeSlots = () => {
+interface ScheduleOverride {
+  date: string;
+  morning_enabled: boolean;
+  afternoon_enabled: boolean;
+  special_enabled: boolean;
+}
+
+const formatDate = (d: Date) =>
+  `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+
+// Constrói slots a partir de uma regra personalizada do admin.
+// Slots: morning (9-13), afternoon (14-18), special (id 'saturday', 9-14)
+const buildSlotsFromOverride = (
+  override: ScheduleOverride,
+  isToday: boolean,
+  currentMinutes: number,
+  bufferMinutes: number,
+  prefix: string
+): { id: 'morning' | 'afternoon' | 'saturday'; label: string; available: boolean; isNextDay?: boolean }[] => {
+  const result: { id: 'morning' | 'afternoon' | 'saturday'; label: string; available: boolean; isNextDay?: boolean }[] = [];
+  const checkAvail = (endMin: number) =>
+    !isToday || currentMinutes + bufferMinutes < endMin;
+
+  if (override.morning_enabled) {
+    result.push({
+      id: 'morning',
+      label: `${prefix} - Manhã (9h às 13h)`,
+      available: checkAvail(13 * 60),
+      isNextDay: !isToday,
+    });
+  }
+  if (override.afternoon_enabled) {
+    result.push({
+      id: 'afternoon',
+      label: `${prefix} - Tarde (14h às 18h)`,
+      available: checkAvail(18 * 60),
+      isNextDay: !isToday,
+    });
+  }
+  if (override.special_enabled) {
+    result.push({
+      id: 'saturday',
+      label: `${prefix} - Horário especial (9h às 14h)`,
+      available: checkAvail(14 * 60),
+      isNextDay: !isToday,
+    });
+  }
+  return result;
+};
+
+const getAvailableTimeSlots = (overrides: Map<string, ScheduleOverride> = new Map()) => {
   const now = new Date();
   const day = now.getDay();
   const hours = now.getHours();
@@ -54,75 +104,71 @@ const getAvailableTimeSlots = () => {
   const bufferMinutes = 90;
 
   // Horários especiais para o fim de semana 07-08/03/2026
-  const dateStr = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+  const dateStr = formatDate(now);
   const isSpecialSaturday = dateStr === '2026-03-07';
   const isSpecialSunday = dateStr === '2026-03-08' || dateStr === '2026-04-05';
   const isSundayMarch9 = dateStr === '2026-03-09';
-  // Sábado 09/05/2026: horários iguais aos dias úteis (manhã + tarde)
   const isSaturdayMay9 = dateStr === '2026-05-09';
-  // Domingo 10/05/2026: entrega especial 10h às 14h
   const isSundayMay10 = dateStr === '2026-05-10';
 
-  // Datas bloqueadas para entrega (não permitir agendamento nestas datas)
+  // Datas bloqueadas para entrega
   const BLOCKED_DELIVERY_DATES = ['2026-04-21'];
 
-  // Helper para formatar data como YYYY-MM-DD
-  const formatDate = (d: Date) =>
-    `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-
-  // Encontra próximo dia útil disponível (pula datas bloqueadas)
+  // Encontra próximo dia útil disponível (pula datas bloqueadas e dias com override 100% bloqueado)
   const getNextAvailableDay = (fromDate: Date): Date => {
     const next = new Date(fromDate);
     next.setDate(next.getDate() + 1);
-    while (BLOCKED_DELIVERY_DATES.includes(formatDate(next))) {
-      next.setDate(next.getDate() + 1);
+    let safety = 0;
+    while (safety++ < 30) {
+      const k = formatDate(next);
+      if (BLOCKED_DELIVERY_DATES.includes(k)) {
+        next.setDate(next.getDate() + 1);
+        continue;
+      }
+      const ov = overrides.get(k);
+      if (ov && !ov.morning_enabled && !ov.afternoon_enabled && !ov.special_enabled) {
+        next.setDate(next.getDate() + 1);
+        continue;
+      }
+      break;
     }
     return next;
   };
 
-  // Check if tomorrow is special Sunday (when today is special Saturday)
-  const tomorrow = new Date(now);
-  tomorrow.setDate(tomorrow.getDate() + 1);
-  const tomorrowStr = `${tomorrow.getFullYear()}-${String(tomorrow.getMonth() + 1).padStart(2, '0')}-${String(tomorrow.getDate()).padStart(2, '0')}`;
-  const isTomorrowSpecialSunday = tomorrowStr === '2026-03-08';
-  const isTomorrowBlocked = BLOCKED_DELIVERY_DATES.includes(tomorrowStr);
-
   const slots: { id: 'morning' | 'afternoon' | 'saturday'; label: string; available: boolean; isNextDay?: boolean }[] = [];
 
   let hasTodaySlot = false;
-
-  // Se HOJE está bloqueado, não oferece nenhum horário de hoje
   const isTodayBlocked = BLOCKED_DELIVERY_DATES.includes(dateStr);
+  const todayOverride = overrides.get(dateStr);
 
   if (isTodayBlocked) {
     // pula direto para próximo dia disponível
+  } else if (todayOverride) {
+    // Regra personalizada do admin tem prioridade total
+    const built = buildSlotsFromOverride(todayOverride, true, currentMinutes, bufferMinutes, 'Hoje');
+    built.forEach(s => { if (s.available) hasTodaySlot = true; slots.push(s); });
   } else if (isSpecialSaturday) {
-    // Sábado especial: 10h às 16h
     const saturdayEnd = 16 * 60;
     const available = currentMinutes + bufferMinutes < saturdayEnd;
     if (available) hasTodaySlot = true;
     slots.push({ id: 'saturday', label: 'Hoje (Sábado) - Horário especial (10h às 16h)', available });
   } else if (isSpecialSunday) {
-    // Domingo especial: 9h às 13h
     const sundayEnd = 13 * 60;
     const available = currentMinutes + bufferMinutes < sundayEnd;
     if (available) hasTodaySlot = true;
     slots.push({ id: 'saturday', label: 'Hoje (Domingo) - Horário especial (9h às 13h)', available });
   } else if (isSundayMarch9) {
-    // Domingo 09/03: apenas tarde disponível (manhã bloqueada)
     const afternoonEnd = 18 * 60;
     const afternoonAvail = currentMinutes + bufferMinutes < afternoonEnd;
     if (afternoonAvail) hasTodaySlot = true;
     slots.push({ id: 'morning', label: 'Hoje - Manhã (9h às 13h)', available: false });
     slots.push({ id: 'afternoon', label: 'Hoje - Tarde (14h às 18h)', available: afternoonAvail });
   } else if (isSundayMay10) {
-    // Domingo 10/05/2026: 8h às 14h
     const sundayEnd = 14 * 60;
     const available = currentMinutes + bufferMinutes < sundayEnd;
     if (available) hasTodaySlot = true;
     slots.push({ id: 'saturday', label: 'Hoje (Domingo) - Horário especial (8h às 14h)', available });
   } else if (isSaturdayMay9) {
-    // Sábado 09/05/2026: horários estendidos como dias úteis
     const morningEnd = 13 * 60;
     const afternoonEnd = 18 * 60;
     const morningAvail = currentMinutes + bufferMinutes < morningEnd;
@@ -149,7 +195,6 @@ const getAvailableTimeSlots = () => {
   }
 
   if (!hasTodaySlot) {
-    // Encontra próximo dia disponível (pula datas bloqueadas)
     const nextDate = getNextAvailableDay(now);
     const nextDay = nextDate.getDay();
     const nextDateStr = formatDate(nextDate);
@@ -158,17 +203,20 @@ const getAvailableTimeSlots = () => {
     const isNextSundayMay10 = nextDateStr === '2026-05-10';
     const dayNames = ['Domingo', 'Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado'];
 
-    // Verifica se é "amanhã" (próximo dia calendário) ou um dia além
     const tomorrowDate = new Date(now);
     tomorrowDate.setDate(tomorrowDate.getDate() + 1);
     const isNextActuallyTomorrow = formatDate(tomorrowDate) === nextDateStr;
-    const dayLabel = isNextActuallyTomorrow ? 'Amanhã' : dayNames[nextDay];
     const dayPrefix = isNextActuallyTomorrow
       ? `Amanhã (${dayNames[nextDay]})`
       : `${dayNames[nextDay]} (${String(nextDate.getDate()).padStart(2, '0')}/${String(nextDate.getMonth() + 1).padStart(2, '0')})`;
 
     slots.length = 0;
-    if (isNextSundayMay10) {
+
+    const nextOverride = overrides.get(nextDateStr);
+    if (nextOverride) {
+      // Regra personalizada do admin
+      slots.push(...buildSlotsFromOverride(nextOverride, false, 0, 0, dayPrefix));
+    } else if (isNextSundayMay10) {
       slots.push({ id: 'saturday', label: `${dayPrefix} - Horário especial (8h às 14h)`, available: true, isNextDay: true });
     } else if (isNextSpecialSunday) {
       slots.push({ id: 'saturday', label: `${dayPrefix} - Horário especial (10h às 14h)`, available: true, isNextDay: true });
@@ -240,7 +288,24 @@ const Checkout = () => {
   const [paymentStep, setPaymentStep] = useState<'select' | 'pix_waiting' | 'success'>('select');
   const [pixCopied, setPixCopied] = useState(false);
 
-  const availableTimeSlots = useMemo(() => getAvailableTimeSlots(), []);
+  const [scheduleOverrides, setScheduleOverrides] = useState<Map<string, ScheduleOverride>>(new Map());
+
+  useEffect(() => {
+    const today = formatDate(new Date());
+    supabase
+      .from('delivery_schedule_overrides')
+      .select('date, morning_enabled, afternoon_enabled, special_enabled')
+      .gte('date', today)
+      .then(({ data }) => {
+        if (data) {
+          const m = new Map<string, ScheduleOverride>();
+          data.forEach((o: any) => m.set(o.date, o));
+          setScheduleOverrides(m);
+        }
+      });
+  }, []);
+
+  const availableTimeSlots = useMemo(() => getAvailableTimeSlots(scheduleOverrides), [scheduleOverrides]);
 
   // Handle Mercado Pago return
   useEffect(() => {
