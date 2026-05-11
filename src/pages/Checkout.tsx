@@ -305,6 +305,17 @@ const Checkout = () => {
       });
   }, []);
 
+  // Prefill customer data when user is logged in (optional convenience)
+  useEffect(() => {
+    if (profile) {
+      setCustomerData((prev) => ({
+        name: prev.name || profile.name || '',
+        email: prev.email || profile.email || '',
+        phone: prev.phone,
+      }));
+    }
+  }, [profile]);
+
   const availableTimeSlots = useMemo(() => getAvailableTimeSlots(scheduleOverrides), [scheduleOverrides]);
 
   // Handle Mercado Pago return
