@@ -72,9 +72,10 @@ const AdminSchedule = () => {
     } else {
       // Defaults baseados no dia da semana
       const day = selectedDate.getDay();
-      setMorning(day !== 0 && day !== 1); // não domingo, não segunda manhã
-      setAfternoon(day !== 0); // não domingo
-      setSpecial(day === 0 || day === 6); // sábado/domingo sugere especial
+      // Padrão da loja: domingo fechado, sábado só especial, seg-sex manhã+tarde (segunda só tarde)
+      setMorning(day >= 2 && day <= 5);
+      setAfternoon(day >= 1 && day <= 5);
+      setSpecial(day === 6);
       setNote(getHolidayName(selectedDate) || '');
     }
   }, [selectedDate, overrideMap]);
