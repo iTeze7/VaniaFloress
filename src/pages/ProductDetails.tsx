@@ -8,6 +8,7 @@ import { useCartContext } from '@/contexts/CartContext';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
 import Cart from '@/components/Cart';
+import SEO from '@/components/SEO';
 import { toast } from 'sonner';
 
 const ProductDetails = () => {
@@ -163,6 +164,29 @@ const ProductDetails = () => {
 
   return (
     <div className="min-h-screen flex flex-col">
+      <SEO
+        title={`${product.name} | Vânia Flores`}
+        description={(product.description || product.name).slice(0, 155)}
+        path={`/produto/${product.id}`}
+        ogType="product"
+        image={currentImage}
+        jsonLd={{
+          '@context': 'https://schema.org',
+          '@type': 'Product',
+          name: product.name,
+          description: product.description,
+          image: currentImage,
+          offers: {
+            '@type': 'Offer',
+            price: product.price,
+            priceCurrency: 'BRL',
+            availability: stock !== undefined && stock <= 0
+              ? 'https://schema.org/OutOfStock'
+              : 'https://schema.org/InStock',
+            url: `https://yuvwyuvuwevifwe.lovable.app/produto/${product.id}`,
+          },
+        }}
+      />
       <Header />
       <main className="flex-1 pt-24 pb-12">
         <div className="container mx-auto px-4">

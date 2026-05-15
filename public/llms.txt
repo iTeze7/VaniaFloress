@@ -1,0 +1,16 @@
+# Vânia Flores
+
+> Floricultura e Presentes em Guarulhos/SP. Buquês artesanais, cestas de presentes, arranjos florais, pelúcias e chocolates com entrega no mesmo dia.
+
+Vânia Flores é uma floricultura familiar localizada em Guarulhos (SP) que produz buquês, cestas e arranjos com flores frescas. Aceita PIX e cartão, faz entregas na região com prazo de 1h após confirmação e oferece retirada na loja.
+
+## Pages
+
+- [Home](/): Catálogo de buquês, cestas, arranjos e categorias de produtos.
+- [Turbine seu Pedido](/turbine-seu-pedido): Pelúcias e chocolates para complementar presentes.
+- [Checkout](/checkout): Finalização de pedido com cálculo de frete e agendamento de entrega.
+
+## Optional
+
+- Contato WhatsApp: (11) 97477-8870
+- Endereço: Rua Benedito Valadares Ribeiro, 413 - Vila Nova Cumbica - Guarulhos/SP

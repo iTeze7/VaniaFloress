@@ -114,6 +114,7 @@ const Header = () => {
                 <input
                   type="text"
                   placeholder="Buscar produtos..."
+                  aria-label="Buscar produtos"
                   value={searchQuery}
                   onChange={(e) => handleSearchChange(e.target.value)}
                   className="w-full pl-10 pr-4 py-2.5 rounded-full border border-input bg-background/80 focus:outline-none focus:ring-2 focus:ring-primary/50 transition-all text-sm"
@@ -269,6 +270,7 @@ const Header = () => {
                   <input
                     type="text"
                     placeholder="Buscar produtos..."
+                    aria-label="Buscar produtos"
                     value={searchQuery}
                     onChange={(e) => handleSearchChange(e.target.value)}
                     className="w-full pl-10 pr-4 py-3 rounded-xl border border-input bg-background focus:outline-none focus:ring-2 focus:ring-primary/50"

@@ -5,7 +5,7 @@ import {
   AccordionTrigger,
 } from '@/components/ui/accordion';
 
-const faqs = [
+export const faqs = [
   {
     question: 'Qual o prazo de entrega?',
     answer: 'Para entregas pedimos até 1h para confecção do buquê. Entregamos no mesmo dia na região do bairro.'

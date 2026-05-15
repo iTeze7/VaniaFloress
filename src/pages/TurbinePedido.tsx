@@ -4,6 +4,7 @@ import Header from '@/components/Header';
 import Footer from '@/components/Footer';
 import Cart from '@/components/Cart';
 import WhatsAppFloat from '@/components/WhatsAppFloat';
+import SEO from '@/components/SEO';
 import { extraProducts, ExtraProduct, ExtraVariant } from '@/data/extras';
 import { useCartContext } from '@/contexts/CartContext';
 import { supabase } from '@/integrations/supabase/client';
@@ -127,6 +128,11 @@ const TurbinePedido = () => {
 
   return (
     <div className="min-h-screen flex flex-col">
+      <SEO
+        title="Turbine seu Pedido — Pelúcias e Chocolates | Vânia Flores"
+        description="Complete seu presente com pelúcias fofas e chocolates especiais. Adicione ao seu buquê ou cesta e turbine seu pedido na Vânia Flores."
+        path="/turbine-seu-pedido"
+      />
       <Header />
       <main className="flex-1 pt-24">
         <div className="container mx-auto px-4 py-8">
@@ -199,9 +205,9 @@ const TurbinePedido = () => {
 
                   {/* Product Info */}
                   <div className="p-5">
-                    <h3 className="font-serif text-xl font-semibold mb-2 text-foreground group-hover:text-primary transition-colors">
+                    <h2 className="font-serif text-xl font-semibold mb-2 text-foreground group-hover:text-primary transition-colors">
                       {product.name}
-                    </h3>
+                    </h2>
                     
                     <p className="text-sm text-muted-foreground mb-3 line-clamp-2">
                       {product.description}
