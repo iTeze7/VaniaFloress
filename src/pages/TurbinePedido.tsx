@@ -199,9 +199,9 @@ const TurbinePedido = () => {
 
                   {/* Product Info */}
                   <div className="p-5">
-                    <h3 className="font-serif text-xl font-semibold mb-2 text-foreground group-hover:text-primary transition-colors">
+                    <h2 className="font-serif text-xl font-semibold mb-2 text-foreground group-hover:text-primary transition-colors">
                       {product.name}
-                    </h3>
+                    </h2>
                     
                     <p className="text-sm text-muted-foreground mb-3 line-clamp-2">
                       {product.description}

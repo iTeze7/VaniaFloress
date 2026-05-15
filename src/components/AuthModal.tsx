@@ -106,6 +106,7 @@ const AuthModal = ({ isOpen, onClose }: AuthModalProps) => {
               <input
                 type="text"
                 placeholder="Seu nome"
+                aria-label="Nome completo"
                 value={name}
                 onChange={(e) => setName(e.target.value)}
                 className="w-full pl-10 pr-4 py-3 rounded-xl border border-input bg-background focus:outline-none focus:ring-2 focus:ring-primary/50 transition-all"
@@ -119,6 +120,7 @@ const AuthModal = ({ isOpen, onClose }: AuthModalProps) => {
             <input
               type="email"
               placeholder="E-mail"
+              aria-label="E-mail"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               className="w-full pl-10 pr-4 py-3 rounded-xl border border-input bg-background focus:outline-none focus:ring-2 focus:ring-primary/50 transition-all"
@@ -131,6 +133,7 @@ const AuthModal = ({ isOpen, onClose }: AuthModalProps) => {
             <input
               type={showPassword ? 'text' : 'password'}
               placeholder="Senha"
+              aria-label="Senha"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               className="w-full pl-10 pr-12 py-3 rounded-xl border border-input bg-background focus:outline-none focus:ring-2 focus:ring-primary/50 transition-all"
@@ -140,6 +143,7 @@ const AuthModal = ({ isOpen, onClose }: AuthModalProps) => {
             <button
               type="button"
               onClick={() => setShowPassword(!showPassword)}
+              aria-label={showPassword ? 'Ocultar senha' : 'Mostrar senha'}
               className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground transition-colors"
             >
               {showPassword ? <EyeOff size={20} /> : <Eye size={20} />}

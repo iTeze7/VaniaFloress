@@ -22,6 +22,7 @@ const Hero = () => {
       </div>
 
       <div className="container mx-auto px-4 text-center relative z-10">
+        <h1 className="sr-only">Vânia Flores — Buquês, Cestas e Arranjos Florais em Guarulhos/SP</h1>
         <div className="flex flex-col sm:flex-row gap-4 justify-center items-center fade-in">
           <button 
             onClick={scrollToProducts}
