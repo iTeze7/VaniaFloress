@@ -128,6 +128,11 @@ const TurbinePedido = () => {
 
   return (
     <div className="min-h-screen flex flex-col">
+      <SEO
+        title="Turbine seu Pedido — Pelúcias e Chocolates | Vânia Flores"
+        description="Complete seu presente com pelúcias fofas e chocolates especiais. Adicione ao seu buquê ou cesta e turbine seu pedido na Vânia Flores."
+        path="/turbine-seu-pedido"
+      />
       <Header />
       <main className="flex-1 pt-24">
         <div className="container mx-auto px-4 py-8">

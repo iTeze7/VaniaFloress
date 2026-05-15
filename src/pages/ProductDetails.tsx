@@ -8,6 +8,7 @@ import { useCartContext } from '@/contexts/CartContext';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
 import Cart from '@/components/Cart';
+import SEO from '@/components/SEO';
 import { toast } from 'sonner';
 
 const ProductDetails = () => {
