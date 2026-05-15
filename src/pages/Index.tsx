@@ -4,9 +4,10 @@ import Header from '@/components/Header';
 import Hero from '@/components/Hero';
 import ProductGrid from '@/components/ProductGrid';
 import WhyChooseUs from '@/components/WhyChooseUs';
-import FAQ from '@/components/FAQ';
+import FAQ, { faqs } from '@/components/FAQ';
 import Cart from '@/components/Cart';
 import Footer from '@/components/Footer';
+import SEO from '@/components/SEO';
 
 const Index = () => {
   const navigate = useNavigate();
@@ -22,8 +23,24 @@ const Index = () => {
     }
   }, [location.search, navigate]);
 
+  const faqJsonLd = {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: faqs.map(f => ({
+      '@type': 'Question',
+      name: f.question,
+      acceptedAnswer: { '@type': 'Answer', text: f.answer },
+    })),
+  };
+
   return (
     <div className="min-h-screen flex flex-col">
+      <SEO
+        title="Vânia Flores | Floricultura & Presentes em Guarulhos/SP"
+        description="Floricultura em Guarulhos/SP: buquês artesanais, cestas de presentes e arranjos florais com flores frescas. Entrega no mesmo dia, PIX e cartão."
+        path="/"
+        jsonLd={faqJsonLd}
+      />
       <Header />
       <main className="flex-1">
         <Hero />
