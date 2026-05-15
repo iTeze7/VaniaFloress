@@ -16,6 +16,15 @@ import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
+import SEO from '@/components/SEO';
+
+const CHECKOUT_SEO = (
+  <SEO
+    title="Checkout — Finalize seu Pedido | Vânia Flores"
+    description="Conclua seu pedido na Vânia Flores: cálculo de frete, agendamento de entrega e pagamento via PIX ou cartão."
+    path="/checkout"
+  />
+);
 
 const WHATSAPP_NUMBER = '5511974778870';
 const PIX_KEY = '34c4e487-ed41-4a2f-bd5c-f0b3c2cbf86e';
