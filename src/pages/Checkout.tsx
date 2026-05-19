@@ -296,6 +296,7 @@ const Checkout = () => {
   const [isProcessing, setIsProcessing] = useState(false);
   const [paymentStep, setPaymentStep] = useState<'select' | 'pix_waiting' | 'success'>('select');
   const [pixCopied, setPixCopied] = useState(false);
+  const [successWhatsAppUrl, setSuccessWhatsAppUrl] = useState<string | null>(null);
 
   const [scheduleOverrides, setScheduleOverrides] = useState<Map<string, ScheduleOverride>>(new Map());
 
