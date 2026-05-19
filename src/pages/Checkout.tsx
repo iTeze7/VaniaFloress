@@ -296,6 +296,7 @@ const Checkout = () => {
   const [isProcessing, setIsProcessing] = useState(false);
   const [paymentStep, setPaymentStep] = useState<'select' | 'pix_waiting' | 'success'>('select');
   const [pixCopied, setPixCopied] = useState(false);
+  const [successWhatsAppUrl, setSuccessWhatsAppUrl] = useState<string | null>(null);
 
   const [scheduleOverrides, setScheduleOverrides] = useState<Map<string, ScheduleOverride>>(new Map());
 
@@ -401,7 +402,12 @@ const Checkout = () => {
             }
             
             const whatsappUrl = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`;
-            window.open(whatsappUrl, '_blank');
+            setSuccessWhatsAppUrl(whatsappUrl);
+            // Try to open automatically (may be blocked) — success page also shows a button
+            const w = window.open(whatsappUrl, '_blank');
+            if (!w) {
+              toast.info('Clique no botão para enviar a confirmação no WhatsApp.');
+            }
           }
         } catch (err) {
           if (import.meta.env.DEV) console.error('Error fetching order for WhatsApp:', err);
@@ -830,12 +836,25 @@ const Checkout = () => {
             <p className="text-muted-foreground mb-6">
               Seu pedido foi recebido e está sendo preparado com muito carinho. 💐
             </p>
-            <p className="text-sm text-muted-foreground mb-8">
-              Acompanhe o status pelo WhatsApp ou aguarde atualizações por email.
+            <p className="text-sm text-muted-foreground mb-6">
+              Para garantir a confirmação, envie a mensagem da sua compra no WhatsApp da Vânia Flores.
             </p>
-            <Button onClick={() => navigate('/')} className="gap-2">
-              Voltar para a loja
-            </Button>
+            <div className="flex flex-col gap-3">
+              {successWhatsAppUrl && (
+                <Button
+                  asChild
+                  size="lg"
+                  className="gap-2 bg-[#25D366] hover:bg-[#20BA5C] text-white"
+                >
+                  <a href={successWhatsAppUrl} target="_blank" rel="noopener noreferrer">
+                    Enviar confirmação no WhatsApp
+                  </a>
+                </Button>
+              )}
+              <Button variant="outline" onClick={() => navigate('/')} className="gap-2">
+                Voltar para a loja
+              </Button>
+            </div>
           </div>
         </main>
         <Footer />

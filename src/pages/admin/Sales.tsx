@@ -47,6 +47,22 @@ const AdminSales = () => {
 
   useEffect(() => {
     fetchOrders();
+
+    // Realtime: new orders appear automatically without refresh
+    const channel = supabase
+      .channel('admin-sales-orders')
+      .on(
+        'postgres_changes',
+        { event: '*', schema: 'public', table: 'orders' },
+        () => {
+          fetchOrders();
+        }
+      )
+      .subscribe();
+
+    return () => {
+      supabase.removeChannel(channel);
+    };
   }, []);
 
   const fetchOrders = async () => {
