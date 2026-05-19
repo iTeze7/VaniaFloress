@@ -402,7 +402,12 @@ const Checkout = () => {
             }
             
             const whatsappUrl = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`;
-            window.open(whatsappUrl, '_blank');
+            setSuccessWhatsAppUrl(whatsappUrl);
+            // Try to open automatically (may be blocked) — success page also shows a button
+            const w = window.open(whatsappUrl, '_blank');
+            if (!w) {
+              toast.info('Clique no botão para enviar a confirmação no WhatsApp.');
+            }
           }
         } catch (err) {
           if (import.meta.env.DEV) console.error('Error fetching order for WhatsApp:', err);
