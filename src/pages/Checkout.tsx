@@ -836,12 +836,25 @@ const Checkout = () => {
             <p className="text-muted-foreground mb-6">
               Seu pedido foi recebido e está sendo preparado com muito carinho. 💐
             </p>
-            <p className="text-sm text-muted-foreground mb-8">
-              Acompanhe o status pelo WhatsApp ou aguarde atualizações por email.
+            <p className="text-sm text-muted-foreground mb-6">
+              Para garantir a confirmação, envie a mensagem da sua compra no WhatsApp da Vânia Flores.
             </p>
-            <Button onClick={() => navigate('/')} className="gap-2">
-              Voltar para a loja
-            </Button>
+            <div className="flex flex-col gap-3">
+              {successWhatsAppUrl && (
+                <Button
+                  asChild
+                  size="lg"
+                  className="gap-2 bg-[#25D366] hover:bg-[#20BA5C] text-white"
+                >
+                  <a href={successWhatsAppUrl} target="_blank" rel="noopener noreferrer">
+                    Enviar confirmação no WhatsApp
+                  </a>
+                </Button>
+              )}
+              <Button variant="outline" onClick={() => navigate('/')} className="gap-2">
+                Voltar para a loja
+              </Button>
+            </div>
           </div>
         </main>
         <Footer />
