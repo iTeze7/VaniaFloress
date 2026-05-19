@@ -16,7 +16,11 @@ const Hero = () => {
           src={heroBg}
           alt="Vânia Flores - Buquês e arranjos florais"
           className="w-full h-full object-cover object-center"
+          width={1920}
+          height={1080}
           loading="eager"
+          fetchPriority="high"
+          decoding="async"
         />
         <div className="absolute inset-0 bg-gradient-to-t from-background/60 via-transparent to-transparent" />
       </div>
