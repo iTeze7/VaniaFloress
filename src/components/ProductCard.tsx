@@ -93,17 +93,17 @@ const ProductCard = ({ product, index, stock, isPromotional, promotionalLabel }:
           {product.category === 'flores' && '🌸 Flores'}
           {product.category === 'cestas' && '🎁 Cestas'}
           {product.category === 'arranjos' && '🎀 Arranjos'}
-          {product.category === 'datas-comemorativas' && '🎉 Datas'}
+          {product.category === 'datas-comemorativas' && '💖 Dia dos Namorados'}
         </span>
 
-        {/* Commemorative Date Badge */}
+        {/* Valentine's Date Badge */}
         {isCommemorative && !isPromotional && (
           <div className="absolute top-3 right-3 z-10">
             <div className="relative">
-              <div className="bg-gradient-to-r from-purple-700 via-purple-500 to-violet-500 text-white text-xs font-black uppercase tracking-wider px-4 py-1.5 rounded-full shadow-xl animate-bounce">
-                🎉 Data Especial
+              <div className="bg-gradient-romantic text-white text-xs font-black uppercase tracking-wider px-4 py-1.5 rounded-full shadow-romantic flex items-center gap-1 animate-heart-beat">
+                <span>❤</span> Namorados
               </div>
-              <div className="absolute inset-0 bg-gradient-to-r from-purple-700 via-purple-500 to-violet-500 rounded-full blur-md opacity-50 animate-pulse" />
+              <div className="absolute inset-0 bg-gradient-romantic rounded-full blur-md opacity-50 animate-pulse" />
             </div>
           </div>
         )}
