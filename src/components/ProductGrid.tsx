@@ -128,7 +128,7 @@ const ProductGrid = () => {
     { id: 'flores', label: 'Buquês', emoji: '💐' },
     { id: 'cestas', label: 'Cestas', emoji: '🎁' },
     { id: 'arranjos', label: 'Arranjos', emoji: '🌸' },
-    { id: 'datas-comemorativas', label: 'Datas Comemorativas', emoji: '🎉' },
+    { id: 'datas-comemorativas', label: 'Dia dos Namorados', emoji: '💖' },
   ];
 
   // Listen for search events from Header
@@ -315,8 +315,8 @@ const ProductGrid = () => {
                 className={`flex items-center gap-2 px-5 py-2.5 rounded-full font-medium transition-all duration-300 ${
                   isSpecial
                     ? isActive
-                      ? 'bg-gradient-to-r from-purple-700 via-purple-500 to-violet-500 text-white shadow-xl shadow-purple-300/50 scale-105'
-                      : 'bg-gradient-to-r from-purple-700/20 via-purple-500/20 to-violet-500/20 text-purple-700 hover:from-purple-700/30 hover:via-purple-500/30 hover:to-violet-500/30 ring-1 ring-purple-300'
+                      ? 'bg-gradient-romantic text-white shadow-romantic scale-105'
+                      : 'bg-gradient-to-r from-rose-600/15 via-pink-500/15 to-red-500/15 text-romantic hover:from-rose-600/25 hover:via-pink-500/25 hover:to-red-500/25 ring-1 ring-romantic'
                     : isActive
                       ? 'bg-primary text-primary-foreground shadow-lg'
                       : 'bg-muted text-muted-foreground hover:bg-accent hover:text-accent-foreground'

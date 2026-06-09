@@ -84,7 +84,7 @@ const ProductDetails = () => {
     return (
       <div className="min-h-screen flex flex-col">
         <Header />
-        <main className="flex-1 flex items-center justify-center pt-20">
+        <main className="flex-1 flex items-center justify-center pt-28">
           <div className="animate-spin w-8 h-8 border-4 border-primary border-t-transparent rounded-full" />
         </main>
         <Footer />
@@ -96,7 +96,7 @@ const ProductDetails = () => {
     return (
       <div className="min-h-screen flex flex-col">
         <Header />
-        <main className="flex-1 flex items-center justify-center pt-20">
+        <main className="flex-1 flex items-center justify-center pt-28">
           <div className="text-center">
             <span className="text-6xl mb-4 block">🌷</span>
             <h1 className="text-2xl font-serif font-bold mb-4">Produto não encontrado</h1>
@@ -188,7 +188,7 @@ const ProductDetails = () => {
         }}
       />
       <Header />
-      <main className="flex-1 pt-24 pb-12">
+      <main className="flex-1 pt-32 pb-12">
         <div className="container mx-auto px-4">
           {/* Breadcrumb */}
           <button

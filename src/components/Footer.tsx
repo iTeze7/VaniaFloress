@@ -1,10 +1,17 @@
-import { Instagram, Phone, MapPin, Laptop } from 'lucide-react';
+import { Instagram, Phone, MapPin, Laptop, Heart } from 'lucide-react';
 import logoImage from '@/assets/logo.png';
+import FloatingHearts from './FloatingHearts';
 
 const Footer = () => {
   return (
-    <footer id="contato" className="bg-accent/30 pt-16 pb-8">
-      <div className="container mx-auto px-4">
+    <footer id="contato" className="relative bg-accent/30 pt-16 pb-8 overflow-hidden">
+      <FloatingHearts count={10} className="opacity-60" />
+      <div className="container mx-auto px-4 relative z-10">
+        <div className="flex items-center justify-center gap-2 mb-8 text-romantic">
+          <Heart size={18} className="fill-current animate-heart-beat" />
+          <span className="font-serif text-lg italic">Feito com amor para o seu amor</span>
+          <Heart size={18} className="fill-current animate-heart-beat" />
+        </div>
         <div className="grid grid-cols-1 md:grid-cols-3 gap-10 mb-12">
           {/* Brand */}
           <div>

@@ -347,7 +347,7 @@ const AdminProducts = () => {
       flores: '🌸 Flores',
       cestas: '🎁 Cestas',
       arranjos: '💐 Arranjos',
-      'datas-comemorativas': '🎉 Datas Comemorativas',
+      'datas-comemorativas': '💖 Dia dos Namorados',
       pelucias: '🧸 Pelúcias',
       chocolates: '🍫 Chocolates',
       extras: '✨ Extras',
@@ -534,7 +534,7 @@ const AdminProducts = () => {
                     <option value="flores">🌸 Flores</option>
                     <option value="cestas">🎁 Cestas</option>
                     <option value="arranjos">💐 Arranjos</option>
-                    <option value="datas-comemorativas">🎉 Datas Comemorativas</option>
+                    <option value="datas-comemorativas">💖 Dia dos Namorados</option>
                     <option value="pelucias">🧸 Pelúcias</option>
                     <option value="chocolates">🍫 Chocolates</option>
                   </select>
