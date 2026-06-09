@@ -95,16 +95,17 @@ const Header = () => {
 
   return (
     <>
-      {/* Valentine's Day top ribbon */}
-      <div className="fixed top-0 left-0 right-0 z-[60] romantic-ribbon text-xs sm:text-sm font-medium overflow-hidden">
-        <div className="container mx-auto px-4 py-1.5 flex items-center justify-center gap-2 text-center">
-          <Heart size={14} className="fill-current animate-heart-beat" />
-          <span>Especial Dia dos Namorados — surpreenda quem você ama 💖</span>
-          <Heart size={14} className="fill-current animate-heart-beat" />
+      <header className="fixed top-0 left-0 right-0 z-50 glass-effect border-b border-border">
+        {/* Valentine's Day top ribbon */}
+        <div className="romantic-ribbon text-xs sm:text-sm font-medium overflow-hidden">
+          <div className="container mx-auto px-4 py-1.5 flex items-center justify-center gap-2 text-center">
+            <Heart size={14} className="fill-current animate-heart-beat" />
+            <span>Especial Dia dos Namorados — surpreenda quem você ama 💖</span>
+            <Heart size={14} className="fill-current animate-heart-beat" />
+          </div>
         </div>
-      </div>
-      <header className="fixed top-[28px] sm:top-[30px] left-0 right-0 z-50 glass-effect border-b border-border">
         <div className="container mx-auto px-4">
+
 
           <div className="flex items-center justify-between h-20 gap-4">
             {/* Logo */}
