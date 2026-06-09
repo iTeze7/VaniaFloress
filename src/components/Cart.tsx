@@ -131,12 +131,12 @@ const Cart = () => {
 
           {/* Footer with Checkout */}
           {items.length > 0 && (
-            <div className="p-5 border-t border-border space-y-4 shrink-0 bg-card">
+            <div className="relative z-10 p-5 border-t border-border space-y-4 shrink-0 bg-card">
               {/* Totals */}
               <div className="space-y-2">
                 <div className="flex items-center justify-between">
                   <span className="font-medium">Subtotal</span>
-                  <span className="text-2xl font-bold text-primary">
+                  <span className="text-2xl font-bold text-gradient-romantic">
                     {formatPrice(subtotal)}
                   </span>
                 </div>
@@ -148,9 +148,9 @@ const Cart = () => {
               {/* Actions */}
               <button
                 onClick={handleCheckout}
-                className="w-full btn-primary flex items-center justify-center gap-2 text-lg"
+                className="w-full flex items-center justify-center gap-2 text-lg bg-gradient-romantic text-white px-6 py-3 rounded-full font-medium transition-all duration-300 hover:-translate-y-0.5 shadow-romantic hover:shadow-xl"
               >
-                <ShoppingCart size={20} />
+                <Heart size={20} className="fill-current" />
                 Finalizar Compra
               </button>
 
