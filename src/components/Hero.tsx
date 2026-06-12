@@ -1,5 +1,6 @@
 import { Heart } from 'lucide-react';
 import heroBg from '@/assets/hero-bg-2.jpg';
+import heroBgMobile from '@/assets/hero-bg-mobile.jpg';
 import FloatingHearts from './FloatingHearts';
 
 const Hero = () => {
