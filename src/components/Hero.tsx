@@ -12,19 +12,22 @@ const Hero = () => {
   };
 
   return (
-    <section className="relative w-full flex items-end justify-center overflow-hidden pb-12 sm:pb-20 bg-gradient-to-b from-rose-50 to-background min-h-[60vh] sm:min-h-[80vh] lg:min-h-screen">
-      {/* Background Image */}
+    <section className="relative w-full flex items-end justify-center overflow-hidden pb-12 sm:pb-20 min-h-[85vh] sm:min-h-[80vh] lg:min-h-screen">
+      {/* Background Image - responsive: vertical art for mobile, wide for desktop */}
       <div className="absolute inset-0">
-        <img
-          src={heroBg}
-          alt="Vânia Flores - Buquês e arranjos florais"
-          className="w-full h-full object-contain sm:object-cover object-center"
-          width={1920}
-          height={1080}
-          loading="eager"
-          fetchPriority="high"
-          decoding="async"
-        />
+        <picture>
+          <source media="(min-width: 640px)" srcSet={heroBg} />
+          <img
+            src={heroBgMobile}
+            alt="Vânia Flores - Buquês e arranjos florais"
+            className="w-full h-full object-cover object-center"
+            width={1920}
+            height={1080}
+            loading="eager"
+            fetchPriority="high"
+            decoding="async"
+          />
+        </picture>
         <div className="absolute inset-0 bg-gradient-to-t from-background/60 via-background/10 to-rose-500/10" />
       </div>
 
