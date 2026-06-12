@@ -11,13 +11,13 @@ const Hero = () => {
   };
 
   return (
-    <section className="relative min-h-[80vh] sm:min-h-screen flex items-end justify-center overflow-hidden pb-20">
+    <section className="relative w-full flex items-end justify-center overflow-hidden pb-12 sm:pb-20 bg-gradient-to-b from-rose-50 to-background min-h-[60vh] sm:min-h-[80vh] lg:min-h-screen">
       {/* Background Image */}
       <div className="absolute inset-0">
         <img
           src={heroBg}
           alt="Vânia Flores - Buquês e arranjos florais"
-          className="w-full h-full object-cover object-center"
+          className="w-full h-full object-contain sm:object-cover object-center"
           width={1920}
           height={1080}
           loading="eager"
