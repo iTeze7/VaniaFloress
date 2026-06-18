@@ -49,12 +49,6 @@
     --shadow-card: 0 8px 30px -10px hsl(340 15% 20% / 0.1);
     --shadow-hover: 0 12px 40px -12px hsl(340 45% 55% / 0.25);
 
-    /* Valentine's Day romantic tokens */
-    --romantic: 350 80% 55%;
-    --romantic-foreground: 0 0% 100%;
-    --romantic-glow: 340 90% 70%;
-    --gradient-romantic: linear-gradient(135deg, hsl(350 85% 55%) 0%, hsl(340 80% 60%) 50%, hsl(0 75% 55%) 100%);
-    --shadow-romantic: 0 8px 30px -6px hsl(350 80% 55% / 0.45);
 
     /* Sidebar defaults */
     --sidebar-background: 0 0% 98%;
@@ -247,71 +241,6 @@
     }
   }
 
-  /* ---------- Valentine's Day romantic theme ---------- */
-  .text-romantic {
-    color: hsl(var(--romantic));
-  }
-
-  .bg-romantic {
-    background-color: hsl(var(--romantic));
-  }
-
-  .bg-gradient-romantic {
-    background: var(--gradient-romantic);
-  }
-
-  .shadow-romantic {
-    box-shadow: var(--shadow-romantic);
-  }
-
-  .text-gradient-romantic {
-    background: var(--gradient-romantic);
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-    background-clip: text;
-  }
-
-  .ring-romantic {
-    --tw-ring-color: hsl(var(--romantic) / 0.45);
-  }
-
-  @keyframes float-heart {
-    0% {
-      transform: translateY(0) rotate(0deg) scale(0.9);
-      opacity: 0;
-    }
-    10% {
-      opacity: 1;
-    }
-    100% {
-      transform: translateY(-110vh) rotate(25deg) scale(1.1);
-      opacity: 0;
-    }
-  }
-
-  .animate-float-heart {
-    animation-name: float-heart;
-    animation-timing-function: ease-in;
-    animation-iteration-count: infinite;
-    will-change: transform, opacity;
-  }
-
-  @keyframes heart-beat {
-    0%, 100% { transform: scale(1); }
-    20% { transform: scale(1.15); }
-    40% { transform: scale(0.95); }
-    60% { transform: scale(1.1); }
-    80% { transform: scale(1); }
-  }
-
-  .animate-heart-beat {
-    animation: heart-beat 1.4s ease-in-out infinite;
-  }
-
-  .romantic-ribbon {
-    background: var(--gradient-romantic);
-    color: hsl(var(--romantic-foreground));
-  }
 }
 
 /* Custom scrollbar */

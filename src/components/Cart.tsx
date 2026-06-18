@@ -1,8 +1,6 @@
-import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { X, Minus, Plus, Trash2, ShoppingBag, ShoppingCart, Heart } from 'lucide-react';
+import { X, Minus, Plus, Trash2, ShoppingBag } from 'lucide-react';
 import { useCartContext } from '@/contexts/CartContext';
-import FloatingHearts from './FloatingHearts';
 
 const Cart = () => {
   const navigate = useNavigate();
@@ -40,14 +38,12 @@ const Cart = () => {
 
       {/* Cart Panel */}
       <div className="fixed top-0 right-0 h-full w-full sm:w-[450px] bg-card z-50 shadow-2xl slide-in-right overflow-hidden">
-        <div className="flex flex-col h-full relative">
-          <FloatingHearts count={6} className="opacity-30" colorClass="text-romantic" />
+        <div className="flex flex-col h-full">
           {/* Header */}
-          <div className="relative z-10 flex items-center justify-between p-5 border-b border-border shrink-0 bg-gradient-to-r from-rose-500/10 via-pink-500/10 to-red-500/10">
+          <div className="flex items-center justify-between p-5 border-b border-border shrink-0">
             <div className="flex items-center gap-3">
-              <ShoppingBag className="text-romantic" size={24} />
-              <h2 className="font-serif text-2xl font-bold text-gradient-romantic">Seu Carrinho</h2>
-              <Heart size={18} className="text-romantic fill-current animate-heart-beat" />
+              <ShoppingBag className="text-primary" size={24} />
+              <h2 className="font-serif text-2xl font-bold">Seu Carrinho</h2>
             </div>
             <button
               onClick={closeCart}
@@ -59,15 +55,15 @@ const Cart = () => {
           </div>
 
           {/* Cart Items */}
-          <div className="relative z-10 flex-1 overflow-y-auto p-5">
+          <div className="flex-1 overflow-y-auto p-5">
             {items.length === 0 ? (
               <div className="flex flex-col items-center justify-center h-full text-center">
-                <Heart size={64} className="text-romantic fill-current mb-4 animate-heart-beat" />
+                <ShoppingBag size={64} className="text-muted-foreground mb-4" />
                 <h3 className="font-serif text-xl font-semibold mb-2">
                   Seu carrinho está vazio
                 </h3>
                 <p className="text-muted-foreground">
-                  Que tal escolher um presente especial para quem você ama? 💖
+                  Adicione produtos para continuar
                 </p>
               </div>
             ) : (
@@ -131,12 +127,12 @@ const Cart = () => {
 
           {/* Footer with Checkout */}
           {items.length > 0 && (
-            <div className="relative z-10 p-5 border-t border-border space-y-4 shrink-0 bg-card">
+            <div className="p-5 border-t border-border space-y-4 shrink-0 bg-card">
               {/* Totals */}
               <div className="space-y-2">
                 <div className="flex items-center justify-between">
                   <span className="font-medium">Subtotal</span>
-                  <span className="text-2xl font-bold text-gradient-romantic">
+                  <span className="text-2xl font-bold text-primary">
                     {formatPrice(subtotal)}
                   </span>
                 </div>
@@ -148,9 +144,8 @@ const Cart = () => {
               {/* Actions */}
               <button
                 onClick={handleCheckout}
-                className="w-full flex items-center justify-center gap-2 text-lg bg-gradient-romantic text-white px-6 py-3 rounded-full font-medium transition-all duration-300 hover:-translate-y-0.5 shadow-romantic hover:shadow-xl"
+                className="w-full btn-primary text-lg"
               >
-                <Heart size={20} className="fill-current" />
                 Finalizar Compra
               </button>
 

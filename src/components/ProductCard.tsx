@@ -63,8 +63,6 @@ const ProductCard = ({ product, index, stock, isPromotional, promotionalLabel }:
     });
   };
 
-  const isCommemorative = product.category === 'datas-comemorativas';
-
   return (
     <article 
       ref={cardRef}
@@ -72,9 +70,7 @@ const ProductCard = ({ product, index, stock, isPromotional, promotionalLabel }:
         isVisible 
           ? 'opacity-100 translate-y-0' 
           : 'opacity-0 translate-y-8'
-      } ${isPromotional ? 'ring-2 ring-red-400/60 shadow-lg shadow-red-200/30' : ''} ${
-        isCommemorative && !isPromotional ? 'ring-2 ring-purple-400/70 shadow-lg shadow-purple-300/40' : ''
-      }`}
+      } ${isPromotional ? 'ring-2 ring-red-400/60 shadow-lg shadow-red-200/30' : ''}`}
       onClick={handleViewDetails}
     >
       {/* Product Image */}
@@ -93,23 +89,11 @@ const ProductCard = ({ product, index, stock, isPromotional, promotionalLabel }:
           {product.category === 'flores' && '🌸 Flores'}
           {product.category === 'cestas' && '🎁 Cestas'}
           {product.category === 'arranjos' && '🎀 Arranjos'}
-          {product.category === 'datas-comemorativas' && '💖 Dia dos Namorados'}
+          {product.category === 'datas-comemorativas' && '🎉 Datas Comemorativas'}
         </span>
 
-        {/* Valentine's Date Badge */}
-        {isCommemorative && !isPromotional && (
-          <div className="absolute top-3 right-3 z-10">
-            <div className="relative">
-              <div className="bg-gradient-romantic text-white text-xs font-black uppercase tracking-wider px-4 py-1.5 rounded-full shadow-romantic flex items-center gap-1 animate-heart-beat">
-                <span>❤</span> Namorados
-              </div>
-              <div className="absolute inset-0 bg-gradient-romantic rounded-full blur-md opacity-50 animate-pulse" />
-            </div>
-          </div>
-        )}
-
         {/* Special Tag Badge */}
-        {product.tag && !isPromotional && !isCommemorative && (
+        {product.tag && !isPromotional && (
           <span className="absolute top-4 right-4 bg-pink-500 text-white text-xs font-bold uppercase tracking-wider px-3 py-1 rounded-full shadow-lg animate-pulse">
             💐 {product.tag}
           </span>
