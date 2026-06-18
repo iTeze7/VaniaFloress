@@ -1,5 +1,5 @@
 import { useState, useRef, useEffect } from 'react';
-import { ShoppingBag, Menu, X, Search, User, ChevronDown, LogOut, Settings, Sparkles, Heart } from 'lucide-react';
+import { ShoppingBag, Menu, X, Search, User, ChevronDown, LogOut, Settings, Sparkles } from 'lucide-react';
 import logoImage from '@/assets/logo.png';
 import { useNavigate } from 'react-router-dom';
 import { useCartContext } from '@/contexts/CartContext';
@@ -96,15 +96,9 @@ const Header = () => {
   return (
     <>
       <header className="fixed top-0 left-0 right-0 z-50 glass-effect border-b border-border">
-        {/* Valentine's Day top ribbon */}
-        <div className="romantic-ribbon text-xs sm:text-sm font-medium overflow-hidden">
-          <div className="container mx-auto px-4 py-1.5 flex items-center justify-center gap-2 text-center">
-            <Heart size={14} className="fill-current animate-heart-beat" />
-            <span>Especial Dia dos Namorados — surpreenda quem você ama 💖</span>
-            <Heart size={14} className="fill-current animate-heart-beat" />
-          </div>
-        </div>
         <div className="container mx-auto px-4">
+
+
 
 
           <div className="flex items-center justify-between h-20 gap-4">
@@ -146,26 +140,16 @@ const Header = () => {
                 
                 {isCategoriesOpen && (
                   <div className="absolute top-full left-0 mt-2 bg-card border border-border rounded-xl shadow-xl py-2 min-w-[220px] fade-in">
-                    {mainCategories.map((cat) => {
-                      const isSpecial = cat.id === 'datas-comemorativas';
-                      return (
-                        <button
-                          key={cat.id}
-                          onClick={() => scrollToProducts(cat.id)}
-                          className={`flex items-center gap-3 w-full px-4 py-2.5 transition-colors text-left ${
-                            isSpecial
-                              ? 'bg-gradient-to-r from-rose-600/10 via-pink-500/10 to-red-500/10 hover:from-rose-600/20 hover:via-pink-500/20 hover:to-red-500/20 font-semibold'
-                              : 'hover:bg-accent'
-                          }`}
-                        >
-                          <span className={isSpecial ? 'animate-heart-beat' : ''}>{cat.emoji}</span>
-                          <span className={isSpecial ? 'text-gradient-romantic font-bold' : ''}>
-                            {cat.name}
-                          </span>
-                          {isSpecial && <Heart size={14} className="ml-auto text-romantic fill-current animate-heart-beat" />}
-                        </button>
-                      );
-                    })}
+                    {mainCategories.map((cat) => (
+                      <button
+                        key={cat.id}
+                        onClick={() => scrollToProducts(cat.id)}
+                        className="flex items-center gap-3 w-full px-4 py-2.5 hover:bg-accent transition-colors text-left"
+                      >
+                        <span>{cat.emoji}</span>
+                        <span>{cat.name}</span>
+                      </button>
+                    ))}
                   </div>
                 )}
               </div>
@@ -292,8 +276,8 @@ const Header = () => {
               {/* Mobile Categories */}
               <div className="space-y-2">
                 <p className="text-xs uppercase tracking-wider text-muted-foreground font-medium px-2">Categorias</p>
-                <div className="grid grid-cols-3 gap-2">
-                  {mainCategories.filter(c => c.id !== 'datas-comemorativas').map((cat) => (
+                <div className="grid grid-cols-2 gap-2">
+                  {mainCategories.map((cat) => (
                     <button
                       key={cat.id}
                       onClick={() => scrollToProducts(cat.id)}
@@ -304,15 +288,6 @@ const Header = () => {
                     </button>
                   ))}
                 </div>
-                {/* Dia dos Namorados - destaque especial */}
-                <button
-                  onClick={() => scrollToProducts('datas-comemorativas')}
-                  className="w-full mt-2 flex items-center justify-center gap-2 p-3 rounded-xl bg-gradient-romantic text-white font-bold shadow-romantic hover:shadow-xl transition-all"
-                >
-                  <Heart size={18} className="fill-current animate-heart-beat" />
-                  <span className="text-sm">Dia dos Namorados</span>
-                  <Heart size={18} className="fill-current animate-heart-beat" />
-                </button>
               </div>
 
               {/* Mobile Turbine seu Pedido */}

@@ -347,7 +347,7 @@ const AdminProducts = () => {
       flores: '🌸 Flores',
       cestas: '🎁 Cestas',
       arranjos: '💐 Arranjos',
-      'datas-comemorativas': '💖 Dia dos Namorados',
+      'datas-comemorativas': '🎉 Datas Comemorativas',
       pelucias: '🧸 Pelúcias',
       chocolates: '🍫 Chocolates',
       extras: '✨ Extras',

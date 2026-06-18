@@ -128,7 +128,7 @@ const ProductGrid = () => {
     { id: 'flores', label: 'Buquês', emoji: '💐' },
     { id: 'cestas', label: 'Cestas', emoji: '🎁' },
     { id: 'arranjos', label: 'Arranjos', emoji: '🌸' },
-    { id: 'datas-comemorativas', label: 'Dia dos Namorados', emoji: '💖' },
+    { id: 'datas-comemorativas', label: 'Datas Comemorativas', emoji: '🎉' },
   ];
 
   // Listen for search events from Header
@@ -300,33 +300,25 @@ const ProductGrid = () => {
 
         {/* Category Filter */}
         <div className="flex flex-wrap justify-center gap-3 mb-8">
-          {categories.map((cat) => {
-            const isSpecial = cat.id === 'datas-comemorativas';
-            const isActive = activeCategory === cat.id && !searchQuery;
-            return (
-              <button
-                key={cat.id}
-                onClick={() => {
-                  setActiveCategory(cat.id);
-                  setSearchQuery('');
-                  setCurrentPage(1);
-                  window.dispatchEvent(new CustomEvent('clearSearch'));
-                }}
-                className={`flex items-center gap-2 px-5 py-2.5 rounded-full font-medium transition-all duration-300 ${
-                  isSpecial
-                    ? isActive
-                      ? 'bg-gradient-romantic text-white shadow-romantic scale-105'
-                      : 'bg-gradient-to-r from-rose-600/15 via-pink-500/15 to-red-500/15 text-romantic hover:from-rose-600/25 hover:via-pink-500/25 hover:to-red-500/25 ring-1 ring-romantic'
-                    : isActive
-                      ? 'bg-primary text-primary-foreground shadow-lg'
-                      : 'bg-muted text-muted-foreground hover:bg-accent hover:text-accent-foreground'
-                }`}
-              >
-                <span className={isSpecial ? 'animate-bounce' : ''}>{cat.emoji}</span>
-                {cat.label}
-              </button>
-            );
-          })}
+          {categories.map((cat) => (
+            <button
+              key={cat.id}
+              onClick={() => {
+                setActiveCategory(cat.id);
+                setSearchQuery('');
+                setCurrentPage(1);
+                window.dispatchEvent(new CustomEvent('clearSearch'));
+              }}
+              className={`flex items-center gap-2 px-5 py-2.5 rounded-full font-medium transition-all duration-300 ${
+                activeCategory === cat.id && !searchQuery
+                  ? 'bg-primary text-primary-foreground shadow-lg'
+                  : 'bg-muted text-muted-foreground hover:bg-accent hover:text-accent-foreground'
+              }`}
+            >
+              <span>{cat.emoji}</span>
+              {cat.label}
+            </button>
+          ))}
         </div>
 
         {/* Products Count & Top Pagination */}
