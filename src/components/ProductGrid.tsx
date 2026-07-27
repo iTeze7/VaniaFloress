@@ -129,6 +129,7 @@ const ProductGrid = () => {
     { id: 'cestas', label: 'Cestas', emoji: '🎁' },
     { id: 'arranjos', label: 'Arranjos', emoji: '🌸' },
     { id: 'datas-comemorativas', label: 'Datas Comemorativas', emoji: '🎉' },
+    { id: 'promocoes', label: 'Promoções', emoji: '🔥' },
   ];
 
   // Listen for search events from Header
@@ -151,6 +152,7 @@ const ProductGrid = () => {
         cestas: 'cestas',
         arranjos: 'arranjos',
         'datas-comemorativas': 'datas-comemorativas',
+        promocoes: 'promocoes',
       };
       const mappedCategory = categoryMap[event.detail] || 'todos';
       setActiveCategory(mappedCategory);
@@ -164,7 +166,11 @@ const ProductGrid = () => {
 
   const filteredProducts = allProducts
     .filter(p => {
-      const matchesCategory = activeCategory === 'todos' || p.category === activeCategory;
+      const matchesCategory =
+        activeCategory === 'todos' ||
+        (activeCategory === 'promocoes'
+          ? promoData[p.id]?.isPromotional === true
+          : p.category === activeCategory);
       const matchesSearch = searchQuery === '' || 
         p.name.toLowerCase().includes(searchQuery) ||
         p.description.toLowerCase().includes(searchQuery);
