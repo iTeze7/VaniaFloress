@@ -14,7 +14,7 @@ import {
   PaginationEllipsis,
 } from '@/components/ui/pagination';
 
-type Category = 'todos' | 'flores' | 'cestas' | 'arranjos' | 'datas-comemorativas';
+type Category = 'todos' | 'flores' | 'cestas' | 'arranjos' | 'datas-comemorativas' | 'promocoes';
 const PRODUCTS_PER_PAGE = 21;
 
 // Custom events for search and category filter
