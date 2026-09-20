@@ -89,6 +89,7 @@ export interface Product {
   description: string;
   price: number;
   image: string;
+  images?: string[];
   category: 'flores' | 'cestas' | 'arranjos' | 'datas-comemorativas';
   characteristics: string[];
   care: string[];
