@@ -109,8 +109,13 @@ const AdminProducts = () => {
   const openCreateModal = () => {
     setEditingProduct(null);
     setForm(emptyForm);
-    setImagePreview(null);
     setIsModalOpen(true);
+  };
+
+  const getProductImages = (product: Product): string[] => {
+    const gallery = (product.image_urls || []).filter(Boolean);
+    if (gallery.length > 0) return gallery.slice(0, 3);
+    return product.image_url ? [product.image_url] : [];
   };
 
   const openEditModal = (product: Product) => {
@@ -119,7 +124,7 @@ const AdminProducts = () => {
       name: product.name,
       description: product.description,
       price: product.price.toString(),
-      image_url: product.image_url || '',
+      images: getProductImages(product),
       category: product.category,
       dimensions_height: product.dimensions_height || '',
       dimensions_width: product.dimensions_width || '',
@@ -133,7 +138,6 @@ const AdminProducts = () => {
       is_promotional: product.is_promotional,
       promotional_label: product.promotional_label || '',
     });
-    setImagePreview(product.image_url || null);
     setIsModalOpen(true);
   };
 
@@ -141,7 +145,16 @@ const AdminProducts = () => {
     setIsModalOpen(false);
     setEditingProduct(null);
     setForm(emptyForm);
-    setImagePreview(null);
+  };
+
+  const openFilePicker = (slot: number) => {
+    setActiveSlot(slot);
+    if (fileInputRef.current) fileInputRef.current.value = '';
+    fileInputRef.current?.click();
+  };
+
+  const removeImage = (slot: number) => {
+    setForm(prev => ({ ...prev, images: prev.images.filter((_, i) => i !== slot) }));
   };
 
   const handleImageUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -160,7 +173,13 @@ const AdminProducts = () => {
       return;
     }
 
-    setUploadingImage(true);
+    const slot = activeSlot;
+    if (slot > 2) {
+      toast.error('Máximo de 3 imagens por produto');
+      return;
+    }
+
+    setUploadingSlot(slot);
 
     try {
       // Create a unique file name
@@ -180,13 +199,16 @@ const AdminProducts = () => {
         .from('product-images')
         .getPublicUrl(filePath);
 
-      setForm({ ...form, image_url: publicUrl });
-      setImagePreview(publicUrl);
+      setForm(prev => {
+        const images = [...prev.images];
+        images[slot] = publicUrl;
+        return { ...prev, images: images.filter(Boolean).slice(0, 3) };
+      });
       toast.success('Imagem enviada com sucesso!');
     } catch (error: any) {
       toast.error(error.message || 'Erro ao enviar imagem');
     } finally {
-      setUploadingImage(false);
+      setUploadingSlot(null);
     }
   };
 
