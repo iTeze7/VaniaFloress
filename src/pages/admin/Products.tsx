@@ -13,6 +13,7 @@ interface Product {
   description: string;
   price: number;
   image_url: string | null;
+  image_urls?: string[] | null;
   category: string;
   dimensions_height: string | null;
   dimensions_width: string | null;
@@ -32,7 +33,7 @@ interface ProductForm {
   name: string;
   description: string;
   price: string;
-  image_url: string;
+  images: string[];
   category: string;
   dimensions_height: string;
   dimensions_width: string;
@@ -51,7 +52,7 @@ const emptyForm: ProductForm = {
   name: '',
   description: '',
   price: '',
-  image_url: '',
+  images: [],
   category: 'flores',
   dimensions_height: '',
   dimensions_width: '',
