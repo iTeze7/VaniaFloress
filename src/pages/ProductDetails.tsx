@@ -45,13 +45,19 @@ const ProductDetails = () => {
 
       if (data) {
         const dbCharacteristics = (data as any).characteristics as string[] | null | undefined;
+        const dbGallery = ((data as any).image_urls as string[] | null | undefined)?.filter(Boolean) || [];
+        const mainImage = resolveProductImage(data.image_url) || staticProduct?.image || '/placeholder.svg';
+        const gallery = dbGallery.length > 0
+          ? dbGallery.slice(0, 3).map(resolveProductImage)
+          : [mainImage];
 
         setDbProduct({
           id: data.id,
           name: data.name,
           description: data.description,
           price: data.price,
-          image: resolveProductImage(data.image_url) || staticProduct?.image || '/placeholder.svg',
+          image: mainImage,
+          images: gallery,
           category: data.category as 'flores' | 'cestas' | 'arranjos',
           characteristics: dbCharacteristics && dbCharacteristics.length > 0
             ? dbCharacteristics
