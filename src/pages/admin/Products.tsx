@@ -13,6 +13,7 @@ interface Product {
   description: string;
   price: number;
   image_url: string | null;
+  image_urls?: string[] | null;
   category: string;
   dimensions_height: string | null;
   dimensions_width: string | null;
@@ -32,7 +33,7 @@ interface ProductForm {
   name: string;
   description: string;
   price: string;
-  image_url: string;
+  images: string[];
   category: string;
   dimensions_height: string;
   dimensions_width: string;
@@ -51,7 +52,7 @@ const emptyForm: ProductForm = {
   name: '',
   description: '',
   price: '',
-  image_url: '',
+  images: [],
   category: 'flores',
   dimensions_height: '',
   dimensions_width: '',
@@ -75,8 +76,8 @@ const AdminProducts = () => {
   const [form, setForm] = useState<ProductForm>(emptyForm);
   const [isSaving, setIsSaving] = useState(false);
   const [isSyncing, setIsSyncing] = useState(false);
-  const [uploadingImage, setUploadingImage] = useState(false);
-  const [imagePreview, setImagePreview] = useState<string | null>(null);
+  const [uploadingSlot, setUploadingSlot] = useState<number | null>(null);
+  const [activeSlot, setActiveSlot] = useState<number>(0);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
@@ -108,8 +109,13 @@ const AdminProducts = () => {
   const openCreateModal = () => {
     setEditingProduct(null);
     setForm(emptyForm);
-    setImagePreview(null);
     setIsModalOpen(true);
+  };
+
+  const getProductImages = (product: Product): string[] => {
+    const gallery = (product.image_urls || []).filter(Boolean);
+    if (gallery.length > 0) return gallery.slice(0, 3);
+    return product.image_url ? [product.image_url] : [];
   };
 
   const openEditModal = (product: Product) => {
@@ -118,7 +124,7 @@ const AdminProducts = () => {
       name: product.name,
       description: product.description,
       price: product.price.toString(),
-      image_url: product.image_url || '',
+      images: getProductImages(product),
       category: product.category,
       dimensions_height: product.dimensions_height || '',
       dimensions_width: product.dimensions_width || '',
@@ -132,7 +138,6 @@ const AdminProducts = () => {
       is_promotional: product.is_promotional,
       promotional_label: product.promotional_label || '',
     });
-    setImagePreview(product.image_url || null);
     setIsModalOpen(true);
   };
 
@@ -140,7 +145,16 @@ const AdminProducts = () => {
     setIsModalOpen(false);
     setEditingProduct(null);
     setForm(emptyForm);
-    setImagePreview(null);
+  };
+
+  const openFilePicker = (slot: number) => {
+    setActiveSlot(slot);
+    if (fileInputRef.current) fileInputRef.current.value = '';
+    fileInputRef.current?.click();
+  };
+
+  const removeImage = (slot: number) => {
+    setForm(prev => ({ ...prev, images: prev.images.filter((_, i) => i !== slot) }));
   };
 
   const handleImageUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -159,7 +173,13 @@ const AdminProducts = () => {
       return;
     }
 
-    setUploadingImage(true);
+    const slot = activeSlot;
+    if (slot > 2) {
+      toast.error('Máximo de 3 imagens por produto');
+      return;
+    }
+
+    setUploadingSlot(slot);
 
     try {
       // Create a unique file name
@@ -179,13 +199,16 @@ const AdminProducts = () => {
         .from('product-images')
         .getPublicUrl(filePath);
 
-      setForm({ ...form, image_url: publicUrl });
-      setImagePreview(publicUrl);
+      setForm(prev => {
+        const images = [...prev.images];
+        images[slot] = publicUrl;
+        return { ...prev, images: images.filter(Boolean).slice(0, 3) };
+      });
       toast.success('Imagem enviada com sucesso!');
     } catch (error: any) {
       toast.error(error.message || 'Erro ao enviar imagem');
     } finally {
-      setUploadingImage(false);
+      setUploadingSlot(null);
     }
   };
 
@@ -280,7 +303,8 @@ const AdminProducts = () => {
       name: form.name,
       description: form.description,
       price: parseFloat(form.price),
-      image_url: form.image_url || null,
+      image_url: form.images[0] || null,
+      image_urls: form.images.filter(Boolean).slice(0, 3),
       category: form.category,
       dimensions_height: form.dimensions_height || null,
       dimensions_width: form.dimensions_width || null,
@@ -552,7 +576,7 @@ const AdminProducts = () => {
                 </div>
 
                 <div className="md:col-span-2">
-                  <label className="block text-sm font-medium mb-1">Imagem do Produto</label>
+                  <label className="block text-sm font-medium mb-1">Imagens do Produto (até 3)</label>
                   <input
                     ref={fileInputRef}
                     type="file"
@@ -560,45 +584,57 @@ const AdminProducts = () => {
                     onChange={handleImageUpload}
                     className="hidden"
                   />
-                  <div className="flex gap-4 items-start">
-                    {imagePreview ? (
-                      <div className="relative">
-                        <img
-                          src={imagePreview}
-                          alt="Preview"
-                          className="w-24 h-24 object-cover rounded-lg border border-border"
-                        />
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setImagePreview(null);
-                            setForm({ ...form, image_url: '' });
-                          }}
-                          className="absolute -top-2 -right-2 w-6 h-6 bg-destructive text-destructive-foreground rounded-full flex items-center justify-center text-xs"
-                        >
-                          ×
-                        </button>
-                      </div>
-                    ) : (
-                      <div className="w-24 h-24 bg-muted rounded-lg flex items-center justify-center border border-dashed border-border">
-                        <Package className="text-muted-foreground" size={24} />
-                      </div>
-                    )}
-                    <div className="flex-1">
-                      <button
-                        type="button"
-                        onClick={() => fileInputRef.current?.click()}
-                        disabled={uploadingImage}
-                        className="flex items-center gap-2 px-4 py-2 rounded-lg bg-accent hover:bg-accent/80 transition-colors text-sm disabled:opacity-50"
-                      >
-                        <Upload size={16} />
-                        {uploadingImage ? 'Enviando...' : 'Anexar Imagem'}
-                      </button>
-                      <p className="text-xs text-muted-foreground mt-2">
-                        Formatos: JPG, PNG, WEBP. Máx: 5MB
-                      </p>
-                    </div>
+                  <div className="grid grid-cols-3 gap-3">
+                    {[0, 1, 2].map((slot) => {
+                      const url = form.images[slot];
+                      const disabled = !url && slot > form.images.length;
+                      return (
+                        <div key={slot} className="space-y-1">
+                          <p className="text-xs font-medium text-muted-foreground">
+                            {slot === 0 ? 'Imagem principal' : `Imagem ${slot + 1}`}
+                          </p>
+                          {url ? (
+                            <div className="relative">
+                              <img
+                                src={url}
+                                alt={`Preview ${slot + 1}`}
+                                className="w-full aspect-square object-cover rounded-lg border border-border"
+                              />
+                              <button
+                                type="button"
+                                onClick={() => removeImage(slot)}
+                                className="absolute -top-2 -right-2 w-6 h-6 bg-destructive text-destructive-foreground rounded-full flex items-center justify-center text-xs"
+                                aria-label="Remover imagem"
+                              >
+                                ×
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => openFilePicker(slot)}
+                                disabled={uploadingSlot !== null}
+                                className="w-full mt-1 text-xs px-2 py-1 rounded-md bg-accent hover:bg-accent/80 transition-colors disabled:opacity-50"
+                              >
+                                {uploadingSlot === slot ? 'Enviando...' : 'Substituir'}
+                              </button>
+                            </div>
+                          ) : (
+                            <button
+                              type="button"
+                              onClick={() => openFilePicker(slot)}
+                              disabled={disabled || uploadingSlot !== null}
+                              className="w-full aspect-square rounded-lg border border-dashed border-border bg-muted flex flex-col items-center justify-center gap-1 text-xs text-muted-foreground hover:bg-accent transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
+                            >
+                              <Upload size={18} />
+                              {uploadingSlot === slot ? 'Enviando...' : '+ Adicionar foto'}
+                            </button>
+                          )}
+                        </div>
+                      );
+                    })}
                   </div>
+                  <p className="text-xs text-muted-foreground mt-2">
+                    A primeira imagem é a principal. Formatos: JPG, PNG, WEBP. Máx: 5MB cada.
+                  </p>
                 </div>
 
                 <div>

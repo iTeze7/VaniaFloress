@@ -8,6 +8,7 @@ import { useCartContext } from '@/contexts/CartContext';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
 import Cart from '@/components/Cart';
+import ProductImageCarousel from '@/components/ProductImageCarousel';
 import SEO from '@/components/SEO';
 import { toast } from 'sonner';
 
@@ -45,13 +46,19 @@ const ProductDetails = () => {
 
       if (data) {
         const dbCharacteristics = (data as any).characteristics as string[] | null | undefined;
+        const dbGallery = ((data as any).image_urls as string[] | null | undefined)?.filter(Boolean) || [];
+        const mainImage = resolveProductImage(data.image_url) || staticProduct?.image || '/placeholder.svg';
+        const gallery = dbGallery.length > 0
+          ? dbGallery.slice(0, 3).map(resolveProductImage)
+          : [mainImage];
 
         setDbProduct({
           id: data.id,
           name: data.name,
           description: data.description,
           price: data.price,
-          image: resolveProductImage(data.image_url) || staticProduct?.image || '/placeholder.svg',
+          image: mainImage,
+          images: gallery,
           category: data.category as 'flores' | 'cestas' | 'arranjos',
           characteristics: dbCharacteristics && dbCharacteristics.length > 0
             ? dbCharacteristics
@@ -202,34 +209,35 @@ const ProductDetails = () => {
           <div className="grid md:grid-cols-2 gap-8 lg:gap-12">
             {/* Image */}
             <div className="relative">
-              <div className="aspect-square rounded-2xl overflow-hidden bg-muted relative group">
-                <img
-                  src={currentImage}
+              {hasColorVariants ? (
+                <div className="aspect-square rounded-2xl overflow-hidden bg-muted relative group">
+                  <img
+                    src={currentImage}
+                    alt={product.name}
+                    className="w-full h-full object-cover transition-opacity duration-300"
+                  />
+                  <button
+                    onClick={handlePrevColor}
+                    className="absolute left-3 top-1/2 -translate-y-1/2 w-10 h-10 bg-card/90 backdrop-blur-sm rounded-full flex items-center justify-center shadow-lg hover:bg-card transition-all hover:scale-110"
+                    aria-label="Cor anterior"
+                  >
+                    <ChevronLeft size={24} className="text-foreground" />
+                  </button>
+                  <button
+                    onClick={handleNextColor}
+                    className="absolute right-3 top-1/2 -translate-y-1/2 w-10 h-10 bg-card/90 backdrop-blur-sm rounded-full flex items-center justify-center shadow-lg hover:bg-card transition-all hover:scale-110"
+                    aria-label="Próxima cor"
+                  >
+                    <ChevronRight size={24} className="text-foreground" />
+                  </button>
+                </div>
+              ) : (
+                <ProductImageCarousel
+                  images={product.images && product.images.length > 0 ? product.images : [product.image]}
                   alt={product.name}
-                  className="w-full h-full object-cover transition-opacity duration-300"
                 />
-                
-                {/* Navigation Arrows for products with color variants */}
-                {hasColorVariants && (
-                  <>
-                    <button
-                      onClick={handlePrevColor}
-                      className="absolute left-3 top-1/2 -translate-y-1/2 w-10 h-10 bg-card/90 backdrop-blur-sm rounded-full flex items-center justify-center shadow-lg hover:bg-card transition-all hover:scale-110"
-                      aria-label="Cor anterior"
-                    >
-                      <ChevronLeft size={24} className="text-foreground" />
-                    </button>
-                    <button
-                      onClick={handleNextColor}
-                      className="absolute right-3 top-1/2 -translate-y-1/2 w-10 h-10 bg-card/90 backdrop-blur-sm rounded-full flex items-center justify-center shadow-lg hover:bg-card transition-all hover:scale-110"
-                      aria-label="Próxima cor"
-                    >
-                      <ChevronRight size={24} className="text-foreground" />
-                    </button>
-                  </>
-                )}
-              </div>
-              <div className="absolute top-4 left-4 bg-primary text-primary-foreground px-3 py-1 rounded-full text-sm font-medium">
+              )}
+              <div className="absolute top-4 left-4 z-10 bg-primary text-primary-foreground px-3 py-1 rounded-full text-sm font-medium">
                 {product.category === 'flores' ? '🌸 Flores' : product.category === 'cestas' ? '🎁 Cestas' : '🎀 Presentes'}
               </div>
             </div>
