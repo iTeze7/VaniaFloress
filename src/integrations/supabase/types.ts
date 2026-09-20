@@ -223,6 +223,7 @@ export type Database = {
           dimensions_width: string | null
           id: number
           image_url: string | null
+          image_urls: string[]
           is_active: boolean
           is_promotional: boolean
           name: string
@@ -244,6 +245,7 @@ export type Database = {
           dimensions_width?: string | null
           id?: number
           image_url?: string | null
+          image_urls?: string[]
           is_active?: boolean
           is_promotional?: boolean
           name: string
@@ -265,6 +267,7 @@ export type Database = {
           dimensions_width?: string | null
           id?: number
           image_url?: string | null
+          image_urls?: string[]
           is_active?: boolean
           is_promotional?: boolean
           name?: string
