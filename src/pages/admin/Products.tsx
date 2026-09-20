@@ -576,7 +576,7 @@ const AdminProducts = () => {
                 </div>
 
                 <div className="md:col-span-2">
-                  <label className="block text-sm font-medium mb-1">Imagem do Produto</label>
+                  <label className="block text-sm font-medium mb-1">Imagens do Produto (até 3)</label>
                   <input
                     ref={fileInputRef}
                     type="file"
@@ -584,45 +584,57 @@ const AdminProducts = () => {
                     onChange={handleImageUpload}
                     className="hidden"
                   />
-                  <div className="flex gap-4 items-start">
-                    {imagePreview ? (
-                      <div className="relative">
-                        <img
-                          src={imagePreview}
-                          alt="Preview"
-                          className="w-24 h-24 object-cover rounded-lg border border-border"
-                        />
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setImagePreview(null);
-                            setForm({ ...form, image_url: '' });
-                          }}
-                          className="absolute -top-2 -right-2 w-6 h-6 bg-destructive text-destructive-foreground rounded-full flex items-center justify-center text-xs"
-                        >
-                          ×
-                        </button>
-                      </div>
-                    ) : (
-                      <div className="w-24 h-24 bg-muted rounded-lg flex items-center justify-center border border-dashed border-border">
-                        <Package className="text-muted-foreground" size={24} />
-                      </div>
-                    )}
-                    <div className="flex-1">
-                      <button
-                        type="button"
-                        onClick={() => fileInputRef.current?.click()}
-                        disabled={uploadingImage}
-                        className="flex items-center gap-2 px-4 py-2 rounded-lg bg-accent hover:bg-accent/80 transition-colors text-sm disabled:opacity-50"
-                      >
-                        <Upload size={16} />
-                        {uploadingImage ? 'Enviando...' : 'Anexar Imagem'}
-                      </button>
-                      <p className="text-xs text-muted-foreground mt-2">
-                        Formatos: JPG, PNG, WEBP. Máx: 5MB
-                      </p>
-                    </div>
+                  <div className="grid grid-cols-3 gap-3">
+                    {[0, 1, 2].map((slot) => {
+                      const url = form.images[slot];
+                      const disabled = !url && slot > form.images.length;
+                      return (
+                        <div key={slot} className="space-y-1">
+                          <p className="text-xs font-medium text-muted-foreground">
+                            {slot === 0 ? 'Imagem principal' : `Imagem ${slot + 1}`}
+                          </p>
+                          {url ? (
+                            <div className="relative">
+                              <img
+                                src={url}
+                                alt={`Preview ${slot + 1}`}
+                                className="w-full aspect-square object-cover rounded-lg border border-border"
+                              />
+                              <button
+                                type="button"
+                                onClick={() => removeImage(slot)}
+                                className="absolute -top-2 -right-2 w-6 h-6 bg-destructive text-destructive-foreground rounded-full flex items-center justify-center text-xs"
+                                aria-label="Remover imagem"
+                              >
+                                ×
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => openFilePicker(slot)}
+                                disabled={uploadingSlot !== null}
+                                className="w-full mt-1 text-xs px-2 py-1 rounded-md bg-accent hover:bg-accent/80 transition-colors disabled:opacity-50"
+                              >
+                                {uploadingSlot === slot ? 'Enviando...' : 'Substituir'}
+                              </button>
+                            </div>
+                          ) : (
+                            <button
+                              type="button"
+                              onClick={() => openFilePicker(slot)}
+                              disabled={disabled || uploadingSlot !== null}
+                              className="w-full aspect-square rounded-lg border border-dashed border-border bg-muted flex flex-col items-center justify-center gap-1 text-xs text-muted-foreground hover:bg-accent transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
+                            >
+                              <Upload size={18} />
+                              {uploadingSlot === slot ? 'Enviando...' : '+ Adicionar foto'}
+                            </button>
+                          )}
+                        </div>
+                      );
+                    })}
                   </div>
+                  <p className="text-xs text-muted-foreground mt-2">
+                    A primeira imagem é a principal. Formatos: JPG, PNG, WEBP. Máx: 5MB cada.
+                  </p>
                 </div>
 
                 <div>
