@@ -208,34 +208,35 @@ const ProductDetails = () => {
           <div className="grid md:grid-cols-2 gap-8 lg:gap-12">
             {/* Image */}
             <div className="relative">
-              <div className="aspect-square rounded-2xl overflow-hidden bg-muted relative group">
-                <img
-                  src={currentImage}
+              {hasColorVariants ? (
+                <div className="aspect-square rounded-2xl overflow-hidden bg-muted relative group">
+                  <img
+                    src={currentImage}
+                    alt={product.name}
+                    className="w-full h-full object-cover transition-opacity duration-300"
+                  />
+                  <button
+                    onClick={handlePrevColor}
+                    className="absolute left-3 top-1/2 -translate-y-1/2 w-10 h-10 bg-card/90 backdrop-blur-sm rounded-full flex items-center justify-center shadow-lg hover:bg-card transition-all hover:scale-110"
+                    aria-label="Cor anterior"
+                  >
+                    <ChevronLeft size={24} className="text-foreground" />
+                  </button>
+                  <button
+                    onClick={handleNextColor}
+                    className="absolute right-3 top-1/2 -translate-y-1/2 w-10 h-10 bg-card/90 backdrop-blur-sm rounded-full flex items-center justify-center shadow-lg hover:bg-card transition-all hover:scale-110"
+                    aria-label="Próxima cor"
+                  >
+                    <ChevronRight size={24} className="text-foreground" />
+                  </button>
+                </div>
+              ) : (
+                <ProductImageCarousel
+                  images={product.images && product.images.length > 0 ? product.images : [product.image]}
                   alt={product.name}
-                  className="w-full h-full object-cover transition-opacity duration-300"
                 />
-                
-                {/* Navigation Arrows for products with color variants */}
-                {hasColorVariants && (
-                  <>
-                    <button
-                      onClick={handlePrevColor}
-                      className="absolute left-3 top-1/2 -translate-y-1/2 w-10 h-10 bg-card/90 backdrop-blur-sm rounded-full flex items-center justify-center shadow-lg hover:bg-card transition-all hover:scale-110"
-                      aria-label="Cor anterior"
-                    >
-                      <ChevronLeft size={24} className="text-foreground" />
-                    </button>
-                    <button
-                      onClick={handleNextColor}
-                      className="absolute right-3 top-1/2 -translate-y-1/2 w-10 h-10 bg-card/90 backdrop-blur-sm rounded-full flex items-center justify-center shadow-lg hover:bg-card transition-all hover:scale-110"
-                      aria-label="Próxima cor"
-                    >
-                      <ChevronRight size={24} className="text-foreground" />
-                    </button>
-                  </>
-                )}
-              </div>
-              <div className="absolute top-4 left-4 bg-primary text-primary-foreground px-3 py-1 rounded-full text-sm font-medium">
+              )}
+              <div className="absolute top-4 left-4 z-10 bg-primary text-primary-foreground px-3 py-1 rounded-full text-sm font-medium">
                 {product.category === 'flores' ? '🌸 Flores' : product.category === 'cestas' ? '🎁 Cestas' : '🎀 Presentes'}
               </div>
             </div>
