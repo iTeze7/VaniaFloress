@@ -1011,6 +1011,16 @@ const Checkout = () => {
                           <span>Preencha o endereço <strong>completo e sem abreviações</strong> para o cálculo correto do frete. Ex: "Rua das Flores" e não "R. das Flores".</span>
                         </p>
                       </div>
+                      <div className="bg-rose-50 border border-rose-200 rounded-lg p-3 mb-2">
+                        <p className="text-sm text-rose-800 flex items-start gap-2">
+                          <span>ℹ️</span>
+                          <span>
+                            <strong>Aviso importante:</strong> Se sua entrega for para escola, hospital, aeroporto ou região
+                            de difícil acesso, chama a gente no <strong>WhatsApp</strong> antes de finalizar no site para a
+                            gente garantir que chegará tudo perfeito!
+                          </span>
+                        </p>
+                      </div>
                       <div className="grid sm:grid-cols-3 gap-4">
                         <div className="sm:col-span-2">
                           <Label htmlFor="address">Endereço *</Label>

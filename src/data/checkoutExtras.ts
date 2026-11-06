@@ -50,6 +50,13 @@ export const checkoutExtras: CheckoutExtra[] = [
     price: 16.00,
     category: 'cartao',
   },
+  // Cartão com mensagens ousadas
+  {
+    id: 'cartao-ousadas',
+    name: 'Cartão com mensagens Ousadas',
+    price: 9.00,
+    category: 'cartao',
+  },
   // Placas temáticas
   {
     id: 'placa-aniversario',
