@@ -4,6 +4,9 @@ import { supabase } from '@/integrations/supabase/client';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { toast } from 'sonner';
+import { products as staticProducts } from '@/data/products';
+import { extraProducts } from '@/data/extras';
+import { resolveProductImage } from '@/utils/productImages';
 
 interface Order {
   id: string;
@@ -23,6 +26,8 @@ interface Order {
 
 interface OrderItem {
   id: string;
+  order_id?: string;
+  product_id: number;
   product_name: string;
   product_price: number;
   quantity: number;
@@ -44,6 +49,24 @@ const AdminSales = () => {
   const [selectedOrder, setSelectedOrder] = useState<Order | null>(null);
   const [orderItems, setOrderItems] = useState<OrderItem[]>([]);
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const [itemsByOrder, setItemsByOrder] = useState<Record<string, OrderItem[]>>({});
+  const [imageById, setImageById] = useState<Record<number, string>>({});
+
+  useEffect(() => {
+    const map: Record<number, string> = {};
+    staticProducts.forEach((p: any) => { if (p.image) map[p.id] = p.image; });
+    extraProducts.forEach((p) => { if (p.image) map[p.id] = p.image; });
+    supabase.from('products').select('id, image_url, image_urls').then(({ data }) => {
+      (data || []).forEach((p: any) => {
+        const url = p.image_url || p.image_urls?.[0];
+        if (url) map[p.id] = resolveProductImage(url);
+      });
+      setImageById({ ...map });
+    });
+    setImageById({ ...map });
+  }, []);
+
+  const getItemImage = (productId: number) => imageById[productId] || '/placeholder.svg';
 
   useEffect(() => {
     fetchOrders();
@@ -78,6 +101,16 @@ const AdminSales = () => {
       }
     } else {
       setOrders(data || []);
+      const ids = (data || []).map((o) => o.id);
+      if (ids.length) {
+        const { data: items } = await supabase
+          .from('order_items')
+          .select('id, order_id, product_id, product_name, product_price, quantity, total')
+          .in('order_id', ids.slice(0, 500));
+        const grouped: Record<string, OrderItem[]> = {};
+        (items || []).forEach((it) => { (grouped[it.order_id] ||= []).push(it); });
+        setItemsByOrder(grouped);
+      }
     }
     setIsLoading(false);
   };
@@ -222,6 +255,20 @@ const AdminSales = () => {
                       <h3 className="font-semibold">{order.customer_name}</h3>
                       <p className="text-sm text-muted-foreground">{order.customer_email}</p>
                       <p className="text-xs text-muted-foreground mt-1">{formatDate(order.created_at)}</p>
+                      {itemsByOrder[order.id]?.length > 0 && (
+                        <div className="flex flex-wrap gap-2 mt-3">
+                          {itemsByOrder[order.id].map((item) => (
+                            <img
+                              key={item.id}
+                              src={getItemImage(item.product_id)}
+                              alt={item.product_name}
+                              title={`${item.product_name} x${item.quantity}`}
+                              loading="lazy"
+                              className="w-12 h-12 rounded-lg object-cover border border-border bg-muted"
+                            />
+                          ))}
+                        </div>
+                      )}
                     </div>
                     <div className="text-right">
                       <p className="text-2xl font-bold text-primary">{formatPrice(order.total)}</p>
@@ -316,8 +363,13 @@ const AdminSales = () => {
                 <h3 className="font-semibold mb-2">Produtos</h3>
                 <div className="space-y-2">
                   {orderItems.map((item) => (
-                    <div key={item.id} className="flex items-center justify-between bg-muted/50 rounded-lg p-3">
-                      <div>
+                    <div key={item.id} className="flex items-center justify-between gap-3 bg-muted/50 rounded-lg p-3">
+                      <img
+                        src={getItemImage(item.product_id)}
+                        alt={item.product_name}
+                        className="w-16 h-16 rounded-lg object-cover border border-border bg-muted shrink-0"
+                      />
+                      <div className="flex-1 min-w-0">
                         <p className="font-medium">{item.product_name}</p>
                         <p className="text-sm text-muted-foreground">
                           {formatPrice(item.product_price)} x {item.quantity}
