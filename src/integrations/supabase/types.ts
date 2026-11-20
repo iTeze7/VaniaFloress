@@ -332,6 +332,7 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      can_add_order_item: { Args: { p_order_id: string }; Returns: boolean }
       decrement_stock: {
         Args: { p_product_id: number; p_quantity: number }
         Returns: undefined
