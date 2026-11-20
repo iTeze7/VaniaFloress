@@ -336,6 +336,53 @@ export type Database = {
         Args: { p_product_id: number; p_quantity: number }
         Returns: undefined
       }
+      get_order_items_public: {
+        Args: { p_order_id: string }
+        Returns: {
+          created_at: string
+          id: string
+          order_id: string
+          product_id: number
+          product_name: string
+          product_price: number
+          quantity: number
+          total: number
+          user_id: string | null
+        }[]
+        SetofOptions: {
+          from: "*"
+          to: "order_items"
+          isOneToOne: false
+          isSetofReturn: true
+        }
+      }
+      get_order_public: {
+        Args: { p_order_id: string }
+        Returns: {
+          created_at: string
+          customer_email: string
+          customer_name: string
+          customer_phone: string | null
+          id: string
+          notes: string | null
+          payment_id: string | null
+          payment_method: string | null
+          shipping_address: string | null
+          shipping_cep: string | null
+          shipping_price: number
+          status: string
+          subtotal: number
+          total: number
+          updated_at: string
+          user_id: string | null
+        }[]
+        SetofOptions: {
+          from: "*"
+          to: "orders"
+          isOneToOne: false
+          isSetofReturn: true
+        }
+      }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]

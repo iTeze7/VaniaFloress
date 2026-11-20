@@ -343,16 +343,10 @@ const Checkout = () => {
       // Fetch order from DB and send WhatsApp message to store
       (async () => {
         try {
-          const { data: order } = await supabase
-            .from('orders')
-            .select('*')
-            .eq('id', mpOrderId)
-            .single();
+          const { data: orderRows } = await (supabase.rpc as any)('get_order_public', { p_order_id: mpOrderId });
+          const order = Array.isArray(orderRows) ? orderRows[0] : orderRows;
           
-          const { data: orderItemsData } = await supabase
-            .from('order_items')
-            .select('*')
-            .eq('order_id', mpOrderId);
+          const { data: orderItemsData } = await (supabase.rpc as any)('get_order_items_public', { p_order_id: mpOrderId });
           
           if (order && orderItemsData) {
             let message = '🌸 *Novo Pedido - Vânia Flores*\n\n';
@@ -588,9 +582,11 @@ const Checkout = () => {
         if (extra && id !== 'cartao-personalizado') notesArr.push(`Adicional: ${extra.name}`);
       });
 
-      const { data: order, error: orderError } = await supabase
+      const newOrderId = crypto.randomUUID();
+      const { error: orderError } = await supabase
         .from('orders')
         .insert({
+          id: newOrderId,
           customer_name: customerData.name,
           customer_email: customerData.email,
           customer_phone: customerData.phone,
@@ -604,9 +600,8 @@ const Checkout = () => {
           status: 'preparing',
           payment_method: paymentMethodLabel,
           notes: notesArr.length > 0 ? notesArr.join(' | ') : null,
-        })
-        .select('id')
-        .single();
+        });
+      const order = orderError ? null : { id: newOrderId };
 
       if (orderError) {
         if (import.meta.env.DEV) console.error('Order save error:', orderError);
