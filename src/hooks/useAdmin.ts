@@ -18,21 +18,29 @@ import { useAuth } from '@/contexts/AuthContext';
 export const useAdmin = () => {
   const { user, isAuthenticated } = useAuth();
   const [isAdmin, setIsAdmin] = useState(false);
-  const [isLoading, setIsLoading] = useState(true);
-  useEffect(() => {
-    const checkAdminRole = async () => {
-      if (!user) {
-        setIsAdmin(false);
-        setIsLoading(false);
-        return;
-      }
+  // ID do usuário cuja permissão já foi verificada. Enquanto for diferente do
+  // usuário atual, a checagem ainda está pendente — isso evita que o AdminGuard
+  // redirecione antes da consulta terminar (ex.: ao recarregar a página admin).
+  const [checkedUserId, setCheckedUserId] = useState<string | null>(null);
 
+  useEffect(() => {
+    if (!isAuthenticated || !user) {
+      setIsAdmin(false);
+      setCheckedUserId(null);
+      return;
+    }
+
+    let cancelled = false;
+
+    const checkAdminRole = async () => {
       const { data, error } = await supabase
         .from('user_roles')
         .select('role')
         .eq('user_id', user.id)
         .eq('role', 'admin')
         .maybeSingle();
+
+      if (cancelled) return;
 
       if (error) {
         if (import.meta.env.DEV) {
@@ -42,17 +50,18 @@ export const useAdmin = () => {
       } else {
         setIsAdmin(!!data);
       }
-      
-      setIsLoading(false);
+      setCheckedUserId(user.id);
     };
 
-    if (isAuthenticated) {
-      checkAdminRole();
-    } else {
-      setIsAdmin(false);
-      setIsLoading(false);
-    }
+    checkAdminRole();
+
+    return () => {
+      cancelled = true;
+    };
   }, [user, isAuthenticated]);
+
+  // Carregando enquanto há um usuário logado cuja permissão ainda não foi checada
+  const isLoading = !!user && checkedUserId !== user.id;
 
   return { isAdmin, isLoading };
 };
