@@ -15,6 +15,13 @@
       "when": 1795207037376,
       "tag": "0001_fix_order_items_insert_check",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1795354415375,
+      "tag": "0002_restrict_delivery_overrides_reads",
+      "breakpoints": true
     }
   ]
 }
