@@ -604,7 +604,7 @@ const Checkout = () => {
       const order = orderError ? null : { id: newOrderId };
 
       if (orderError) {
-        if (import.meta.env.DEV) console.error('Order save error:', orderError);
+        console.error('Order save error:', orderError);
         return null;
       }
 
@@ -686,7 +686,12 @@ const Checkout = () => {
   const handlePixPayment = async () => {
     setIsProcessing(true);
     try {
-      await saveOrderToDatabase('PIX');
+      let savedId = await saveOrderToDatabase('PIX');
+      if (!savedId) savedId = await saveOrderToDatabase('PIX');
+      if (!savedId) {
+        toast.error('Não conseguimos registrar seu pedido. Verifique sua internet e tente novamente.');
+        return;
+      }
       setPaymentStep('pix_waiting');
       toast.success('Pedido registrado! Realize o PIX para confirmar.');
     } catch (err) {
@@ -699,7 +704,8 @@ const Checkout = () => {
   const handleCardPayment = async () => {
     setIsProcessing(true);
     try {
-      const orderId = await saveOrderToDatabase('Cartão (Mercado Pago)');
+      let orderId = await saveOrderToDatabase('Cartão (Mercado Pago)');
+      if (!orderId) orderId = await saveOrderToDatabase('Cartão (Mercado Pago)');
       if (!orderId) {
         toast.error('Erro ao registrar pedido. Tente novamente.');
         return;
