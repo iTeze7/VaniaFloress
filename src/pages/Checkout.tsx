@@ -617,7 +617,9 @@ const Checkout = () => {
           quantity: item.quantity,
           total: item.price * item.quantity,
         }));
-        await supabase.from('order_items').insert(orderItems);
+        let { error: itemsError } = await supabase.from('order_items').insert(orderItems);
+        if (itemsError) ({ error: itemsError } = await supabase.from('order_items').insert(orderItems));
+        if (itemsError) console.error('Order items save error:', itemsError);
 
         for (const item of items) {
           await (supabase.rpc as any)('decrement_stock', {
