@@ -1,5 +1,5 @@
-import heroBg from '@/assets/hero-black-friday-desktop.webp.asset.json';
-import heroBgMobile from '@/assets/hero-black-friday-mobile.webp.asset.json';
+import heroBg from '@/assets/hero-black-friday-desktop.jpg';
+import heroBgMobile from '@/assets/hero-black-friday-mobile.jpg';
 
 const Hero = () => {
   const scrollToProducts = () => {
