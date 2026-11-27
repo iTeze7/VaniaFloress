@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import Header from '@/components/Header';
+import BlackFridayTicker from '@/components/BlackFridayTicker';
 import Hero from '@/components/Hero';
 import ProductGrid from '@/components/ProductGrid';
 import WhyChooseUs from '@/components/WhyChooseUs';
@@ -42,7 +43,8 @@ const Index = () => {
         jsonLd={faqJsonLd}
       />
       <Header />
-      <main className="flex-1">
+      <main className="flex-1 pt-20">
+        <BlackFridayTicker />
         <Hero />
         <ProductGrid />
         <WhyChooseUs />
