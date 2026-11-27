@@ -1,6 +1,10 @@
 {
   "rewrites": [
     {
+      "source": "/__l5e/assets-v1/:path*",
+      "destination": "https://id-preview--0df70696-c39b-41c9-ac62-4ed7d70660db.lovable.app/__l5e/assets-v1/:path*"
+    },
+    {
       "source": "/(.*)",
       "destination": "/index.html"
     }
