@@ -49,14 +49,6 @@
     --shadow-card: 0 8px 30px -10px hsl(340 15% 20% / 0.1);
     --shadow-hover: 0 12px 40px -12px hsl(340 45% 55% / 0.25);
 
-    /* Campanha Black Friday */
-    --black-friday: 330 28% 10%;
-    --black-friday-foreground: 38 58% 82%;
-    --black-friday-border: 38 48% 58%;
-    --gradient-black-friday: linear-gradient(110deg, hsl(330 30% 8%) 0%, hsl(340 28% 17%) 50%, hsl(330 30% 8%) 100%);
-    --shadow-black-friday: 0 12px 32px -14px hsl(330 40% 18% / 0.55);
-
-
     /* Sidebar defaults */
     --sidebar-background: 0 0% 98%;
     --sidebar-foreground: 240 5.3% 26.1%;
@@ -245,70 +237,6 @@
     to {
       opacity: 1;
       transform: scale(1);
-    }
-  }
-
-  .black-friday-ticker-wrapper {
-    @apply relative z-20 bg-background;
-  }
-
-  .black-friday-ticker {
-    @apply relative block w-full overflow-hidden rounded-2xl border cursor-pointer;
-    border-color: hsl(var(--black-friday-border) / 0.65);
-    background: var(--gradient-black-friday);
-    color: hsl(var(--black-friday-foreground));
-    box-shadow: var(--shadow-black-friday);
-  }
-
-  .black-friday-ticker:focus-visible {
-    outline: 2px solid hsl(var(--black-friday-border));
-    outline-offset: 3px;
-  }
-
-  .black-friday-ticker__track {
-    display: flex;
-    width: max-content;
-    animation: blackFridayLoop 24s linear infinite;
-    will-change: transform;
-  }
-
-  .black-friday-ticker:hover .black-friday-ticker__track {
-    animation-play-state: paused;
-  }
-
-  .black-friday-ticker__group {
-    display: flex;
-    flex-shrink: 0;
-    align-items: center;
-    padding: 0.9rem 0;
-  }
-
-  .black-friday-ticker__item {
-    @apply flex items-center gap-2 whitespace-nowrap text-xs font-bold uppercase;
-    margin: 0 1.4rem;
-    letter-spacing: 0.2em;
-  }
-
-  @keyframes blackFridayLoop {
-    to {
-      transform: translateX(-50%);
-    }
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .black-friday-ticker__track {
-      animation: none;
-    }
-  }
-
-  @media (max-width: 639px) {
-    .black-friday-ticker__group {
-      padding: 0.75rem 0;
-    }
-
-    .black-friday-ticker__item {
-      margin: 0 1rem;
-      font-size: 0.68rem;
     }
   }
 

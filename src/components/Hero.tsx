@@ -1,28 +1,26 @@
-import heroBg from '@/assets/hero-black-friday-desktop.webp.asset.json';
-import heroBgMobile from '@/assets/hero-black-friday-mobile.webp.asset.json';
+import heroBg from '@/assets/hero-bg-desktop.jpg';
+import heroBgMobile from '@/assets/hero-bg-mobile.jpg';
 
 const Hero = () => {
-  const scrollToOffers = () => {
-    window.dispatchEvent(new CustomEvent('filterCategory', { detail: 'promocoes' }));
-    document.getElementById('produtos')?.scrollIntoView({ behavior: 'smooth' });
+  const scrollToProducts = () => {
+    const element = document.getElementById('produtos');
+    if (element) {
+      element.scrollIntoView({ behavior: 'smooth' });
+    }
   };
 
   return (
-    <section className="relative w-full flex items-end justify-center overflow-hidden pb-12 sm:pb-20 min-h-[85vh] sm:min-h-[80vh] lg:min-h-[calc(100vh-8.5rem)]">
+    <section className="relative w-full flex items-end justify-center overflow-hidden pb-12 sm:pb-20 min-h-[85vh] sm:min-h-[80vh] lg:min-h-screen">
+      {/* Background Image - responsive: vertical art for mobile, wide for desktop */}
       <div className="absolute inset-0">
         <picture>
-          <source
-            media="(min-width: 640px)"
-            srcSet={heroBg.url}
-            width={1679}
-            height={937}
-          />
+          <source media="(min-width: 640px)" srcSet={heroBg} />
           <img
-            src={heroBgMobile.url}
-            alt="Vânia Flores — Black Friday com ofertas especiais em flores e cestas"
+            src={heroBgMobile}
+            alt="Vânia Flores - Buquês e arranjos florais"
             className="w-full h-full object-cover object-center"
-            width={937}
-            height={1679}
+            width={1920}
+            height={1080}
             loading="eager"
             fetchPriority="high"
             decoding="async"
@@ -36,10 +34,10 @@ const Hero = () => {
 
         <div className="flex flex-col sm:flex-row gap-4 justify-center items-center fade-in">
           <button
-            onClick={scrollToOffers}
+            onClick={scrollToProducts}
             className="btn-primary text-lg shadow-xl"
           >
-            Ver Ofertas Black Friday
+            Ver Produtos
           </button>
           <a
             href="https://wa.me/5511974778870"
