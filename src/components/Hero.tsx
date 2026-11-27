@@ -1,5 +1,5 @@
-import heroBg from '@/assets/hero-bg-desktop.jpg';
-import heroBgMobile from '@/assets/hero-bg-mobile.jpg';
+import heroBg from '@/assets/hero-black-friday-desktop.webp.asset.json';
+import heroBgMobile from '@/assets/hero-black-friday-mobile.webp.asset.json';
 
 const Hero = () => {
   const scrollToProducts = () => {
@@ -14,13 +14,13 @@ const Hero = () => {
       {/* Background Image - responsive: vertical art for mobile, wide for desktop */}
       <div className="absolute inset-0">
         <picture>
-          <source media="(min-width: 640px)" srcSet={heroBg} />
+          <source media="(min-width: 640px)" srcSet={heroBg.url} width={1679} height={937} />
           <img
-            src={heroBgMobile}
-            alt="Vânia Flores - Buquês e arranjos florais"
+            src={heroBgMobile.url}
+            alt="Vânia Flores — Black Friday com ofertas especiais em flores e cestas"
             className="w-full h-full object-cover object-center"
-            width={1920}
-            height={1080}
+            width={937}
+            height={1679}
             loading="eager"
             fetchPriority="high"
             decoding="async"
