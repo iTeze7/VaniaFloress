@@ -1,8 +1,32 @@
 import { Gift, TreePine } from 'lucide-react';
+import { useEffect, useState } from 'react';
 import heroBg from '@/assets/hero-natal-enviado-desktop.webp.asset.json';
 import heroBgMobile from '@/assets/hero-natal-enviado-mobile.webp.asset.json';
+import videoDesktop from '@/assets/hero-natal-video-desktop.mp4.asset.json';
+import videoMobile from '@/assets/hero-natal-video-mobile.mp4.asset.json';
 
 const Hero = () => {
+  const [videoSource, setVideoSource] = useState<string | null>(null);
+  const [desktop, setDesktop] = useState(false);
+  const [videoFailed, setVideoFailed] = useState(false);
+
+  useEffect(() => {
+    const wide = window.matchMedia('(min-width: 640px)');
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const update = () => {
+      setDesktop(wide.matches);
+      setVideoSource(reduced.matches ? null : wide.matches ? videoDesktop.url : videoMobile.url);
+      setVideoFailed(false);
+    };
+    update();
+    wide.addEventListener('change', update);
+    reduced.addEventListener('change', update);
+    return () => {
+      wide.removeEventListener('change', update);
+      reduced.removeEventListener('change', update);
+    };
+  }, []);
+
   const scrollToProducts = () => {
     const element = document.getElementById('produtos');
     if (element) {
@@ -23,10 +47,25 @@ const Hero = () => {
             width={937}
             height={1678}
             loading="eager"
-            fetchPriority="high"
             decoding="async"
           />
         </picture>
+        {videoSource && !videoFailed && (
+          <video
+            key={videoSource}
+            data-testid="christmas-hero-video"
+            aria-label="Banner natalino animado da Vânia Flores"
+            src={videoSource}
+            poster={desktop ? heroBg.url : heroBgMobile.url}
+            autoPlay
+            muted
+            loop
+            playsInline
+            preload="auto"
+            onError={() => setVideoFailed(true)}
+            className="absolute inset-0 h-full w-full object-cover object-center"
+          />
+        )}
         <div className="absolute inset-0 bg-gradient-to-t from-background/60 via-background/10 to-transparent" />
       </div>
 
