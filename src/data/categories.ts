@@ -9,7 +9,7 @@ export const mainCategories: Category[] = [
   { id: 'cestas', name: 'Cestas', emoji: '🎁' },
   { id: 'arranjos', name: 'Arranjos', emoji: '🌸' },
   { id: 'datas-comemorativas', name: 'Datas Comemorativas', emoji: '🎉' },
-  { id: 'promocoes', name: 'Black Friday', emoji: '🖤' },
+  { id: 'promocoes', name: 'Promoções', emoji: '🔥' },
 ];
 
 // Mapear para a categoria do products.ts

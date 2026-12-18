@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import config from '../../vercel.json';
-import desktop from '../assets/hero-black-friday-desktop.webp.asset.json';
-import mobile from '../assets/hero-black-friday-mobile.webp.asset.json';
+import desktop from '../assets/hero-natal-enviado-desktop.webp.asset.json';
+import mobile from '../assets/hero-natal-enviado-mobile.webp.asset.json';
 
 describe('Vercel media routing', () => {
   it('routes both hero assets to the media host before the HTML fallback', () => {

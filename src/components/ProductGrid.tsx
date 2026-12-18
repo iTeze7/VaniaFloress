@@ -129,7 +129,7 @@ const ProductGrid = () => {
     { id: 'cestas', label: 'Cestas', emoji: '🎁' },
     { id: 'arranjos', label: 'Arranjos', emoji: '🌸' },
     { id: 'datas-comemorativas', label: 'Datas Comemorativas', emoji: '🎉' },
-    { id: 'promocoes', label: 'Black Friday', emoji: '🖤' },
+    { id: 'promocoes', label: 'Promoções', emoji: '🔥' },
   ];
 
   // Listen for search events from Header
