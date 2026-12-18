@@ -242,6 +242,35 @@
 
 }
 
+@layer utilities {
+  .christmas-effects { --snow-color: 0 0% 100%; --star-color: 40 72% 69%; }
+  .christmas-snow {
+    top: -12px;
+    background: hsl(var(--snow-color) / 0.8);
+    box-shadow: 0 0 5px hsl(var(--snow-color) / 0.35);
+    animation: christmasSnowfall linear infinite;
+  }
+  .christmas-star {
+    color: hsl(var(--star-color));
+    text-shadow: 0 0 8px hsl(var(--snow-color) / 0.7);
+    animation: christmasTwinkle 4s ease-in-out infinite;
+  }
+  @keyframes christmasSnowfall {
+    from { transform: translate3d(0, -10px, 0); opacity: 0; }
+    12% { opacity: 0.75; }
+    85% { opacity: 0.55; }
+    to { transform: translate3d(38px, 110vh, 0); opacity: 0; }
+  }
+  @keyframes christmasTwinkle {
+    0%, 100% { opacity: 0.15; transform: scale(0.75); }
+    50% { opacity: 0.85; transform: scale(1.1); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .christmas-snow { display: none; }
+    .christmas-star { animation: none; opacity: 0.45; }
+  }
+}
+
 /* Custom scrollbar */
 ::-webkit-scrollbar {
   width: 8px;

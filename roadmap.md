@@ -1,3 +1,4 @@
 # Trabalho atual
-- [ ] Editar as artes de computador e celular com decoração natalina, preservando os textos e a composição.
-- [ ] Aplicar as duas artes no site, conferir o carregamento e entregar os arquivos.
+- [x] Usar as duas fotos natalinas enviadas, sem Black Friday ou Ofertas Especiais nas imagens.
+- [x] Acrescentar estrelas cintilantes e neve suave, mantendo as fotos intactas.
+- [x] Conferir as fotos e os efeitos no computador e celular.
