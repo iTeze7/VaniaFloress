@@ -1,4 +1,4 @@
-import { Heart, Truck, Award, Clock } from 'lucide-react';
+import { Heart, Truck, Award, Clock, TreePine } from 'lucide-react';
 
 const reasons = [
   {
@@ -27,6 +27,10 @@ const WhyChooseUs = () => {
   return (
     <section className="py-20 bg-accent/30">
       <div className="container mx-auto px-4">
+        <p className="mb-3 flex items-center justify-center gap-2 text-sm font-semibold uppercase tracking-[0.16em] text-christmas-green">
+          <TreePine size={18} className="text-christmas-red" />
+          Um Natal cheio de carinho
+        </p>
         <h2 className="section-title">Por que nos escolher?</h2>
         <p className="section-subtitle">
           Há mais de 10 anos transformando momentos especiais em memórias inesquecíveis

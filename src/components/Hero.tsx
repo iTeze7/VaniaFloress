@@ -1,3 +1,4 @@
+import { Gift, TreePine } from 'lucide-react';
 import heroBg from '@/assets/hero-natal-enviado-desktop.webp.asset.json';
 import heroBgMobile from '@/assets/hero-natal-enviado-mobile.webp.asset.json';
 
@@ -47,6 +48,12 @@ const Hero = () => {
 
       <div className="container mx-auto px-4 text-center relative z-10">
         <h1 className="sr-only">Vânia Flores — Buquês, Cestas e Arranjos Florais em Guarulhos/SP</h1>
+
+        <p className="christmas-hero-message fade-in">
+          <TreePine size={20} />
+          Feliz Natal
+          <Gift size={19} />
+        </p>
 
         <div className="flex flex-col sm:flex-row gap-4 justify-center items-center fade-in">
           <button

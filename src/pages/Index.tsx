@@ -2,6 +2,8 @@ import { useEffect } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import Header from '@/components/Header';
 import Hero from '@/components/Hero';
+import ChristmasAtmosphere from '@/components/ChristmasAtmosphere';
+import ChristmasGreeting from '@/components/ChristmasGreeting';
 import ProductGrid from '@/components/ProductGrid';
 import WhyChooseUs from '@/components/WhyChooseUs';
 import FAQ, { faqs } from '@/components/FAQ';
@@ -34,16 +36,18 @@ const Index = () => {
   };
 
   return (
-    <div className="min-h-screen flex flex-col">
+    <div className="christmas-site min-h-screen flex flex-col">
       <SEO
         title="Vânia Flores | Floricultura & Presentes em Guarulhos/SP"
         description="Floricultura em Guarulhos/SP: buquês artesanais, cestas de presentes e arranjos florais com flores frescas. Entrega no mesmo dia, PIX e cartão."
         path="/"
         jsonLd={faqJsonLd}
       />
+      <ChristmasAtmosphere />
       <Header />
-      <main className="flex-1">
+      <main className="christmas-main flex-1">
         <Hero />
+        <ChristmasGreeting />
         <ProductGrid />
         <WhyChooseUs />
         <FAQ />

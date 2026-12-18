@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { Gift } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { Product } from '@/data/products';
 import { products as staticProducts } from '@/data/products';
@@ -277,6 +278,10 @@ const ProductGrid = () => {
       <div className="container mx-auto px-4">
         {/* Section Header */}
         <div className="text-center mb-12">
+          <p className="mb-4 inline-flex items-center gap-2 rounded-full border border-christmas-gold/30 bg-christmas-gold/10 px-4 py-2 text-sm font-semibold text-christmas-green">
+            <Gift size={17} className="text-christmas-red" />
+            Presentes que espalham amor neste Natal
+          </p>
           <h2 className="section-title">
             Nossos <span className="gradient-text">Produtos</span>
           </h2>

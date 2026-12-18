@@ -1,10 +1,21 @@
-import { Instagram, Phone, MapPin, Laptop } from 'lucide-react';
+import { Instagram, Phone, MapPin, Laptop, Gift, TreePine } from 'lucide-react';
 import logoImage from '@/assets/logo.png';
 
 const Footer = () => {
   return (
     <footer id="contato" className="bg-accent/30 pt-16 pb-8">
       <div className="container mx-auto px-4">
+        <div className="mb-12 border-b border-christmas-gold/30 pb-10 text-center">
+          <div className="mb-3 flex items-center justify-center gap-4 text-christmas-green">
+            <TreePine size={34} aria-hidden="true" />
+            <h3 className="font-serif text-4xl font-bold">Feliz <span className="text-christmas-red">Natal!</span></h3>
+            <Gift size={32} className="text-christmas-red" aria-hidden="true" />
+          </div>
+          <p className="mx-auto max-w-2xl text-muted-foreground">
+            Que cada presente leve carinho, flores e boas lembranças para quem você ama.
+          </p>
+        </div>
+
         <div className="grid grid-cols-1 md:grid-cols-3 gap-10 mb-12">
           {/* Brand */}
           <div>

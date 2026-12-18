@@ -95,7 +95,7 @@ const Header = () => {
 
   return (
     <>
-      <header className="fixed top-0 left-0 right-0 z-50 glass-effect border-b border-border">
+      <header className="fixed top-0 left-0 right-0 z-50 glass-effect border-b border-christmas-gold/30">
         <div className="container mx-auto px-4">
 
 
@@ -328,6 +328,7 @@ const Header = () => {
             </nav>
           )}
         </div>
+        <div aria-hidden="true" className="christmas-header-lights" />
       </header>
 
       <AuthModal isOpen={isAuthModalOpen} onClose={() => setIsAuthModalOpen(false)} />

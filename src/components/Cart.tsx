@@ -1,5 +1,5 @@
 import { useNavigate } from 'react-router-dom';
-import { X, Minus, Plus, Trash2, ShoppingBag } from 'lucide-react';
+import { X, Minus, Plus, Trash2, ShoppingBag, Gift } from 'lucide-react';
 import { useCartContext } from '@/contexts/CartContext';
 
 const Cart = () => {
@@ -40,10 +40,16 @@ const Cart = () => {
       <div className="fixed top-0 right-0 h-full w-full sm:w-[450px] bg-card z-50 shadow-2xl slide-in-right overflow-hidden">
         <div className="flex flex-col h-full">
           {/* Header */}
-          <div className="flex items-center justify-between p-5 border-b border-border shrink-0">
+          <div className="flex items-center justify-between border-b border-christmas-gold/30 bg-christmas-cream/70 p-5 shrink-0">
             <div className="flex items-center gap-3">
               <ShoppingBag className="text-primary" size={24} />
-              <h2 className="font-serif text-2xl font-bold">Seu Carrinho</h2>
+              <div>
+                <h2 className="font-serif text-2xl font-bold">Seu Carrinho</h2>
+                <p className="flex items-center gap-1 text-xs text-christmas-green">
+                  <Gift size={13} className="text-christmas-red" />
+                  Presentes escolhidos com carinho
+                </p>
+              </div>
             </div>
             <button
               onClick={closeCart}
