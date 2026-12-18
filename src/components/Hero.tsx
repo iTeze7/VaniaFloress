@@ -1,5 +1,5 @@
-import heroBg from '@/assets/hero-black-friday-desktop.jpg';
-import heroBgMobile from '@/assets/hero-black-friday-mobile.jpg';
+import heroBg from '@/assets/hero-natal-desktop.webp.asset.json';
+import heroBgMobile from '@/assets/hero-natal-mobile.webp.asset.json';
 
 const Hero = () => {
   const scrollToProducts = () => {
@@ -17,7 +17,7 @@ const Hero = () => {
           <source media="(min-width: 640px)" srcSet={heroBg.url} width={1679} height={937} />
           <img
             src={heroBgMobile.url}
-            alt="Vânia Flores — Black Friday com ofertas especiais em flores e cestas"
+            alt="Vânia Flores — Flores e cestas com decoração natalina delicada"
             className="w-full h-full object-cover object-center"
             width={937}
             height={1679}
