@@ -6,8 +6,8 @@ import videoDesktop from '@/assets/hero-natal-video-desktop.mp4.asset.json';
 import videoMobile from '@/assets/hero-natal-video-mobile.mp4.asset.json';
 
 const Hero = () => {
-  const [videoSource, setVideoSource] = useState<string | null>(null);
-  const [desktop, setDesktop] = useState(false);
+  const [desktop, setDesktop] = useState(() => window.matchMedia('(min-width: 640px)').matches);
+  const videoSource = desktop ? videoDesktop.url : videoMobile.url;
   const [videoFailed, setVideoFailed] = useState(false);
   const videoRef = useRef<HTMLVideoElement>(null);
 
@@ -16,23 +16,32 @@ const Hero = () => {
     if (!video || !videoSource || videoFailed) return;
     video.muted = true;
     video.defaultMuted = true;
-    void video.play().catch(() => { /* Keep the artwork visible if autoplay is blocked. */ });
+    const start = () => {
+      if (document.visibilityState === 'hidden') return;
+      video.muted = true;
+      void video.play().catch(() => { /* Retry when media is ready or the page becomes visible. */ });
+    };
+    video.addEventListener('loadeddata', start);
+    video.addEventListener('canplay', start);
+    document.addEventListener('visibilitychange', start);
+    start();
+    return () => {
+      video.removeEventListener('loadeddata', start);
+      video.removeEventListener('canplay', start);
+      document.removeEventListener('visibilitychange', start);
+    };
   }, [videoSource, videoFailed]);
 
   useEffect(() => {
     const wide = window.matchMedia('(min-width: 640px)');
-    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
     const update = () => {
       setDesktop(wide.matches);
-      setVideoSource(reduced.matches ? null : wide.matches ? videoDesktop.url : videoMobile.url);
       setVideoFailed(false);
     };
     update();
     wide.addEventListener('change', update);
-    reduced.addEventListener('change', update);
     return () => {
       wide.removeEventListener('change', update);
-      reduced.removeEventListener('change', update);
     };
   }, []);
 
