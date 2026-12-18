@@ -23,6 +23,7 @@ export type Database = {
           order_id: string | null
           title: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -58,6 +59,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -87,6 +89,7 @@ export type Database = {
           special_enabled: boolean
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           afternoon_enabled?: boolean
           created_at?: string
@@ -121,6 +124,7 @@ export type Database = {
           total: number
           user_id: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -172,6 +176,7 @@ export type Database = {
           updated_at: string
           user_id: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           customer_email: string
@@ -233,6 +238,7 @@ export type Database = {
           updated_at: string
           validity: string | null
         }
+        ComputedFields: never
         Insert: {
           care?: string[] | null
           category: string
@@ -288,6 +294,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           email: string
@@ -313,6 +320,7 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
