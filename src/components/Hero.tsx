@@ -1,4 +1,4 @@
-import { Gift, TreePine, Play, Pause } from 'lucide-react';
+import { Gift, TreePine } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import heroBg from '@/assets/hero-natal-enviado-desktop.webp.asset.json';
 import heroBgMobile from '@/assets/hero-natal-enviado-mobile.webp.asset.json';
@@ -9,7 +9,6 @@ const Hero = () => {
   const [videoSource, setVideoSource] = useState<string | null>(null);
   const [desktop, setDesktop] = useState(false);
   const [videoFailed, setVideoFailed] = useState(false);
-  const [playing, setPlaying] = useState(false);
   const videoRef = useRef<HTMLVideoElement>(null);
 
   useEffect(() => {
@@ -17,25 +16,8 @@ const Hero = () => {
     if (!video || !videoSource || videoFailed) return;
     video.muted = true;
     video.defaultMuted = true;
-    void video.play().catch(() => setPlaying(false));
+    void video.play().catch(() => { /* Keep the artwork visible if autoplay is blocked. */ });
   }, [videoSource, videoFailed]);
-
-  const togglePlayback = () => {
-    if (playing) {
-      videoRef.current?.pause();
-      return;
-    }
-    if (!videoSource || videoFailed) {
-      setVideoFailed(false);
-      setVideoSource(desktop ? videoDesktop.url : videoMobile.url);
-      return;
-    }
-    const video = videoRef.current;
-    if (video) {
-      video.muted = true;
-      void video.play().catch(() => setPlaying(false));
-    }
-  };
 
   useEffect(() => {
     const wide = window.matchMedia('(min-width: 640px)');
@@ -44,7 +26,6 @@ const Hero = () => {
       setDesktop(wide.matches);
       setVideoSource(reduced.matches ? null : wide.matches ? videoDesktop.url : videoMobile.url);
       setVideoFailed(false);
-      setPlaying(false);
     };
     update();
     wide.addEventListener('change', update);
@@ -91,24 +72,12 @@ const Hero = () => {
             loop
             playsInline
             preload="auto"
-            onPlaying={() => setPlaying(true)}
-            onPause={() => setPlaying(false)}
-            onError={() => { setVideoFailed(true); setPlaying(false); }}
+            onError={() => setVideoFailed(true)}
             className="absolute inset-0 h-full w-full object-cover object-center"
           />
         )}
         <div className="absolute inset-0 bg-gradient-to-t from-background/60 via-background/10 to-transparent" />
       </div>
-
-      <button
-        type="button"
-        onClick={togglePlayback}
-        className="absolute bottom-3 right-3 z-20 inline-flex items-center gap-2 rounded-full border border-christmas-gold/40 bg-card/90 px-3 py-2 text-xs font-semibold text-christmas-green shadow-sm backdrop-blur-sm"
-        aria-label={playing ? 'Pausar animação natalina' : 'Reproduzir animação natalina'}
-      >
-        {playing ? <Pause size={14} /> : <Play size={14} />}
-        {playing ? 'Pausar animação' : 'Reproduzir animação'}
-      </button>
 
       <div aria-hidden="true" data-testid="christmas-effects" className="christmas-effects absolute inset-0 pointer-events-none overflow-hidden">
         {Array.from({ length: 30 }, (_, i) => (
