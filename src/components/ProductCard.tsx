@@ -13,7 +13,7 @@ interface ProductCardProps {
 }
 
 const ProductCard = ({ product, index, stock, isPromotional, promotionalLabel }: ProductCardProps) => {
-  const { addItem } = useCartContext();
+  const { addItem, canAddItem } = useCartContext();
   const [isAdded, setIsAdded] = useState(false);
   const [isVisible, setIsVisible] = useState(false);
   const cardRef = useRef<HTMLElement>(null);
@@ -37,15 +37,16 @@ const ProductCard = ({ product, index, stock, isPromotional, promotionalLabel }:
     return () => observer.disconnect();
   }, [index]);
 
-  const handleAddToCart = (e: React.MouseEvent) => {
+  const handleAddToCart = async (e: React.MouseEvent) => {
     e.stopPropagation();
-    addItem({
+    const added = await addItem({
       id: product.id,
       name: product.name,
       price: product.price,
       image: product.image,
     });
     
+    if (!added) return;
     setIsAdded(true);
     setTimeout(() => setIsAdded(false), 1500);
   };
@@ -159,7 +160,7 @@ const ProductCard = ({ product, index, stock, isPromotional, promotionalLabel }:
 
           <button
             onClick={handleAddToCart}
-            disabled={isAdded || stock === 0}
+            disabled={isAdded || isOutOfStock || !canAddItem(product.id, stock)}
             className={`flex items-center gap-2 px-4 py-2.5 rounded-full font-medium transition-all duration-300 ${
               isAdded
                 ? 'bg-secondary text-secondary-foreground'

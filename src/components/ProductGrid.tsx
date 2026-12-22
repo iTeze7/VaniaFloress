@@ -92,6 +92,7 @@ const ProductGrid = () => {
     };
     
     fetchProducts();
+    window.addEventListener('focus', fetchProducts);
     
     // Subscribe to realtime updates
     const channel = supabase
@@ -119,6 +120,7 @@ const ProductGrid = () => {
       .subscribe();
     
     return () => {
+      window.removeEventListener('focus', fetchProducts);
       supabase.removeChannel(channel);
     };
   }, []);

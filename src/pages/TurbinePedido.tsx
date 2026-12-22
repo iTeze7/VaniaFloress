@@ -18,7 +18,7 @@ const TurbinePedido = () => {
   const initialCategory = (searchParams.get('categoria') as ExtraCategory) || 'todos';
   const [activeCategory, setActiveCategory] = useState<ExtraCategory>(initialCategory);
   const navigate = useNavigate();
-  const { addItem } = useCartContext();
+  const { addItem, canAddItem } = useCartContext();
   const [addedItems, setAddedItems] = useState<Record<string, boolean>>({});
   const [selectedVariants, setSelectedVariants] = useState<Record<number, ExtraVariant>>({});
   const [dbProducts, setDbProducts] = useState<ExtraProduct[]>([]);
@@ -68,6 +68,7 @@ const TurbinePedido = () => {
     };
 
     fetchProducts();
+    window.addEventListener('focus', fetchProducts);
 
     // Realtime updates
     const channel = supabase
@@ -77,7 +78,7 @@ const TurbinePedido = () => {
       })
       .subscribe();
 
-    return () => { supabase.removeChannel(channel); };
+    return () => { window.removeEventListener('focus', fetchProducts); supabase.removeChannel(channel); };
   }, []);
 
   const categories: { id: ExtraCategory; label: string; emoji: string }[] = [
@@ -100,17 +101,19 @@ const TurbinePedido = () => {
     return price.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
   };
 
-  const handleAddToCart = (product: ExtraProduct) => {
+  const handleAddToCart = async (product: ExtraProduct) => {
     const variant = selectedVariants[product.id];
     const itemKey = variant ? `${product.id}-${variant.id}` : `${product.id}`;
     
-    addItem({
+    const added = await addItem({
       id: product.id,
       name: variant ? `${product.name} - ${variant.name}` : product.name,
       price: product.price,
       image: variant ? variant.image : product.image,
+      variant: variant?.name,
     });
     
+    if (!added) return;
     setAddedItems(prev => ({ ...prev, [itemKey]: true }));
     setTimeout(() => {
       setAddedItems(prev => ({ ...prev, [itemKey]: false }));
@@ -270,7 +273,7 @@ const TurbinePedido = () => {
 
                       <button
                         onClick={() => handleAddToCart(product)}
-                        disabled={isAdded || isOutOfStock || (product.variants && !selectedVariant)}
+                        disabled={isAdded || isOutOfStock || !canAddItem(product.id, stock) || (product.variants && !selectedVariant)}
                         className={`flex items-center gap-2 px-4 py-2.5 rounded-full font-medium transition-all duration-300 ${
                           isAdded
                             ? 'bg-secondary text-secondary-foreground'

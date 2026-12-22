@@ -15,7 +15,7 @@ import { toast } from 'sonner';
 const ProductDetails = () => {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
-  const { addItem, openCart } = useCartContext();
+  const { addItem, openCart, canAddItem } = useCartContext();
 
   const staticProduct = id ? getProductById(Number(id)) : undefined;
   const [dbProduct, setDbProduct] = useState<Product | null>(null);
@@ -69,7 +69,7 @@ const ProductDetails = () => {
         });
         setStock(data.stock);
       } else {
-        setDbProduct(staticProduct || null);
+        setDbProduct(null);
         setStock(undefined);
       }
 
@@ -77,6 +77,8 @@ const ProductDetails = () => {
     };
 
     fetchProduct();
+    window.addEventListener('focus', fetchProduct);
+    return () => window.removeEventListener('focus', fetchProduct);
   }, [id, staticProduct]);
 
   const product = dbProduct;
@@ -144,15 +146,16 @@ const ProductDetails = () => {
     setSelectedColor(product.colorVariants[nextIndex].color);
   };
 
-  const handleAddToCart = () => {
+  const handleAddToCart = async () => {
     const colorLabel = hasColorVariants ? getCurrentVariant()?.colorLabel : undefined;
-    addItem({
+    const added = await addItem({
       id: product.id,
       name: colorLabel ? `${product.name} (${colorLabel})` : product.name,
       price: product.price,
       image: currentImage,
       variant: colorLabel || undefined,
     });
+    if (!added) return;
     toast.success('Produto adicionado ao carrinho!', {
       description: colorLabel ? `${product.name} - ${colorLabel}` : product.name,
       action: {
@@ -308,7 +311,7 @@ const ProductDetails = () => {
               {/* Add to cart button */}
               <button
                 onClick={handleAddToCart}
-                disabled={stock !== undefined && stock <= 0}
+                disabled={stock === undefined || stock <= 0 || !canAddItem(product.id, stock)}
                 className={`w-full flex items-center justify-center gap-3 text-lg py-4 rounded-full font-medium transition-all ${
                   stock !== undefined && stock <= 0
                     ? 'bg-muted text-muted-foreground cursor-not-allowed'

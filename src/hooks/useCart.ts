@@ -1,7 +1,9 @@
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useRef } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/contexts/AuthContext';
 import { products } from '@/data/products';
+import { cartQuantity, reconcileCart, cartSubtotal, money } from '@/lib/cartInventory';
+import { toast } from 'sonner';
 
 export interface CartItem {
   id: number;
@@ -27,41 +29,37 @@ const CART_KEY = 'vaniaflores_cart';
 const SHIPPING_KEY = 'vaniaflores_shipping';
 
 export const useCart = () => {
-  const { user, isAuthenticated } = useAuth();
+  const { user, isAuthenticated, isLoading: authLoading } = useAuth();
   const [items, setItems] = useState<CartItem[]>([]);
   const [isOpen, setIsOpen] = useState(false);
   const [shipping, setShipping] = useState<ShippingInfo | null>(null);
-  const [isSyncing, setIsSyncing] = useState(false);
+  const [isSyncing, setIsSyncing] = useState(true);
+
+  const itemsRef = useRef(items);
+  const mutationQueue = useRef<Promise<unknown>>(Promise.resolve());
+  const [stockById, setStockById] = useState<Record<number, number>>({});
+  const commitItems = (next: CartItem[]) => {
+    itemsRef.current = next;
+    setItems(next);
+  };
+  useEffect(() => { itemsRef.current = items; }, [items]);
 
   // Load cart from localStorage initially (only for guests) and refresh prices from DB
   useEffect(() => {
+    if (authLoading) return;
     if (!isAuthenticated) {
       const savedCart = localStorage.getItem(CART_KEY);
       if (savedCart) {
         try {
           const parsed = JSON.parse(savedCart) as CartItem[];
-          setItems(parsed);
-          // Refresh prices from DB to ensure latest values
-          if (parsed.length > 0) {
-            (async () => {
-              const ids = Array.from(new Set(parsed.map(i => i.id)));
-              const { data } = await supabase
-                .from('products')
-                .select('id, name, price')
-                .in('id', ids);
-              if (data) {
-                const priceMap = new Map(data.map(p => [p.id, p]));
-                setItems(prev => prev.map(item => {
-                  const fresh = priceMap.get(item.id);
-                  if (!fresh) return item;
-                  return { ...item, name: fresh.name, price: Number(fresh.price) };
-                }));
-              }
-            })();
-          }
+          void refreshPricesFromDatabase(parsed).then(commitItems).finally(() => setIsSyncing(false));
         } catch {
-          setItems([]);
+          commitItems([]);
+          setIsSyncing(false);
         }
+      } else {
+        commitItems([]);
+        setIsSyncing(false);
       }
 
       const savedShipping = localStorage.getItem(SHIPPING_KEY);
@@ -73,18 +71,18 @@ export const useCart = () => {
         }
       }
     }
-  }, [isAuthenticated]);
+  }, [isAuthenticated, authLoading]);
 
-  // Clear local cart when user logs out
+  const previousUser = useRef(user?.id);
   useEffect(() => {
-    if (!isAuthenticated && !user) {
-      // Clear localStorage cart when logged out
+    if (previousUser.current && !user) {
       localStorage.removeItem(CART_KEY);
       localStorage.removeItem(SHIPPING_KEY);
-      setItems([]);
+      commitItems([]);
       setShipping(null);
     }
-  }, [isAuthenticated, user]);
+    previousUser.current = user?.id;
+  }, [user]);
 
   // Sync cart with database when user logs in
   useEffect(() => {
@@ -95,17 +93,18 @@ export const useCart = () => {
 
   // Save cart to localStorage whenever it changes
   useEffect(() => {
-    localStorage.setItem(CART_KEY, JSON.stringify(items));
-  }, [items]);
+    if (!isSyncing) localStorage.setItem(CART_KEY, JSON.stringify(items));
+  }, [items, isSyncing]);
 
   // Save shipping to localStorage whenever it changes
   useEffect(() => {
+    if (isSyncing) return;
     if (shipping) {
       localStorage.setItem(SHIPPING_KEY, JSON.stringify(shipping));
     } else {
       localStorage.removeItem(SHIPPING_KEY);
     }
-  }, [shipping]);
+  }, [shipping, isSyncing]);
 
   // Refresh prices from database for all items in cart
   const refreshPricesFromDatabase = async (currentItems: CartItem[]): Promise<CartItem[]> => {
@@ -113,19 +112,12 @@ export const useCart = () => {
     const ids = Array.from(new Set(currentItems.map(i => i.id)));
     const { data, error } = await supabase
       .from('products')
-      .select('id, name, price, image_url')
+      .select('id, name, price, image_url, stock, is_active')
       .in('id', ids);
     if (error || !data) return currentItems;
-    const priceMap = new Map(data.map(p => [p.id, p]));
-    return currentItems.map(item => {
-      const fresh = priceMap.get(item.id);
-      if (!fresh) return item;
-      return {
-        ...item,
-        name: fresh.name,
-        price: Number(fresh.price),
-      };
-    });
+    setStockById(prev => ({ ...prev, ...Object.fromEntries(ids.map(id => [id, 0])),
+      ...Object.fromEntries(data.map(p => [p.id, p.is_active ? p.stock : 0])) }));
+    return reconcileCart(currentItems, data);
   };
 
   // Fetch cart from database and merge with local cart
@@ -151,7 +143,7 @@ export const useCart = () => {
         const productIds = dbCartItems.map(i => i.product_id);
         const { data: dbProducts } = await supabase
           .from('products')
-          .select('id, name, price, image_url')
+          .select('id, name, price, image_url, stock, is_active')
           .in('id', productIds);
         const dbProductMap = new Map((dbProducts || []).map(p => [p.id, p]));
 
@@ -165,15 +157,6 @@ export const useCart = () => {
               name: dbProduct.name,
               price: Number(dbProduct.price),
               image: dbProduct.image_url || staticProduct?.image || '/placeholder.svg',
-              quantity: dbItem.quantity,
-            };
-          }
-          if (staticProduct) {
-            return {
-              id: staticProduct.id,
-              name: staticProduct.name,
-              price: staticProduct.price,
-              image: staticProduct.image,
               quantity: dbItem.quantity,
             };
           }
@@ -195,13 +178,13 @@ export const useCart = () => {
           }
         });
 
-        setItems(mergedItems);
+        commitItems(await refreshPricesFromDatabase(mergedItems));
       } else {
         // No DB items, but refresh local cart prices anyway
         const localItems = JSON.parse(localStorage.getItem(CART_KEY) || '[]') as CartItem[];
         if (localItems.length > 0) {
           const refreshed = await refreshPricesFromDatabase(localItems);
-          setItems(refreshed);
+          commitItems(refreshed);
         }
       }
     } finally {
@@ -245,54 +228,99 @@ export const useCart = () => {
       .eq('user_id', user.id);
   };
 
-  const addItem = useCallback((product: Omit<CartItem, 'quantity'>) => {
-    setItems(prev => {
-      const productKey = getCartItemKey(product);
-      const existing = prev.find(item => getCartItemKey(item) === productKey);
-      const newQuantity = existing ? existing.quantity + 1 : 1;
-      
-      // Sync with database
-      if (user) {
-        saveItemToDatabase(product.id, newQuantity);
-      }
+  const enqueue = (action: () => Promise<boolean>) => {
+    const result = mutationQueue.current.then(action, action);
+    mutationQueue.current = result.catch(() => false);
+    return result;
+  };
 
-      if (existing) {
-        return prev.map(item =>
-          getCartItemKey(item) === productKey
-            ? { ...item, quantity: item.quantity + 1 }
-            : item
-        );
+  const validateCart = async () => {
+    const current = itemsRef.current;
+    if (!current.length) return false;
+    const { data, error } = await supabase.from('products')
+      .select('id, name, price, stock, is_active').in('id', [...new Set(current.map(i => i.id))]);
+    if (error || !data) {
+      toast.error('Não foi possível conferir o estoque. Tente novamente.');
+      return false;
+    }
+    const next = reconcileCart(current, data);
+    setStockById(prev => ({ ...prev, ...Object.fromEntries(current.map(i => [i.id, 0])),
+      ...Object.fromEntries(data.map(p => [p.id, p.is_active ? p.stock : 0])) }));
+    if (JSON.stringify(next) !== JSON.stringify(current)) {
+      commitItems(next);
+      if (user) {
+        for (const id of new Set(current.map(i => i.id))) {
+          const quantity = cartQuantity(next, id);
+          if (quantity) await saveItemToDatabase(id, quantity);
+          else await removeItemFromDatabase(id);
+        }
       }
-      return [...prev, { ...product, quantity: 1 }];
-    });
-  }, [user]);
+      toast.error('O estoque ou preço mudou. Ajustamos seu carrinho; confira antes de pagar.');
+      return false;
+    }
+    return true;
+  };
+
+  const canAddItem = (id: number, fallbackStock?: number) => {
+    const stock = fallbackStock ?? stockById[id];
+    return stock === undefined || cartQuantity(items, id) < stock;
+  };
+
+  const addItem = (product: Omit<CartItem, 'quantity'>): Promise<boolean> => enqueue(async () => {
+    const { data, error } = await supabase.from('products')
+      .select('id, name, price, stock, is_active').eq('id', product.id).maybeSingle();
+    if (error) { toast.error('Não foi possível conferir o estoque. Tente novamente.'); return false; }
+    const stock = data?.is_active ? data.stock : 0;
+    setStockById(prev => ({ ...prev, [product.id]: stock }));
+    const current = itemsRef.current;
+    if (!data?.is_active || stock <= 0 || cartQuantity(current, product.id) >= stock) {
+      toast.error(stock > 0 ? 'Você já adicionou todo o estoque disponível deste produto.' : 'Este produto não está disponível.');
+      return false;
+    }
+    const key = getCartItemKey(product);
+    const existing = current.find(i => getCartItemKey(i) === key);
+    const fresh = { ...product, price: Number(data.price) };
+    const next = existing ? current.map(i => getCartItemKey(i) === key
+      ? { ...i, price: fresh.price, quantity: i.quantity + 1 } : i) : [...current, { ...fresh, quantity: 1 }];
+    commitItems(next);
+    if (user) await saveItemToDatabase(product.id, cartQuantity(next, product.id));
+    return true;
+  });
 
   const removeItem = useCallback((id: number, variant?: string) => {
     const key = getCartItemKey({ id, variant });
-    setItems(prev => prev.filter(item => getCartItemKey(item) !== key));
+    const next = itemsRef.current.filter(item => getCartItemKey(item) !== key);
+    commitItems(next);
     if (user) {
-      removeItemFromDatabase(id);
+      const quantity = cartQuantity(next, id);
+      if (quantity) saveItemToDatabase(id, quantity);
+      else removeItemFromDatabase(id);
     }
   }, [user]);
 
-  const updateQuantity = useCallback((id: number, quantity: number, variant?: string) => {
-    if (quantity <= 0) {
-      removeItem(id, variant);
-      return;
-    }
+  const updateQuantity = (id: number, quantity: number, variant?: string) => enqueue(async () => {
+    if (quantity <= 0) { removeItem(id, variant); return true; }
+    const { data, error } = await supabase.from('products')
+      .select('id, name, price, stock, is_active').eq('id', id).maybeSingle();
+    if (error) { toast.error('Não foi possível conferir o estoque. Tente novamente.'); return false; }
+    const stock = data?.is_active ? data.stock : 0;
+    setStockById(prev => ({ ...prev, [id]: stock }));
+    const current = itemsRef.current;
     const key = getCartItemKey({ id, variant });
-    setItems(prev =>
-      prev.map(item =>
-        getCartItemKey(item) === key ? { ...item, quantity } : item
-      )
-    );
-    if (user) {
-      saveItemToDatabase(id, quantity);
+    const others = current.filter(i => i.id === id && getCartItemKey(i) !== key)
+      .reduce((sum, i) => sum + i.quantity, 0);
+    if (quantity + others > stock) {
+      toast.error('Quantidade maior que o estoque disponível.');
+      return false;
     }
-  }, [user, removeItem]);
+    const next = current.map(i => getCartItemKey(i) === key ? { ...i, quantity, price: Number(data.price) } : i);
+    commitItems(next);
+    if (user) await saveItemToDatabase(id, cartQuantity(next, id));
+    return true;
+  });
 
   const clearCart = useCallback(() => {
-    setItems([]);
+    commitItems([]);
     setShipping(null);
     if (user) {
       clearCartInDatabase();
@@ -303,9 +331,9 @@ export const useCart = () => {
     setShipping(info);
   }, []);
 
-  const subtotal = items.reduce((sum, item) => sum + item.price * item.quantity, 0);
+  const subtotal = cartSubtotal(items);
   const shippingCost = shipping?.price || 0;
-  const total = subtotal + shippingCost;
+  const total = money(subtotal + shippingCost);
   const itemCount = items.reduce((sum, item) => sum + item.quantity, 0);
 
   const openCart = useCallback(() => setIsOpen(true), []);
@@ -338,6 +366,8 @@ export const useCart = () => {
 
   return {
     items,
+    canAddItem,
+    validateCart,
     addItem,
     removeItem,
     updateQuantity,

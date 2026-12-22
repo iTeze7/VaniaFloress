@@ -8,6 +8,7 @@ const Cart = () => {
     items,
     removeItem,
     updateQuantity,
+    canAddItem,
     clearCart,
     subtotal,
     isOpen,
@@ -111,6 +112,8 @@ const Cart = () => {
                           onClick={() => updateQuantity(item.id, item.quantity + 1, item.variant)}
                           className="w-7 h-7 flex items-center justify-center bg-card rounded-full hover:bg-accent transition-colors"
                           aria-label="Aumentar quantidade"
+                          disabled={!canAddItem(item.id)}
+                          title={!canAddItem(item.id) ? "Limite do estoque atingido" : undefined}
                         >
                           <Plus size={14} />
                         </button>

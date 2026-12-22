@@ -3,7 +3,9 @@ import { useCart, CartItem, ShippingInfo } from '@/hooks/useCart';
 
 interface CartContextType {
   items: CartItem[];
-  addItem: (product: Omit<CartItem, 'quantity'>) => void;
+  addItem: (product: Omit<CartItem, 'quantity'>) => Promise<boolean>;
+  canAddItem: (id: number, stock?: number) => boolean;
+  validateCart: () => Promise<boolean>;
   removeItem: (id: number, variant?: string) => void;
   updateQuantity: (id: number, quantity: number, variant?: string) => void;
   clearCart: () => void;

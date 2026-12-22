@@ -14,6 +14,8 @@ import { Label } from '@/components/ui/label';
 import { checkoutExtras } from '@/data/checkoutExtras';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
+import { money } from '@/lib/cartInventory';
+import { buildPixPayload } from '@/lib/pix';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
 import SEO from '@/components/SEO';
@@ -257,7 +259,7 @@ const STEPS = [
 
 const Checkout = () => {
   const navigate = useNavigate();
-  const { items, subtotal, shipping, total, clearCart, updateShipping } = useCartContext();
+  const { items, subtotal, shipping, total, clearCart, updateShipping, validateCart, isSyncing } = useCartContext();
   const { isAuthenticated, isLoading: authLoading, profile } = useAuth();
   const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
   
@@ -295,6 +297,7 @@ const Checkout = () => {
   // Payment states
   const [isProcessing, setIsProcessing] = useState(false);
   const [paymentStep, setPaymentStep] = useState<'select' | 'pix_waiting' | 'success'>('select');
+  const [pixPayment, setPixPayment] = useState<{ amount: number; payload: string; message: string } | null>(null);
   const [pixCopied, setPixCopied] = useState(false);
   const [successWhatsAppUrl, setSuccessWhatsAppUrl] = useState<string | null>(null);
 
@@ -422,10 +425,10 @@ const Checkout = () => {
     // Don't redirect if returning from Mercado Pago payment
     const params = new URLSearchParams(window.location.search);
     const hasMpReturn = params.get('status') || params.get('mp_status') || params.get('order_id');
-    if (items.length === 0 && paymentStep !== 'success' && !hasMpReturn) {
+    if (!isSyncing && items.length === 0 && paymentStep !== 'success' && !hasMpReturn) {
       navigate('/');
     }
-  }, [items, navigate, paymentStep]);
+  }, [items, navigate, paymentStep, isSyncing]);
 
   const formatPrice = (price: number) => {
     return price.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
@@ -532,6 +535,7 @@ const Checkout = () => {
   const handleBack = () => {
     if (paymentStep !== 'select') {
       setPaymentStep('select');
+      setPixPayment(null);
       return;
     }
     if (currentStep > 1) {
@@ -552,7 +556,7 @@ const Checkout = () => {
   }, 0);
 
   const shippingPrice = deliveryData.type === 'pickup' ? 0 : (shippingCalc?.price || 0);
-  const finalTotal = subtotal + shippingPrice + extrasTotal;
+  const finalTotal = pixPayment?.amount ?? money(subtotal + shippingPrice + extrasTotal);
 
   const saveOrderToDatabase = async (paymentMethodLabel: string) => {
     try {
@@ -619,7 +623,10 @@ const Checkout = () => {
         }));
         let { error: itemsError } = await supabase.from('order_items').insert(orderItems);
         if (itemsError) ({ error: itemsError } = await supabase.from('order_items').insert(orderItems));
-        if (itemsError) console.error('Order items save error:', itemsError);
+        if (itemsError) {
+          console.error('Order items save error:', itemsError);
+          return null;
+        }
 
         for (const item of items) {
           await (supabase.rpc as any)('decrement_stock', {
@@ -688,12 +695,16 @@ const Checkout = () => {
   const handlePixPayment = async () => {
     setIsProcessing(true);
     try {
+      if (!await validateCart()) return;
+      const payment = { amount: finalTotal, payload: buildPixPayload(PIX_KEY, PIX_HOLDER_NAME, finalTotal),
+        message: buildWhatsAppOrderMessage() };
       let savedId = await saveOrderToDatabase('PIX');
       if (!savedId) savedId = await saveOrderToDatabase('PIX');
       if (!savedId) {
         toast.error('Não conseguimos registrar seu pedido. Verifique sua internet e tente novamente.');
         return;
       }
+      setPixPayment(payment);
       setPaymentStep('pix_waiting');
       toast.success('Pedido registrado! Realize o PIX para confirmar.');
     } catch (err) {
@@ -706,6 +717,7 @@ const Checkout = () => {
   const handleCardPayment = async () => {
     setIsProcessing(true);
     try {
+      if (!await validateCart()) return;
       let orderId = await saveOrderToDatabase('Cartão (Mercado Pago)');
       if (!orderId) orderId = await saveOrderToDatabase('Cartão (Mercado Pago)');
       if (!orderId) {
@@ -766,14 +778,15 @@ const Checkout = () => {
   };
 
   const copyPixCode = () => {
-    navigator.clipboard.writeText(PIX_KEY);
+    if (!pixPayment) return;
+    navigator.clipboard.writeText(pixPayment.payload);
     setPixCopied(true);
-    toast.success('Chave PIX copiada!');
+    toast.success('Código PIX com o valor do pedido copiado!');
     setTimeout(() => setPixCopied(false), 3000);
   };
 
   const handlePixConfirmWhatsApp = () => {
-    let message = buildWhatsAppOrderMessage();
+    let message = pixPayment?.message || buildWhatsAppOrderMessage();
     message += `\n\n✅ *Pagamento via PIX realizado*`;
     message += `\nJá efetuei o PIX e gostaria de confirmar meu pedido!`;
 
@@ -1483,14 +1496,14 @@ const Checkout = () => {
                       <div className="bg-muted/50 rounded-2xl p-6 text-center">
                         <h3 className="font-semibold text-lg mb-2">Pague via PIX</h3>
                         <p className="text-sm text-muted-foreground mb-6">
-                          Copie a chave PIX abaixo e faça o pagamento pelo aplicativo do seu banco.
+                          Escaneie ou copie o código PIX abaixo. Ele já inclui o valor total deste pedido.
                         </p>
 
                         {/* QR Code */}
                         <div className="flex justify-center mb-4">
                           <div className="bg-white p-4 rounded-xl shadow-sm inline-block">
                             <QRCodeSVG
-                              value={PIX_KEY}
+                              value={pixPayment?.payload || ''}
                               size={200}
                               level="H"
                               includeMargin
@@ -1498,22 +1511,24 @@ const Checkout = () => {
                           </div>
                         </div>
                         <p className="text-xs text-muted-foreground mb-4">
-                          Escaneie o QR Code acima ou copie a chave abaixo
+                          Escaneie o QR Code acima ou copie o código abaixo
                         </p>
 
                         <div className="bg-background rounded-xl p-4 mb-4 space-y-3">
                           <div>
-                            <p className="text-xs text-muted-foreground mb-1">Chave PIX (Aleatória)</p>
+                            <p className="text-xs text-muted-foreground mb-1">PIX Copia e Cola (com valor)</p>
                             <div className="flex gap-2">
                               <Input 
-                                value={PIX_KEY} 
-                                readOnly 
+                                value={pixPayment?.payload || ''}
+                                readOnly
+                                aria-label="PIX Copia e Cola"
                                 className="text-xs font-mono text-center"
                               />
                               <Button 
                                 variant="outline" 
                                 size="icon" 
                                 onClick={copyPixCode}
+                                aria-label="Copiar código PIX"
                                 className="shrink-0"
                               >
                                 {pixCopied ? <Check size={16} /> : <Copy size={16} />}
