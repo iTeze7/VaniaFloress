@@ -290,6 +290,26 @@
     background-size: 48px 48px;
   }
 
+  .christmas-greenery {
+    @apply pointer-events-none relative mx-auto w-full max-w-6xl overflow-hidden px-3 sm:px-10;
+    height: 140px;
+    display: flex;
+    align-items: center;
+  }
+
+  .christmas-greenery-art {
+    display: block;
+    width: 100%;
+    height: auto;
+    flex-shrink: 0;
+    filter: drop-shadow(0 3px 3px hsl(var(--christmas-green) / 0.12));
+  }
+
+  @media (max-width: 639px) {
+    .christmas-greenery { height: 96px; }
+    .christmas-greenery-art { width: 650px; max-width: none; margin-left: calc((100% - 650px) / 2); }
+  }
+
   .christmas-header-lights {
     height: 4px;
     background:

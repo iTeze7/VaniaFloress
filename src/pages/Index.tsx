@@ -4,6 +4,7 @@ import Header from '@/components/Header';
 import Hero from '@/components/Hero';
 import ChristmasAtmosphere from '@/components/ChristmasAtmosphere';
 import ChristmasGreeting from '@/components/ChristmasGreeting';
+import ChristmasGreenery from '@/components/ChristmasGreenery';
 import ProductGrid from '@/components/ProductGrid';
 import WhyChooseUs from '@/components/WhyChooseUs';
 import FAQ, { faqs } from '@/components/FAQ';
@@ -48,9 +49,12 @@ const Index = () => {
       <main className="christmas-main flex-1">
         <Hero />
         <ChristmasGreeting />
+        <ChristmasGreenery />
         <ProductGrid />
+        <ChristmasGreenery />
         <WhyChooseUs />
         <FAQ />
+        <ChristmasGreenery />
       </main>
       <Footer />
       <Cart />
