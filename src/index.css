@@ -54,7 +54,7 @@
     --christmas-green: 145 38% 27%;
     --christmas-gold: 40 65% 52%;
     --christmas-cream: 38 55% 95%;
-    --christmas-snow: 205 35% 65%;
+    --christmas-snow: 205 60% 48%;
 
     /* Sidebar defaults */
     --sidebar-background: 0 0% 98%;
@@ -100,7 +100,7 @@
     --christmas-green: 145 30% 68%;
     --christmas-gold: 40 65% 65%;
     --christmas-cream: 145 18% 15%;
-    --christmas-snow: 205 30% 75%;
+    --christmas-snow: 205 60% 78%;
 
     --sidebar-background: 240 5.9% 10%;
     --sidebar-foreground: 240 4.8% 95.9%;
@@ -256,10 +256,10 @@
 }
 
 @layer utilities {
-  .christmas-effects { --snow-color: 0 0% 100%; --star-color: 40 72% 69%; }
+  .christmas-effects { --snow-color: var(--christmas-snow); --star-color: 40 72% 69%; }
   .christmas-snow {
     top: -12px;
-    background: hsl(var(--snow-color) / 0.8);
+    background: hsl(var(--snow-color) / 0.95);
     box-shadow: 0 0 5px hsl(var(--snow-color) / 0.35);
     animation: christmasSnowfall linear infinite;
   }
@@ -270,8 +270,8 @@
   }
   @keyframes christmasSnowfall {
     from { transform: translate3d(0, -10px, 0); opacity: 0; }
-    12% { opacity: 0.75; }
-    85% { opacity: 0.55; }
+    12% { opacity: 1; }
+    85% { opacity: 0.85; }
     to { transform: translate3d(38px, 110vh, 0); opacity: 0; }
   }
   @keyframes christmasTwinkle {
@@ -357,7 +357,7 @@
   .site-christmas-flake {
     position: absolute;
     top: -24px;
-    color: hsl(var(--christmas-snow) / 0.55);
+    color: hsl(var(--christmas-snow) / 0.95);
     text-shadow: 0 0 5px hsl(var(--card) / 0.85);
     animation: siteChristmasSnow linear infinite;
     opacity: 0;
@@ -365,8 +365,8 @@
 
   @keyframes siteChristmasSnow {
     0% { transform: translate3d(0, -4vh, 0) rotate(0deg); opacity: 0; }
-    12% { opacity: 0.55; }
-    82% { opacity: 0.35; }
+    12% { opacity: 0.95; }
+    82% { opacity: 0.8; }
     100% { transform: translate3d(38px, 105vh, 0) rotate(180deg); opacity: 0; }
   }
 
